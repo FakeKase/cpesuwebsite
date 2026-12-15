@@ -30,7 +30,7 @@ If posting or moderation isn't ready on 26 December, we launch read-only and ope
 
 ## Running it locally
 
-To be added once the team picks the stack in Sprint 1.
+To be added once the team confirms the stack in Sprint 1. The proposal is in [docs/tech-stack.md](docs/tech-stack.md).
 
 ## Contributing
 

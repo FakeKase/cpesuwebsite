@@ -15,7 +15,7 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 | CR-7 | Only people signed in with a KMUTT Microsoft account can post or report. | Confirmed |
 | CR-8 | The public never sees who wrote a review. | Confirmed |
 | CR-9 | Reviews appear immediately after posting. | Confirmed |
-| CR-10 | Authors can edit or delete their own reviews. | **Proposed** |
+| CR-10 | Authors can edit or delete their own reviews with a private link shown once after posting. | Confirmed |
 
 ## Imported Padlet reviews
 
@@ -35,6 +35,8 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 | MP-4 | 3–4 moderators can restore or remove reviews. | Confirmed |
 | MP-5 | Only 2 people can see a reviewer's identity. Each time needs a written reason and is logged. | Confirmed |
 | MP-6 | The site has review rules, a privacy notice, and a takedown contact for lecturers. | **Proposed** |
+| MP-7 | Reviewer identities are stored encrypted. The 2 key holders keep the key off the server. | Confirmed |
+| MP-8 | Moderators handle reports on an admin page. | Confirmed |
 
 ## Documents
 
@@ -59,8 +61,9 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 | WS-2 | Shop links to the existing store at shop.cpesu.com. | Confirmed |
 | WS-3 | The site counts unique visitors, so the success measure can be checked. | **Proposed** |
 | WS-4 | The site works well on phones. | **Proposed** |
-| WS-5 | It runs on free hosting tiers under union-owned accounts. | **Proposed** |
+| WS-5 | It runs on the server the union already has access to, not on anyone's personal account. | Confirmed |
 | WS-6 | The next committee can run it from a written handover guide. | **Proposed** |
+| WS-7 | The database is backed up nightly, encrypted, and copied off the server. | Confirmed |
 
 ## Read-only fallback
 

@@ -31,4 +31,4 @@ The product owner decides **what** and **why**. Developers decide **how** and **
 
 - Passwords, API keys or `.env` files.
 - The raw Padlet export. It contains reviewers' names. Keep it in `data/raw/`, which git ignores.
-- Anything that links a review to the person who wrote it.
+- Anything that links a review to the person who wrote it, including the private key that unlocks identities.
