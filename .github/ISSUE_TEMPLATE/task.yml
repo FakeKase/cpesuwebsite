@@ -1,0 +1,24 @@
+name: Task
+description: A piece of work for one person
+body:
+  - type: input
+    id: requirement
+    attributes:
+      label: Requirement
+      description: ID from docs/requirements.md
+      placeholder: CR-4
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      value: |
+        - [ ] 
+        - [ ] Works on a phone
+    validations:
+      required: true

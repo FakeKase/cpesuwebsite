@@ -1,0 +1,80 @@
+# Requirements
+
+Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Proposed** items still need the team's agreement. Use the IDs in issues and pull requests.
+
+## Course Review
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| CR-1 | Anyone can read reviews without signing in. | **Proposed** |
+| CR-2 | Each course has one page with its name, code, category, year and reviews. | Confirmed |
+| CR-3 | Courses are identified by code plus curriculum year, because codes get reused. CPE342 was Java Programming on the Padlet and is Machine Learning now. | **Proposed** |
+| CR-4 | Students can search by course name or code, and filter by category, year, lecturer, semester and rating. | Confirmed |
+| CR-5 | A review requires the course, lecturer, semester, an overall rating from 1 to 5, and a comment. | Confirmed |
+| CR-6 | The comment box shows prompts for workload, exams, project and tips. | **Proposed** |
+| CR-7 | Only people signed in with a KMUTT Microsoft account can post or report. | Confirmed |
+| CR-8 | The public never sees who wrote a review. | Confirmed |
+| CR-9 | Reviews appear immediately after posting. | Confirmed |
+| CR-10 | Authors can edit or delete their own reviews. | **Proposed** |
+
+## Imported Padlet reviews
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| IM-1 | Existing reviews are imported from the Padlet board. The board owner has agreed. | Confirmed |
+| IM-2 | Reviewer names are removed, and outdated or risky posts are skipped. | Confirmed |
+| IM-3 | Each imported review is labelled "from Padlet" with its year. | Confirmed |
+
+## Moderation and privacy
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| MP-1 | One report hides a review until a moderator decides. | Confirmed |
+| MP-2 | A report must include a reason. | **Proposed** |
+| MP-3 | Moderators get a Discord alert for each report. | **Proposed** |
+| MP-4 | 3–4 moderators can restore or remove reviews. | Confirmed |
+| MP-5 | Only 2 people can see a reviewer's identity. Each time needs a written reason and is logged. | Confirmed |
+| MP-6 | The site has review rules, a privacy notice, and a takedown contact for lecturers. | **Proposed** |
+
+## Documents
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| DO-1 | A public list of student forms and guides, with search and categories. | Confirmed |
+| DO-2 | Files stay in Google Drive, so updating one needs no developer. | **Proposed** |
+
+## Contact us
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| CO-1 | The form sends an email to the union inbox. | Confirmed |
+| CO-2 | The student's email is set as the reply address. | **Proposed** |
+| CO-3 | The form has basic spam protection. | **Proposed** |
+
+## Homepage, Shop and whole site
+
+| ID | Requirement | Status |
+| --- | --- | --- |
+| WS-1 | The new homepage at cpesu.com keeps the current links. | **Proposed** |
+| WS-2 | Shop links to the existing store at shop.cpesu.com. | Confirmed |
+| WS-3 | The site counts unique visitors, so the success measure can be checked. | **Proposed** |
+| WS-4 | The site works well on phones. | **Proposed** |
+| WS-5 | It runs on free hosting tiers under union-owned accounts. | **Proposed** |
+| WS-6 | The next committee can run it from a written handover guide. | **Proposed** |
+
+## Read-only fallback
+
+If posting or moderation isn't ready on 26 December 2026, version 1 launches with course pages, search, imported reviews, Documents and Contact us. Posting opens once sign-in, reporting and moderation work.
+
+## Later
+
+- Filters for workload and assessment type
+- Shop rebuild with PromptPay QR and slip upload
+
+## Out of scope
+
+- Union budgets and meeting minutes
+- A private union archive
+- Status tracking for contact messages
+- Automatic payment slip checking
+- A payment gateway
