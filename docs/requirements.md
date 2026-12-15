@@ -42,8 +42,8 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| DO-1 | A public list of student forms and guides, with search and categories. | Confirmed |
-| DO-2 | Files stay in Google Drive, so updating one needs no developer. | **Proposed** |
+| DO-1 | A public list of student forms and guides, with search and categories. Tapping a document downloads it. | Confirmed |
+| DO-2 | Files are kept in the repo (`/documents`) and served by the site as downloads. The president updates them through GitHub until an admin upload page exists. | **Proposed** |
 
 ## Contact us
 

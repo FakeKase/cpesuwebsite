@@ -30,6 +30,13 @@ Watch out for:
 - The site can't stop one person from reviewing the same course twice. Moderators watch for it.
 - If both key holders lose the key, no reviewer can ever be unmasked. Agree on how it's stored and handed over.
 
+## Documents
+
+- PDFs live in `/documents` in the repo. A list file (`documents.json`) holds each one's Thai title, category, file name and size.
+- Express serves each file as a download (`Content-Disposition: attachment`). A missing file returns an error the page shows as a toast.
+- The Google Drive folders on the current site belong to one student's account. Copy the files out before that account is closed.
+- Adding or replacing a file means a commit. A later admin upload page (moderators only) can replace that.
+
 ## What we looked at
 
 | Option | Why not |

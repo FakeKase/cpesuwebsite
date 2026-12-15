@@ -11,7 +11,7 @@ Few CPE students know that good course reviews already exist, because they sit o
 ## Version 1
 
 - **Course Review:** course pages, search, posting, reporting and moderation
-- **Documents:** a searchable list of student forms and guides, kept in Google Drive
+- **Documents:** a searchable list of student forms and guides, kept in the repo and downloaded from the site
 - **Contact us:** a form that emails the union inbox
 - **Shop:** a link to the existing store at [shop.cpesu.com](https://shop.cpesu.com)
 
