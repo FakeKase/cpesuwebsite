@@ -21,12 +21,12 @@ Vite, Prisma and Docker Compose are suggestions that haven't been discussed yet.
 1. When a student posts, the server encrypts their identity with a **public key** and stores only the encrypted text.
 2. The matching **private key** is never on the server, in this repo or in a backup. Two people hold it.
 3. Unmasking a reviewer needs that key and a written reason, and each time is logged.
-4. After posting, the student sees a **private edit link** once. Whoever has the link can edit or delete that review. If it's lost, they ask a moderator.
+4. Authors edit or delete a review from a **My reviews** page after signing in. There is no private edit link. To list a student's reviews without the private key, the server stores a keyed hash of the account ID (`author_ref`) next to each review.
 
 Watch out for:
 
 - Logs, error reports and timestamps can also reveal an author. Don't log the signed-in account next to a review.
-- Store only a hash of the edit link's secret, like a password.
+- `author_ref` links accounts to reviews in the database. Anyone with the database and the server secret could rebuild that link, which is weaker than "only 2 people". The team must agree to this trade-off (MP-5, MP-7) before building. Keep the secret out of the repo and out of backups.
 - The site can't stop one person from reviewing the same course twice. Moderators watch for it.
 - If both key holders lose the key, no reviewer can ever be unmasked. Agree on how it's stored and handed over.
 

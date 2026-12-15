@@ -15,7 +15,7 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 | CR-7 | Only people signed in with a KMUTT Microsoft account can post or report. | Confirmed |
 | CR-8 | The public never sees who wrote a review. | Confirmed |
 | CR-9 | Reviews appear immediately after posting. | Confirmed |
-| CR-10 | Authors can edit or delete their own reviews with a private link shown once after posting. | Confirmed |
+| CR-10 | Authors can edit or delete their own reviews from a My reviews page after signing in. Replaces the private link. | **Proposed** |
 
 ## Imported Padlet reviews
 
@@ -33,9 +33,9 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 | MP-2 | A report must include a reason. | **Proposed** |
 | MP-3 | Moderators get a Discord alert for each report. | **Proposed** |
 | MP-4 | 3–4 moderators can restore or remove reviews. | Confirmed |
-| MP-5 | Only 2 people can see a reviewer's identity. Each time needs a written reason and is logged. | Confirmed |
-| MP-6 | The site has review rules, a privacy notice, and a takedown contact for lecturers. | **Proposed** |
-| MP-7 | Reviewer identities are stored encrypted. The 2 key holders keep the key off the server. | Confirmed |
+| MP-5 | Only the 2 key holders can see who wrote a review. Each time needs a written reason and is logged. An author sees only their own reviews. | **Proposed** |
+| MP-6 | The site has review rules and a privacy notice. Lecturers use the Contact form. | **Proposed** |
+| MP-7 | Reviewer identities are stored encrypted. The 2 key holders keep the key off the server. A review is linked to its author's account so My reviews works; see docs/tech-stack.md. | **Proposed** |
 | MP-8 | Moderators handle reports on an admin page. | Confirmed |
 
 ## Documents
@@ -57,7 +57,7 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 
 | ID | Requirement | Status |
 | --- | --- | --- |
-| WS-1 | The new homepage at cpesu.com keeps the current links. | **Proposed** |
+| WS-1 | The landing page at cpesu.com links to Course Review, Documents and Contact us, with Facebook and Instagram in the footer. Shop is in the menu on inner pages. | **Proposed** |
 | WS-2 | Shop links to the existing store at shop.cpesu.com. | Confirmed |
 | WS-3 | The site counts unique visitors, so the success measure can be checked. | **Proposed** |
 | WS-4 | The site works well on phones. | **Proposed** |
@@ -67,7 +67,7 @@ Version 1 scope, as of 15 December 2026. **Confirmed** items are decided. **Prop
 
 ## Read-only fallback
 
-If posting or moderation isn't ready on 26 December 2026, version 1 launches with course pages, search, imported reviews, Documents and Contact us. Posting opens once sign-in, reporting and moderation work.
+If posting or moderation isn't ready on 26 December 2026, version 1 launches with course pages, search, imported reviews, Documents and Contact us. The login button, avatar and report links are hidden. Posting opens once sign-in, reporting and moderation work.
 
 ## Later
 
