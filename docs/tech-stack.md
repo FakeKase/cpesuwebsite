@@ -11,7 +11,7 @@
 | Database | PostgreSQL + Prisma | Already used on an earlier project |
 | Hosting | The server the union already has access to, run with Docker Compose | Always awake, and one command to start |
 | Sign-in | Microsoft, KMUTT accounts only. Email codes as the backup | CR-7 |
-| Moderation | A small admin page, plus a Discord alert for each report | Easy to hand over |
+| Moderation | A small admin page. A Discord alert for each report comes later | Easy to hand over |
 | Backups | Nightly, encrypted, copied off the server | A disk failure can't lose every review |
 
 Vite, Prisma and Docker Compose are suggestions that haven't been discussed yet.
