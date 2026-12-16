@@ -142,6 +142,105 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
 .signin-hint { font-size: 14px; line-height: 21px; color: var(--muted); text-align: center; }
 .signin .signin-contact { font-size: 15px; font-weight: 500; color: var(--blue); text-align: center; }
 
+/* Write a review and My reviews (#15). Figma M6, D6, M4c. */
+.write {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  max-width: 648px;
+  margin: 0 auto;
+  padding: 0 var(--side) 140px; /* room for the fixed button on phones */
+}
+.write h1 { font-size: 20px; line-height: 30px; font-weight: 600; }
+.review-form { display: flex; flex-direction: column; gap: 24px; }
+.review-course { font-size: 15px; line-height: 24px; }
+.review-course strong { font-weight: 600; margin-right: 8px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.write .field label, .write .field .label { font-size: 14px; line-height: 22px; }
+.write .select select { height: 48px; padding: 0 40px 0 14px; font-size: 15px; font-weight: 500; }
+.write .field textarea { height: 160px; padding: 14px; line-height: 27px; }
+.star-input { display: flex; align-items: center; gap: 6px; width: fit-content; padding-right: 8px; border-radius: 12px; }
+.optional { color: var(--muted); }
+.desk-back { display: none; }
+.star-input[aria-invalid='true'] { box-shadow: 0 0 0 1.5px #d93025; }
+.star-choice { position: relative; display: grid; cursor: pointer; }
+.star-choice input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.star-choice:has(input:focus-visible) { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
+.star-label { margin-left: 4px; font-size: 15px; font-weight: 500; line-height: 24px; color: var(--muted); }
+.privacy-note { display: flex; gap: 10px; align-items: flex-start; }
+.privacy-note img { flex: none; margin-top: 3px; }
+.privacy-note strong { display: block; font-size: 15px; font-weight: 500; line-height: 24px; }
+.privacy-note span { display: block; font-size: 14px; line-height: 22px; color: var(--muted); }
+.write .button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--orange);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 28px;
+  color: #fff;
+  cursor: pointer;
+}
+.write .button:disabled { opacity: 0.6; cursor: progress; }
+.write .button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.write .sent .button { margin-top: 8px; }
+/* Phones: the main button sits in a bar at the bottom (M6). */
+.fixed-button {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding: 12px var(--side) 28px;
+  border-top: 1px solid #e4e4e7;
+  background: #fff;
+}
+.course-picker { display: flex; flex-direction: column; gap: 12px; }
+.course-results { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.course-results a { display: block; padding: 14px 4px; border-bottom: 1px solid #e4e4e7; font-size: 15px; line-height: 24px; }
+.course-results strong { font-weight: 600; margin-right: 6px; }
+.course-results span { color: var(--muted); font-size: 14px; }
+.stars { display: inline-flex; gap: 1px; }
+.my-reviews { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.my-review { display: flex; flex-direction: column; gap: 6px; padding: 20px 0; border-bottom: 1px solid #e4e4e7; }
+.review-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 14px; line-height: 22px; color: var(--muted); }
+.status-tag { padding: 0 8px; border-radius: 6px; background: var(--tile); }
+.review-text { font-size: 16px; line-height: 27px; white-space: pre-line; overflow-wrap: anywhere; }
+.own-actions { display: flex; gap: 28px; padding-top: 10px; }
+.own-actions a, .own-actions button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 23px;
+  cursor: pointer;
+}
+.own-actions .edit { color: var(--blue); }
+.own-actions .delete { color: var(--muted); }
+.confirm { width: min(360px, calc(100% - 48px)); padding: 24px; border: 0; border-radius: 16px; color: var(--ink); }
+.confirm::backdrop { background: rgb(0 0 0 / 0.4); }
+.confirm h2 { margin: 0 0 4px; font-size: 20px; line-height: 30px; font-weight: 600; }
+.confirm p { font-size: 15px; line-height: 24px; color: var(--muted); }
+.confirm-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 20px; }
+.confirm-actions button { height: 44px; padding: 0 18px; border: 0; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.confirm-actions .cancel { background: var(--tile); color: var(--ink); }
+.confirm-actions .danger { background: #d93025; color: #fff; }
+/* Above the fixed button bar on phones (M4c). */
+.mine ~ .toast-area { bottom: 108px; z-index: 6; }
+
 @media (min-width: 1024px) {
   .signin { width: 480px; margin: auto; border-radius: 28px; }
   .signin::before { content: none; }
@@ -472,6 +571,13 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
   .page-top { padding: 0; }
   .contact h1 { font-size: 26px; line-height: 39px; }
   .field textarea { height: 180px; }
+  .write { width: calc(100% - 2 * var(--side)); max-width: 600px; padding: 48px 0 96px; gap: 28px; }
+  .write h1 { font-size: 26px; line-height: 38px; }
+  .write .field textarea { height: 180px; }
+  .field-row { gap: 16px; }
+  .fixed-button { position: static; padding: 0; border: 0; background: none; }
+  .mine ~ .toast-area { bottom: 32px; }
+  .desk-back { display: flex; align-items: center; gap: 8px; margin-bottom: -8px; font-size: 14px; line-height: 22px; color: var(--muted); }
 
   .footer {
     flex-direction: row;

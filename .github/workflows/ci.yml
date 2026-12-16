@@ -12,6 +12,20 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # A throwaway database for the review tests (#15).
+    services:
+      testdb:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U test"
+          --health-interval 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
 
@@ -36,7 +50,13 @@ jobs:
         run: npm --prefix server ci
 
       - name: Test the server
-        run: npm --prefix server test
+        env:
+          DATABASE_URL: postgres://test:test@localhost:5433/test
+          TEST_DATABASE_URL: postgres://test:test@localhost:5433/test
+        run: |
+          npm --prefix server run generate
+          npm --prefix server run migrate
+          npm --prefix server test
 
       # Builds the image, then checks the server starts and reaches its database.
       - name: Start the site with Docker Compose

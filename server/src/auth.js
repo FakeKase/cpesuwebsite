@@ -197,5 +197,12 @@ export function createAuth(options) {
     res.status(204).end();
   });
 
+  // For other routes that need the signed-in account (#15). Returns { tid, oid }
+  // or null. Never log what it returns.
+  router.sessionOf = (req) => {
+    const session = open(req, SESSION);
+    return session ? { tid: session.tid, oid: session.oid } : null;
+  };
+
   return router;
 }

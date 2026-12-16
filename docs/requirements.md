@@ -10,7 +10,7 @@ Version 1 scope, as of 16 December 2026. All items below were confirmed by the p
 | CR-2 | Each course has one page with its name, code, category, year and reviews. | Confirmed |
 | CR-3 | Courses are identified by code plus curriculum year, because codes get reused. CPE342 was Java Programming on the Padlet and is Machine Learning now. | Confirmed |
 | CR-4 | Students can search by course name or code, and filter by category, year, lecturer, semester and rating. | Confirmed |
-| CR-5 | A review requires the course, lecturer, semester, an overall rating from 1 to 5, and a comment. | Confirmed |
+| CR-5 | A review requires the course, lecturer, semester, an overall rating from 1 to 5, and a comment. | Confirmed. For now the lecturer is optional, because no course has a lecturer list yet (#15). Require it again once the lists are loaded. |
 | CR-6 | The comment box shows prompts for workload, exams, project and tips. They are grey hints in one text box. | Confirmed |
 | CR-7 | Only people signed in with a KMUTT Microsoft account can post or report. | Confirmed |
 | CR-8 | The public never sees who wrote a review. | Confirmed |

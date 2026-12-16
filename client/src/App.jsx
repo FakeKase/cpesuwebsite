@@ -3,6 +3,8 @@ import Landing from './pages/Landing.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import Documents from './pages/Documents.jsx';
 import Contact from './pages/Contact.jsx';
+import WriteReview from './pages/WriteReview.jsx';
+import MyReviews from './pages/MyReviews.jsx';
 
 export default function App() {
   return (
@@ -11,7 +13,9 @@ export default function App() {
       {/* Each placeholder is replaced by the issue that builds the page. */}
       <Route path="/reviews" element={<Placeholder title="รีวิววิชา" signIn />} /> {/* #21 */}
       <Route path="/documents" element={<Documents />} />
-      <Route path="/my-reviews" element={<Placeholder title="รีวิวของฉัน" signIn />} />
+      <Route path="/reviews/write" element={<WriteReview />} />
+      <Route path="/my-reviews" element={<MyReviews />} /> {/* basic list; #22 builds the full page */}
+      <Route path="/my-reviews/:id/edit" element={<WriteReview />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/rules" element={<Placeholder title="กฎการรีวิว" />} /> {/* #18 */}
       <Route path="/privacy" element={<Placeholder title="นโยบายความเป็นส่วนตัว" />} /> {/* #18 */}

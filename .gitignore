@@ -21,3 +21,6 @@ __pycache__/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Review keys (#15): the private key must never be committed
+*.pem

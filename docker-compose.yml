@@ -28,6 +28,9 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       TRUST_PROXY: ${TRUST_PROXY:-}
+      # Reviews (#15): see .env.example.
+      REVIEW_PUBLIC_KEY: ${REVIEW_PUBLIC_KEY:-}
+      AUTHOR_REF_SECRET: ${AUTHOR_REF_SECRET:-}
       # Microsoft sign-in (#14). Left empty, sign-in is off and the button is hidden.
       BASE_URL: ${BASE_URL:-}
       MICROSOFT_TENANT_ID: ${MICROSOFT_TENANT_ID:-}

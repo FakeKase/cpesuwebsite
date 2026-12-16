@@ -103,6 +103,22 @@ Sign-in works on `localhost` or over HTTPS, not on a plain `http://` network add
 
 `npm --prefix server test` runs the sign-in against a stand-in for Microsoft.
 
+### Posting reviews
+
+Posting is off until `REVIEW_PUBLIC_KEY` and `AUTHOR_REF_SECRET` are in `.env`. For your own computer, make test keys:
+
+```bash
+node server/scripts/make-review-keys.js ../review-test-keys
+```
+
+Copy the two lines it prints into `.env`. For the real site, the 2 key holders make the keys and keep the private key off the server. See "How anonymity works" in [docs/tech-stack.md](docs/tech-stack.md).
+
+To run the review tests, point them at an empty database. They delete every course and review in it:
+
+```bash
+TEST_DATABASE_URL=postgres://... npm --prefix server test
+```
+
 ### Check that it works
 
 - `http://localhost:3000/api/health` (Docker) returns `{"ok":true,"db":"ok"}`.
