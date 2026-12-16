@@ -165,21 +165,45 @@ a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-ra
 .docs-note, .docs-hint { font-size: 14px; line-height: 21px; color: var(--muted); }
 
 .doc {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
-  width: 100%;
   padding: 16px 12px 16px 16px;
-  border: 0;
   border-radius: var(--card-radius);
   background: #fff;
   box-shadow: var(--card-shadow);
-  font: inherit;
-  color: inherit;
-  text-align: left;
+}
+/* The PDF button covers the whole card, so tapping anywhere downloads it. */
+.doc-hit {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: var(--card-radius);
+  background: none;
   cursor: pointer;
 }
-.doc:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.doc-hit:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+/* Not in Figma yet: a small Word button, above the PDF button. */
+.doc-word {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--tile);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  color: var(--blue);
+  cursor: pointer;
+}
+.doc-word:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 .doc-tile {
   flex: none;
   display: grid;

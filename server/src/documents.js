@@ -35,13 +35,15 @@ documents.get('/', async (req, res) => {
   res.json({ categories, documents: rows });
 });
 
-// Only names in the list can be downloaded, so a request can't reach other files.
+// Only names in the list (a PDF, or its optional Word version) can be
+// downloaded, so a request can't reach other files.
 documents.get('/:file', async (req, res) => {
   const { documents: list } = await readList();
-  const doc = list.find((d) => d.file === req.params.file);
-  if (!doc || (await sizeOf(doc.file)) === null) {
+  const name = req.params.file;
+  const doc = list.find((d) => d.file === name || d.docx === name);
+  if (!doc || name !== path.basename(name) || (await sizeOf(name)) === null) {
     return res.status(404).json({ error: 'file missing' });
   }
-  // Downloads under its Thai title, e.g. "คำร้องทั่วไป (ทป2).pdf".
-  res.download(path.join(folder, doc.file), `${doc.title}.pdf`);
+  // Downloads under its Thai title, e.g. "คำร้องทั่วไป.pdf" or "คำร้องทั่วไป.docx".
+  res.download(path.join(folder, name), doc.title + path.extname(name));
 });

@@ -49,10 +49,12 @@ export default function Documents() {
   }
 
   // Fetch first, so a missing file shows a toast instead of a blank error page.
-  async function download(doc) {
-    const name = `${doc.title}.pdf`;
+  // kind is 'pdf' (tapping the row) or 'docx' (the Word button).
+  async function download(doc, kind) {
+    const file = kind === 'docx' ? doc.docx : doc.file;
+    const name = `${doc.title}.${kind}`;
     try {
-      const res = await fetch(`/api/documents/${encodeURIComponent(doc.file)}`);
+      const res = await fetch(`/api/documents/${encodeURIComponent(file)}`);
       if (!res.ok) throw new Error('missing');
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement('a');
@@ -62,7 +64,7 @@ export default function Documents() {
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
-      setDone((prev) => new Set(prev).add(doc.file));
+      setDone((prev) => new Set(prev).add(file));
       show('ok', `กำลังดาวน์โหลด ${name}`);
     } catch {
       show('error', 'ไม่พบไฟล์ ลองใหม่อีกครั้งหรือติดต่อเรา');
@@ -71,7 +73,7 @@ export default function Documents() {
 
   const words = query.trim().toLowerCase();
   const matches = (data?.documents ?? []).filter(
-    (d) => d.title.toLowerCase().includes(words) && (category === ALL || d.category === category),
+    (d) => String(d.title ?? '').toLowerCase().includes(words) && (category === ALL || d.category === category),
   );
   const shown = (data?.categories ?? []).filter((c) => category === ALL || c === category);
 
@@ -135,21 +137,30 @@ export default function Documents() {
               <ul>
                 {rows.map((doc) => {
                   const isDone = done.has(doc.file);
+                  const wordDone = doc.docx && done.has(doc.docx);
                   return (
-                    <li key={doc.file}>
-                      <button type="button" className="doc" onClick={() => download(doc)}>
-                        <span className="doc-tile">
-                          <img src={fileIcon} alt="" width="22" height="22" />
-                        </span>
-                        <span className="doc-text">
-                          <strong>{doc.title}</strong>
-                          <span>{doc.size === null ? 'PDF · ไม่พบไฟล์' : `PDF · ${formatSize(doc.size)}`}</span>
-                        </span>
-                        <span className="doc-action">
-                          <img src={isDone ? checkIcon : downloadIcon} width="22" height="22"
-                            alt={isDone ? 'ดาวน์โหลดแล้ว' : 'ดาวน์โหลด'} />
-                        </span>
-                      </button>
+                    // The whole card is the PDF button (doc-hit covers it). The Word
+                    // button sits on top, so the two buttons aren't nested.
+                    <li key={doc.file} className="doc">
+                      <button type="button" className="doc-hit" onClick={() => download(doc, 'pdf')}
+                        aria-label={`ดาวน์โหลด ${doc.title} (PDF)${isDone ? ' ดาวน์โหลดแล้ว' : ''}`} />
+                      <span className="doc-tile" aria-hidden="true">
+                        <img src={fileIcon} alt="" width="22" height="22" />
+                      </span>
+                      <span className="doc-text" aria-hidden="true">
+                        <strong>{doc.title}</strong>
+                        <span>{doc.size === null ? 'PDF · ไม่พบไฟล์' : `PDF · ${formatSize(doc.size)}`}</span>
+                      </span>
+                      {doc.docx && (
+                        <button type="button" className="doc-word" onClick={() => download(doc, 'docx')}
+                          aria-label={`ดาวน์โหลด ${doc.title} (Word)${wordDone ? ' ดาวน์โหลดแล้ว' : ''}`}>
+                          Word
+                          {wordDone && <img src={checkIcon} alt="" width="16" height="16" />}
+                        </button>
+                      )}
+                      <span className="doc-action" aria-hidden="true">
+                        <img src={isDone ? checkIcon : downloadIcon} alt="" width="22" height="22" />
+                      </span>
                     </li>
                   );
                 })}

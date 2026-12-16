@@ -19,6 +19,10 @@ jobs:
         with:
           node-version: 24
 
+      # documents.json is edited by hand on GitHub, so catch mistakes here.
+      - name: Check the documents list
+        run: node server/scripts/check-documents.js
+
       - name: Build the website
         run: |
           npm --prefix client ci

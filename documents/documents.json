@@ -7,17 +7,20 @@
     {
       "title": "คำร้องทั่วไป",
       "category": "แบบหนังสือ",
-      "file": "general-request.pdf"
+      "file": "general-request.pdf",
+      "docx": "general-request.docx"
     },
     {
       "title": "แบบคำขอยืมพัสดุอุปกรณ์ (ไม่มีโครงการ)",
       "category": "ยืมพัสดุ-อุปกรณ์",
-      "file": "loan-personal.pdf"
+      "file": "loan-personal.pdf",
+      "docx": "loan-personal.docx"
     },
     {
       "title": "แบบคำขอยืมพัสดุอุปกรณ์ (มีโครงการ)",
       "category": "ยืมพัสดุ-อุปกรณ์",
-      "file": "loan-project.pdf"
+      "file": "loan-project.pdf",
+      "docx": "loan-project.docx"
     }
   ]
 }
