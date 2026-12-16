@@ -118,3 +118,10 @@ ALTER TABLE "Review"
       AND "rating" IS NULL AND "authorEncrypted" IS NULL AND "authorRef" IS NULL
     )
   );
+
+-- All years are Thai Buddhist years, so 2026 or 25690 is a mistake.
+ALTER TABLE "Review"
+  ADD CONSTRAINT "Review_academicYear_buddhist" CHECK ("academicYear" BETWEEN 2540 AND 2700),
+  ADD CONSTRAINT "Review_postedYear_buddhist" CHECK ("postedYear" BETWEEN 2540 AND 2700);
+ALTER TABLE "Course"
+  ADD CONSTRAINT "Course_curriculumYear_buddhist" CHECK ("curriculumYear" BETWEEN 2540 AND 2700);
