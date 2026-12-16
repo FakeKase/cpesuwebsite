@@ -3,6 +3,7 @@ import Landing from './pages/Landing.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import Documents from './pages/Documents.jsx';
 import Contact from './pages/Contact.jsx';
+import Course from './pages/Course.jsx';
 
 export default function App() {
   return (
@@ -10,6 +11,8 @@ export default function App() {
       <Route path="/" element={<Landing />} />
       {/* Each placeholder is replaced by the issue that builds the page. */}
       <Route path="/reviews" element={<Placeholder title="รีวิววิชา" />} /> {/* #21 */}
+      <Route path="/courses/:id" element={<Course />} />
+      <Route path="/courses/:id/review" element={<Placeholder title="เขียนรีวิว" />} /> {/* #15 */}
       <Route path="/documents" element={<Documents />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/rules" element={<Placeholder title="กฎการรีวิว" />} /> {/* #18 */}

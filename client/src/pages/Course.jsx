@@ -1,0 +1,387 @@
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import SiteNav from '../components/SiteNav.jsx';
+import { SHOW_LOGIN } from '../config.js';
+import backIcon from '../assets/icons/back.svg';
+import backMutedIcon from '../assets/icons/back-muted.svg';
+import searchIcon from '../assets/icons/search.svg';
+import userIcon from '../assets/icons/user.svg';
+import starFilledIcon from '../assets/icons/star-filled.svg';
+import starEmptyIcon from '../assets/icons/star-empty.svg';
+import starLgFilledIcon from '../assets/icons/star-lg-filled.svg';
+import starLgEmptyIcon from '../assets/icons/star-lg-empty.svg';
+import starSmIcon from '../assets/icons/star-sm.svg';
+import rightIcon from '../assets/icons/right.svg';
+import lockIcon from '../assets/icons/lock.svg';
+import moreIcon from '../assets/icons/more.svg';
+
+// Course page (#9, CR-1, CR-2). Figma: M4, M5 (phone), D4, D5 (desktop).
+
+const COMMENT_LIMIT = 180;
+
+function formatTerm(term, academicYear) {
+  if (term && academicYear) return `${term}/${academicYear}`;
+  if (academicYear) return String(academicYear);
+  return '';
+}
+
+function Stars({ score, large = false }) {
+  const filled = Math.round(score);
+  const filledSrc = large ? starLgFilledIcon : starFilledIcon;
+  const emptySrc = large ? starLgEmptyIcon : starEmptyIcon;
+  const size = large ? '18.2' : '14';
+  return (
+    <span
+      className={large ? 'stars stars-lg' : 'stars'}
+      aria-label={`คะแนน ${large ? score.toFixed(1) : score} จาก 5`}
+    >
+      {[1, 2, 3, 4, 5].map((n) => (
+        <img
+          key={n}
+          src={n <= filled ? filledSrc : emptySrc}
+          alt=""
+          width={size}
+          height={size}
+        />
+      ))}
+    </span>
+  );
+}
+
+export default function Course() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const [data, setData] = useState(null);
+  const [status, setStatus] = useState('loading'); // 'loading' | 'ok' | 'not-found' | 'error'
+  const [lecturerId, setLecturerId] = useState(null);
+  const [expanded, setExpanded] = useState(() => new Set());
+  const [searchQuery, setSearchQuery] = useState('');
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setStatus('loading');
+    setData(null);
+    setLecturerId(null);
+    setExpanded(new Set());
+
+    fetch(`/api/courses/${encodeURIComponent(id)}`, { signal: controller.signal })
+      .then((res) => {
+        if (res.status === 400 || res.status === 404) {
+          setStatus('not-found');
+          return null;
+        }
+        if (!res.ok) throw new Error('failed');
+        return res.json();
+      })
+      .then((json) => {
+        if (!json) return;
+        setData(json);
+        setStatus('ok');
+      })
+      .catch((err) => {
+        if (err?.name === 'AbortError') return;
+        setStatus('error');
+      });
+
+    return () => controller.abort();
+  }, [id]);
+
+  useEffect(() => {
+    if (status === 'ok' && data?.course) {
+      const { code, name } = data.course;
+      document.title = code ? `${code} ${name} · CPE Student Union` : `${name} · CPE Student Union`;
+    } else {
+      document.title = 'รีวิววิชา · CPE Student Union';
+    }
+    return () => {
+      document.title = 'CPE Student Union';
+    };
+  }, [status, data]);
+
+  function goBack() {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/reviews');
+    }
+  }
+
+  function handleSearch(e) {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    navigate(q ? `/reviews?q=${encodeURIComponent(q)}` : '/reviews');
+  }
+
+  function toggleExpanded(reviewId) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(reviewId)) {
+        next.delete(reviewId);
+      } else {
+        next.add(reviewId);
+      }
+      return next;
+    });
+  }
+
+  const course = data?.course;
+  const lecturers = data?.lecturers ?? [];
+  const reviews = data?.reviews ?? [];
+  const similarCourses = data?.similarCourses ?? [];
+
+  const filteredReviews =
+    lecturerId === null ? reviews : reviews.filter((r) => r.lecturer?.id === lecturerId);
+
+  return (
+    <div className="page course-page">
+      <SiteNav current="/reviews" />
+
+      <main className="course-main">
+        <div className="course-mobile-top">
+          <button type="button" className="course-mobile-back" onClick={goBack} aria-label="กลับ">
+            <img src={backIcon} alt="" width="14.5833" height="12.75" />
+          </button>
+          <form className="search course-search" onSubmit={handleSearch}>
+            <span className="search-icon">
+              <img src={searchIcon} alt="" width="15.0833" height="15.0833" />
+            </span>
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="ค้นหาวิชาอื่น"
+              aria-label="ค้นหาวิชาอื่น"
+            />
+          </form>
+        </div>
+
+        {status === 'loading' && <p className="course-note">กำลังโหลด…</p>}
+
+        {status === 'not-found' && (
+          <div className="course-state">
+            <h1>ไม่พบรายวิชานี้</h1>
+            <p className="course-note">รหัสหรือลิงก์รายวิชาอาจไม่ถูกต้อง</p>
+            <Link className="text-link" to="/reviews">
+              กลับไปหน้ารีวิววิชา
+            </Link>
+          </div>
+        )}
+
+        {status === 'error' && (
+          <p className="course-note">โหลดข้อมูลรายวิชาไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p>
+        )}
+
+        {status === 'ok' && course && (
+          <div className="course-columns">
+            <div className="course-col-main">
+              <button type="button" className="course-desktop-back" onClick={goBack}>
+                <img src={backMutedIcon} alt="" width="12.25" height="10.75" />
+                <span>ผลการค้นหา</span>
+              </button>
+
+              <header className="course-header">
+                {course.code ? (
+                  <>
+                    <h1 className="course-code">{course.code}</h1>
+                    <p className="course-name">{course.name}</p>
+                  </>
+                ) : (
+                  <h1 className="course-code course-code-only">{course.name}</h1>
+                )}
+
+                <p className="course-meta">
+                  {course.category} · หลักสูตร {course.curriculumYear}
+                  {course.reviewCount === 0 ? ' · ยังไม่มีรีวิว' : ''}
+                </p>
+
+                {course.averageRating !== null && (
+                  <div className="course-rating">
+                    <span className="course-score">{course.averageRating.toFixed(1)}</span>
+                    <Stars score={course.averageRating} large />
+                    <span className="course-rating-count">
+                      {course.ratedCount === course.reviewCount
+                        ? `จาก ${course.reviewCount} รีวิว`
+                        : `จาก ${course.ratedCount} คะแนน · ทั้งหมด ${course.reviewCount} รีวิว`}
+                    </span>
+                  </div>
+                )}
+              </header>
+
+              {course.reviewCount > 0 ? (
+                <>
+                  {lecturers.length > 0 && (
+                    <div className="chips course-lecturers" role="group" aria-label="กรองตามอาจารย์ผู้สอน">
+                      <button
+                        type="button"
+                        className="chip"
+                        aria-pressed={lecturerId === null}
+                        onClick={() => setLecturerId(null)}
+                      >
+                        ทั้งหมด
+                      </button>
+                      {lecturers.map((l) => (
+                        <button
+                          key={l.id}
+                          type="button"
+                          className="chip"
+                          aria-pressed={lecturerId === l.id}
+                          onClick={() => setLecturerId(l.id)}
+                        >
+                          {l.name}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <section className="course-reviews" aria-label="รีวิวรายวิชา">
+                    <p className="course-reviews-count">
+                      {filteredReviews.length} รีวิว · ล่าสุดก่อน
+                    </p>
+
+                    <ul className="review-list">
+                      {filteredReviews.map((r) => {
+                        const isLong = r.comment.length > COMMENT_LIMIT;
+                        const isExpanded = expanded.has(r.id);
+                        const metaText = [r.lecturer?.name, formatTerm(r.term, r.academicYear)]
+                          .filter(Boolean)
+                          .join(' · ');
+
+                        return (
+                          <li key={r.id} className="review-item">
+                            <span className="review-avatar" aria-hidden="true">
+                              <img src={userIcon} alt="" width="12.4167" height="13.0833" />
+                            </span>
+                            <div className="review-body">
+                              <div className={SHOW_LOGIN ? 'review-meta review-meta-actions' : 'review-meta'}>
+                                {r.rating !== null && <Stars score={r.rating} />}
+                                {metaText && <span className="review-meta-text">{metaText}</span>}
+                                {r.source === 'PADLET' && (
+                                  <span className="padlet-tag">
+                                    {r.postedYear ? `จาก Padlet · ${r.postedYear}` : 'จาก Padlet'}
+                                  </span>
+                                )}
+                              </div>
+
+                              <p className="review-comment">
+                                {isLong && !isExpanded ? (
+                                  <>
+                                    {r.comment.slice(0, COMMENT_LIMIT).trimEnd()}…{' '}
+                                    <button
+                                      type="button"
+                                      className="read-more"
+                                      onClick={() => toggleExpanded(r.id)}
+                                    >
+                                      อ่านเพิ่มเติม
+                                    </button>
+                                  </>
+                                ) : isLong ? (
+                                  <>
+                                    <span className="review-comment-full">{r.comment}</span>{' '}
+                                    <button
+                                      type="button"
+                                      className="read-more"
+                                      onClick={() => toggleExpanded(r.id)}
+                                    >
+                                      ย่อลง
+                                    </button>
+                                  </>
+                                ) : (
+                                  <span className="review-comment-full">{r.comment}</span>
+                                )}
+                              </p>
+
+                              {SHOW_LOGIN && (
+                                <button
+                                  type="button"
+                                  className="review-more"
+                                  aria-label="ตัวเลือกเพิ่มเติม"
+                                >
+                                  <img src={moreIcon} alt="" width="20" height="20" />
+                                </button>
+                              )}
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </section>
+                </>
+              ) : (
+                <section className="course-invite">
+                  <h2>ยังไม่มีใครรีวิววิชานี้</h2>
+                  <p>เคยเรียนแล้ว? เขียนสั้น ๆ 2–3 บรรทัด ก็ช่วยรุ่นน้องได้</p>
+                  <Link className="course-cta course-cta-empty" to={`/courses/${course.id}/review`}>
+                    เขียนรีวิวแรก
+                  </Link>
+                </section>
+              )}
+            </div>
+
+            {(course.reviewCount > 0 || similarCourses.length > 0) && (
+              <aside className="course-col-side">
+                {course.reviewCount > 0 ? (
+                  <div className="course-side-card">
+                    <p className="course-side-title">เคยเรียนวิชานี้?</p>
+                    <Link className="course-cta" to={`/courses/${course.id}/review`}>
+                      เขียนรีวิว
+                    </Link>
+                    <p className="course-anon">
+                      <img src={lockIcon} alt="" width="11.0833" height="12.25" />
+                      <span>ไม่แสดงชื่อผู้เขียน</span>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="course-similar">
+                    <p className="course-similar-title">วิชาใกล้เคียงที่มีรีวิวแล้ว</p>
+                    <ul className="course-similar-list">
+                      {similarCourses.map((item) => (
+                        <li key={item.id}>
+                          <Link className="course-row" to={`/courses/${item.id}`}>
+                            <span className="course-row-text">
+                              <span className="course-row-title">
+                                {item.code ? (
+                                  <>
+                                    <strong>{item.code}</strong> {item.name}
+                                  </>
+                                ) : (
+                                  item.name
+                                )}
+                              </span>
+                              <span className="course-row-meta">
+                                {item.averageRating !== null && (
+                                  <img src={starSmIcon} alt="" width="12" height="12" />
+                                )}
+                                <span>
+                                  {item.averageRating !== null
+                                    ? `${item.averageRating.toFixed(1)} · `
+                                    : ''}
+                                  {item.reviewCount} รีวิว · {item.category}
+                                </span>
+                              </span>
+                            </span>
+                            <span className="course-row-chevron" aria-hidden="true">
+                              <img src={rightIcon} alt="" width="6.25" height="10.75" />
+                            </span>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </aside>
+            )}
+          </div>
+        )}
+      </main>
+
+      {status === 'ok' && course && course.reviewCount > 0 && (
+        <div className="course-fixed-bar">
+          <Link className="course-cta" to={`/courses/${course.id}/review`}>
+            เขียนรีวิว
+          </Link>
+        </div>
+      )}
+    </div>
+  );
+}
