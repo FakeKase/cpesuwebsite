@@ -1,4 +1,4 @@
 Writer names checked: 22 (39 name parts)
 Name parts found in cleaned text: none
-Kept comments holding a link (all marked check): ['C5', 'C23', 'C35', 'C64', 'C65', 'C76', 'C87', 'C159', 'C171', 'C176', 'C180', 'C184', 'C208', 'C214', 'C216', 'C218', 'C222', 'C223']
-Links whose address contains a writer's name: ['C5', 'C64', 'C65', 'C76', 'C87']
+Reviews holding a link: none (links to writers' notes were removed)
+Links containing a writer's name: none

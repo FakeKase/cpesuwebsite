@@ -2,69 +2,49 @@
 
 These cleaned files are in git so the team can check them in pull request #29. The repo is private.
 The raw export and the cleaning script stay in `data/raw/`, which git ignores.
+`docs/padlet-cleanup.md` has the full decisions.
 
 ## What was done
 
 - Source: the board owner's Padlet export (108 course posts, 259 comments).
 - The writer-name column is gone. 73 comments carried a real name.
-- Links to lecture notes are **kept**, as the team asked. All 18 comments with a
-  link are marked `check`, because each link opens the writer's own OneDrive,
-  SharePoint, Google Drive or Notion page, and that page shows the owner's name.
-  In 5 of them (C5, C64, C65, C76, C87) the address itself contains the writer's
-  name or username.
+- Links to a writer's own notes or drive are removed, with the sentence that
+  offers them. Each one showed who the writer was. Comments that were only a
+  link (C5, C64, C65, C76, C87) are left out.
 - Lines where a writer signs their name or class year are removed (C54, C55).
-- TA and tutor nicknames (students) are replaced: C107, C119, C141, C144, C194, C223, C224.
-- `name-check.txt` checks every part of every writer's name against the cleaned text,
-  outside the links. It found none. It also lists the links whose address contains a name.
+- TA and tutor nicknames (students) are replaced: C107, C119, C141, C144, C194, C201, C223, C224.
+- `name-check.txt` checks every part of every writer's name against the cleaned text.
+  It found none, and no review holds a link.
 
 ## Files
 
 | File | What it holds |
 | --- | --- |
-| `reviews.csv` | 231 reviews to import (234 comments, two split reviews joined). `status` is `keep` (198) or `check` (33). |
-| `skipped.csv` | 25 comments left out, each with a reason. |
+| `reviews.csv` | 228 reviews to import (231 comments, two split reviews joined). All are `keep`; `note` says what the second check changed. |
+| `skipped.csv` | 28 comments left out, each with a reason. Links in them are removed. |
 | `name-check.txt` | Result of the automatic name and link check. |
 
-## What the checker does
+## Second check
 
-1. Read all 33 `check` rows in `reviews.csv`. Change each to `keep` or move it to skipped.
-2. Read the 25 rows in `skipped.csv`. Mark any that should come back.
-3. Read the `keep` rows quickly for anything risky or outdated that was missed.
-   This includes names of students who are not TAs, and private details.
-4. Write your name and the date here.
+Done in pull request #29 (16 Dec 2026). Every row was read; the choices are applied.
 
-Checked by: ____________  Date: ____________
-
-## Decisions (16 Dec 2026)
-
-- The 5 links whose address shows a writer's username (C5, C64, C65, C76, C87)
-  are **kept**. So the "no reviewer names" item is met everywhere except those links.
-- All lecture-note links are kept, including lecturers' slides and old exams.
-  Complaints go to the takedown contact (MP-6).
-- Posting year comes from the board PDF. Only reviews of lecturers who have left are outdated.
-- Internship reviews (C225, C237) are imported under CPE300.
-- Consecutive comments by the same named writer in one post are joined
-  (C43+C44+C45, C193+C194). Anonymous comments are never joined.
-- TA nicknames stay replaced with "พี่ TA".
-- Names in links are allowed to be seen by the team (16 Dec 2026), so these files
-  are shared through the private repo, not a private link.
+- Left out: C5, C64, C65, C76, C87 (only a link was left), C118 (unproven claim about a named lecturer).
+- Brought back: C96, C201 (lecturer was invited back), C234 (family part cut).
+- Links removed: C23, C35, C159, C171, C176, C180, C184, C208, C214, C216, C218, C222, C223.
+- Wording: C31 (swear word replaced), C193 ("very bad" dropped).
 
 ## Rules used
 
 - **Risky** (left out): personal attacks or private life of a lecturer, a named
-  confrontation, or help with cheating on an exam.
+  confrontation, help with cheating on an exam, or an unproven claim about a named lecturer.
 - **Outdated** (left out): reviews of a lecturer the comments say has left
-  (Sally, C10–C13; the lecturer in C201).
-- Honest criticism of teaching is kept. It goes to `check` when it names a
-  lecturer harshly.
+  (Sally, C10–C13).
+- Honest criticism of teaching is kept, without insults.
 - Lecturer names are kept, because course pages filter by lecturer (CR-4).
+- A lecturer who wants a review taken down uses the Contact form, with a reply within 3 days.
 
 ## Still open
 
-- **Year (IM-3): solved.** The CSV has no comment dates, but the board's PDF
-  export (`data/raw/padlet.pdf`) does. `postedYear` is now the Thai year each
-  comment was posted (2563–2569), for all 259. `yearInText` is the year a
-  comment mentions itself, such as the term studied, when it gives one.
-- **Course codes for #8:** C48 says CPE464 became CPE383. C190 says CPE212 became
-  CPE231 Algorithms. Some posts repeat a course for each curriculum: regular,
-  international and HDS (the `section` column).
+- Internship reviews (C225, C237): could company plus year or daily pay identify the writer?
+- C168: the writer says they were a TA for the course.
+- #18 should write down what "risky" means.
