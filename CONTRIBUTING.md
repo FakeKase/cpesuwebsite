@@ -13,7 +13,7 @@ The product owner decides **what** and **why**. Developers decide **how** and **
 1. Branch from `main`, named after the issue: `12-course-search`.
 2. Keep the pull request small, and write `Closes #12` in the description.
 3. Get one review from someone else, then merge.
-4. `main` must always work.
+4. `main` must always work. Don't merge a pull request with a failing check; GitHub won't stop you.
 
 ## Rhythm
 
