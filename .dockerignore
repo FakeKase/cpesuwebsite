@@ -5,3 +5,7 @@
 client/dist
 data/*
 !data/courses.json
+!data/padlet-clean/
+data/padlet-clean/*
+!data/padlet-clean/reviews.csv
+!data/padlet-clean/course-map.json

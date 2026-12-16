@@ -139,6 +139,14 @@ export default function Contact() {
     picker.current.value = ''; // lets the same file be picked again after removing it
   }
 
+  // Signed in: fill the email if the box is still empty. It stays editable.
+  useEffect(() => {
+    fetch('/api/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => me?.email && setEmail((typed) => typed || me.email))
+      .catch(() => {});
+  }, []);
+
   async function send(e) {
     e.preventDefault();
     if (sending) return;

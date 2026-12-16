@@ -23,6 +23,10 @@ jobs:
       - name: Check the documents list
         run: node server/scripts/check-documents.js
 
+      # Every Padlet course must be mapped to a real course, or left out.
+      - name: Check the Padlet import files
+        run: node server/prisma/import-padlet.js --dry-run
+
       - name: Build the website
         run: |
           npm --prefix client ci
@@ -30,6 +34,9 @@ jobs:
 
       - name: Install the server
         run: npm --prefix server ci
+
+      - name: Test the server
+        run: npm --prefix server test
 
       # Builds the image, then checks the server starts and reaches its database.
       - name: Start the site with Docker Compose

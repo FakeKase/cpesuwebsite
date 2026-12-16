@@ -16,6 +16,8 @@ COPY server server
 COPY shared shared
 RUN npm --prefix server run generate
 COPY data/courses.json data/
+# The cleaned Padlet reviews and their course map, for db:import-padlet (#8).
+COPY data/padlet-clean/reviews.csv data/padlet-clean/course-map.json data/padlet-clean/
 COPY --from=build /app/client/dist client/dist
 COPY documents documents
 EXPOSE 3000
