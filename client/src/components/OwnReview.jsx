@@ -34,6 +34,9 @@ export function DeleteDialog({ review, onClose, onDone }) {
   }, [review]);
 
   async function remove() {
+    // The buttons can still be pressed while the dialog animates out. By then it
+    // was cancelled or the delete has started, so do nothing.
+    if (dialog.current.classList.contains('closing')) return;
     const { id } = review;
     closeDialog(dialog.current);
     const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE' }).catch(() => null);

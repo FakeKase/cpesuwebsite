@@ -926,6 +926,9 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
   .home-all { margin-top: 32px; }
 }
 
+/* A dialog on its way out can't be clicked (#43). */
+.closing { pointer-events: none; }
+
 /* Motion (#43). All of it is off for people who ask for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   :is(button, .button, .login, .signin-microsoft, .course-fixed-bar a, .course-side-card a, .course-cta-empty) { transition: transform 100ms ease-out; }
@@ -949,8 +952,10 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
   .toast { animation: fade-in 160ms ease-out; }
   .toast.leaving { animation: fade-out 120ms ease-in forwards; }
 
-  /* The page fades in but the navbar holds still, so its line can run across. */
-  #root > * > :not(.site-nav) { animation: fade-in 150ms ease-out; }
+  /* The page fades in but the navbar holds still, so its line can run across.
+     Dialogs are left out: this rule is stronger than theirs and would replace
+     their open and close animations. */
+  #root > * > :not(.site-nav, dialog) { animation: fade-in 150ms ease-out; }
   /* Faster than a plain ease-in-out, with softer ends: a quick dash in the middle. */
   .nav-line.slides { transition: transform 200ms cubic-bezier(0.76, 0, 0.24, 1), width 200ms cubic-bezier(0.76, 0, 0.24, 1); }
 }
@@ -966,39 +971,33 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
 @keyframes rise-out { to { opacity: 0; transform: translateY(var(--rise)); } }
 @keyframes star-pick { from { transform: scale(0.8); } }
 
-@media (min-width: 1024px) {
-  .filters { margin: 0 -4px; padding: 12px 4px; } /* room for a chip to grow on hover */
-}
-
-/* Hover (#43), for a mouse on a wide screen. Cards and filled buttons lift and
-   grow; links and chips change colour and grow. */
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1024px) {
-  :is(.course-row, .door, .doc, .button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-side-card a, .course-cta-empty) {
-    transition: transform 150ms ease-in-out, box-shadow 150ms ease-in-out;
-  }
-  :is(.course-row, .door, .doc, .button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-side-card a, .course-cta-empty):hover:not(:disabled) {
-    transform: translateY(-2px) scale(1.02);
+/* Hover (#43), for a mouse on a wide screen, kept calm: cards and buttons lift,
+   links change colour, chips tint. Nothing grows except the stars. Colour and
+   shadow stay when people ask for less motion; only the movement goes. */
+@media (hover: hover) and (min-width: 1024px) {
+  :is(.course-row, .door, .doc, .course-side-card a):hover {
     box-shadow: 0 14px 30px rgb(65 64 66 / 0.18), 0 2px 6px rgb(65 64 66 / 0.08);
   }
+  :is(.site-nav-links a, .footer a, .home-all, .text-link, .desk-back, .course-desktop-back, .recent-clear, .account-menu a, .account-menu button, .no-results button, .signin-contact, .signin-close):hover { color: var(--blue); }
+  .own-actions .delete:hover { color: var(--ink); } /* never the colour of a link */
+  .filter:has(select:not(:disabled)):hover, .chip:not([aria-pressed='true']):hover, .recent li button:hover { background-color: #e8ebf7; }
+}
 
-  :is(.site-nav-links a, .footer a, .home-all, .text-link, .desk-back, .course-desktop-back, .toast-link, .filter, .chip, .recent li button, .recent-clear, .own-actions > *, .account-menu a, .account-menu button, .no-results button, .signin-contact, .signin-close, .avatar, .star-choice img) {
-    transition: transform 150ms ease-in-out, color 150ms ease-in-out, background-color 150ms ease-in-out;
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1024px) {
+  :is(.course-row, .door, .doc, .course-side-card a) { transition: transform 150ms ease-in-out, box-shadow 150ms ease-in-out; }
+  :is(.course-row, .door, .doc, .course-side-card a):hover { transform: translateY(-2px); }
+  :is(.button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-cta-empty) { transition: transform 150ms ease-in-out; }
+  :is(.button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-cta-empty):hover:not(:disabled) { transform: translateY(-2px); }
+
+  :is(.site-nav-links a, .footer a, .home-all, .text-link, .desk-back, .course-desktop-back, .recent-clear, .account-menu a, .account-menu button, .no-results button, .signin-contact, .signin-close, .own-actions .delete, .filter, .chip, .recent li button) {
+    transition: color 150ms ease-in-out, background-color 150ms ease-in-out;
   }
-  .home-all, .text-link, .desk-back, .course-desktop-back, .toast-link { display: inline-block; }
-  .desk-back, .course-desktop-back { display: inline-flex; width: fit-content; }
-  :is(.site-nav-links a, .footer a, .home-all, .text-link, .desk-back, .course-desktop-back, .toast-link, .recent li button, .recent-clear, .own-actions > *, .account-menu a, .account-menu button, .no-results button, .signin-contact, .signin-close):hover {
-    transform: scale(1.05);
-    color: var(--blue);
-  }
-  .toast-link:hover { color: #fff; }
-  .filter:has(select:not(:disabled)):hover, .chip:not([aria-pressed='true']):hover { transform: scale(1.05); background-color: #e8ebf7; }
-  .chip[aria-pressed='true']:hover, .avatar:hover { transform: scale(1.05); }
-  .recent li button:hover { background-color: #e8ebf7; }
+  .star-choice img { transition: transform 150ms ease-in-out; }
   .star-choice:hover img { transform: scale(1.12); }
   .suggest li { transition: background-color 150ms ease-in-out; }
 
   /* Pressing still dips, and quicker than the hover. */
-  :is(.button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-side-card a, .course-cta-empty):active:not(:disabled) {
+  :is(.button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-cta-empty, .course-side-card a):active:not(:disabled) {
     transform: scale(0.97);
     transition-duration: 100ms;
   }
