@@ -1,20 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import backIcon from '../assets/icons/back.svg';
 import downIcon from '../assets/icons/down.svg';
 import rightIcon from '../assets/icons/right.svg';
 import searchIcon from '../assets/icons/search.svg';
 import starSmIcon from '../assets/icons/star-sm.svg';
+import { browserStorage } from '../browser-storage.js';
 import Footer from '../components/Footer.jsx';
 import SiteNav from '../components/SiteNav.jsx';
-import { curriculumTag, filterCourses, studyYear } from '../../../shared/course-search.js';
+import { useCourses } from '../use-courses.js';
+import { curriculumTag, filterCourses, groupByCategory, studyYear } from '../../../shared/course-search.js';
+import { saveSearch } from '../../../shared/recent-searches.js';
 
-// Search results (M3, M3b, D3). The words and filters live in the address, so
-// "back" from a course shows the same results. #21 adds the home screen that
-// shows when there is nothing to search for.
-
-// The last list fetched, so going back draws at once and keeps the scroll spot.
-let cache = null;
+// Search results (M3, M3b, D3), and all courses grouped by category when nothing
+// is typed (M9, D9). The words and filters live in the address, so "back" from a
+// course shows the same results.
 
 const unique = (values) => [...new Set(values)];
 const termOrder = (t) => { const [term, year] = t.split('/').map(Number); return year * 10 + term; };
@@ -32,11 +32,39 @@ function Chip({ label, value, options, onChange }) {
   );
 }
 
+function CourseList({ courses, all, withCategory, onOpen }) {
+  return (
+    <ul className="course-similar-list">
+      {courses.map((c) => {
+        const tag = curriculumTag(c, all);
+        return (
+          <li key={c.id}>
+            <Link className="course-row" to={`/courses/${c.id}`} onClick={onOpen}>
+              <span className="course-row-text">
+                <span className="course-row-title"><strong>{c.code}</strong> {c.name}</span>
+                <span className="course-row-meta">
+                  {c.averageRating !== null && <img src={starSmIcon} alt="" width="12" height="12" />}
+                  <span>
+                    {c.averageRating !== null && `${c.averageRating.toFixed(1)} · `}
+                    {c.reviewCount > 0 ? `${c.reviewCount} รีวิว` : 'ยังไม่มีรีวิว'}
+                    {withCategory && ` · ${c.category}`}
+                  </span>
+                  {tag && <span className="course-tag">{tag}</span>}
+                </span>
+              </span>
+              <img src={rightIcon} alt="" width="6.25" height="10.75" />
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export default function Search() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const [courses, setCourses] = useState(cache);
-  const [failed, setFailed] = useState(false);
+  const { courses, failed } = useCourses();
   const input = useRef(null);
   const filters = Object.fromEntries(
     ['q', 'category', 'year', 'lecturer', 'term', 'rating'].map((k) => [k, params.get(k) ?? '']),
@@ -44,10 +72,6 @@ export default function Search() {
 
   useEffect(() => {
     document.title = 'ค้นหาวิชา · CPE Student Union';
-    fetch('/api/courses/all')
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { cache = d.courses; setCourses(cache); })
-      .catch(() => setFailed(true));
     return () => { document.title = 'CPE Student Union'; };
   }, []);
 
@@ -65,10 +89,11 @@ export default function Search() {
 
   function goBack() {
     if (window.history.state?.idx > 0) navigate(-1);
-    else navigate('/');
+    else navigate('/reviews');
   }
 
   const all = courses ?? [];
+  const grouped = !filters.q.trim();
   const found = filterCourses(all, filters);
   const chips = [
     ['category', 'หมวด', unique(all.map((c) => c.category)).sort().map((v) => [v, v])],
@@ -82,17 +107,21 @@ export default function Search() {
     <div className="search-page">
       <SiteNav current="/reviews" />
       <main className="results">
-        <div className="results-bar">
+        <div className={`results-bar${grouped ? ' results-bar-all' : ''}`}>
           <button type="button" className="back" aria-label="ย้อนกลับ" onClick={goBack}>
             <img src={backIcon} alt="" width="16" height="16" />
           </button>
-          <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); input.current.blur(); }}>
+          <h1 className={grouped ? 'results-title' : 'visually-hidden'}>{grouped ? 'วิชาทั้งหมด' : 'ค้นหาวิชา'}</h1>
+          <form className="search" role="search" onSubmit={(e) => {
+            e.preventDefault();
+            saveSearch(browserStorage(), input.current.value);
+            input.current.blur();
+          }}>
             <span className="search-icon"><img src={searchIcon} alt="" width="15.0833" height="15.0833" /></span>
             <input ref={input} type="search" defaultValue={filters.q} onChange={(e) => set('q', e.target.value)}
               placeholder="ค้นหารหัสหรือชื่อวิชา" aria-label="ค้นหาวิชา" />
           </form>
         </div>
-        <h1 className="visually-hidden">ค้นหาวิชา</h1>
         <div className="filters">
           {chips.map(([name, label, options]) => (
             <Chip key={name} label={label} value={filters[name]} options={options} onChange={(v) => set(name, v)} />
@@ -100,34 +129,23 @@ export default function Search() {
         </div>
 
         {!courses && <p className="hint" role="status">{failed ? 'โหลดรายวิชาไม่สำเร็จ ลองรีเฟรชหน้านี้' : 'กำลังโหลด…'}</p>}
-        {courses && found.length > 0 && (
+        {courses && found.length > 0 && (grouped ? (
+          <>
+            <p className="results-count results-total" role="status">ทั้งหมด {found.length} วิชา</p>
+            {groupByCategory(found).map(([category, list]) => (
+              <section key={category} className="group">
+                <h2>{category} <span>{list.length} วิชา</span></h2>
+                <CourseList courses={list} all={courses} />
+              </section>
+            ))}
+          </>
+        ) : (
           <>
             <p className="results-count" role="status">พบ {found.length} วิชา</p>
-            <ul className="course-similar-list">
-              {found.map((c) => {
-                const tag = curriculumTag(c, courses);
-                return (
-                  <li key={c.id}>
-                    <Link className="course-row" to={`/courses/${c.id}`}>
-                      <span className="course-row-text">
-                        <span className="course-row-title"><strong>{c.code}</strong> {c.name}</span>
-                        <span className="course-row-meta">
-                          {c.averageRating !== null && <img src={starSmIcon} alt="" width="12" height="12" />}
-                          <span>
-                            {c.averageRating !== null && `${c.averageRating.toFixed(1)} · `}
-                            {c.reviewCount > 0 ? `${c.reviewCount} รีวิว` : 'ยังไม่มีรีวิว'} · {c.category}
-                          </span>
-                          {tag && <span className="course-tag">{tag}</span>}
-                        </span>
-                      </span>
-                      <img src={rightIcon} alt="" width="6.25" height="10.75" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
+            <CourseList courses={found} all={courses} withCategory
+              onOpen={() => saveSearch(browserStorage(), filters.q)} />
           </>
-        )}
+        ))}
         {courses && found.length === 0 && (
           <div className="no-results" role="status">
             <h2>{filters.q.trim() ? `ไม่พบวิชา “${filters.q.trim()}”` : 'ไม่พบวิชาที่ตรงกับตัวกรอง'}</h2>

@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toSearchRow } from '../src/courses.js';
-import { curriculumTag, filterCourses } from '../../shared/course-search.js';
+import { curriculumTag, filterCourses, groupByCategory, splitMatch } from '../../shared/course-search.js';
+import { addSearch, readSearches, saveSearch } from '../../shared/recent-searches.js';
 
 const row = (id, code, name, curriculumYear, extra = {}) => ({
   id, code, name, curriculumYear,
@@ -49,7 +50,7 @@ test('reused codes are told apart', () => {
 test('a course row carries totals only', () => {
   const result = toSearchRow({
     id: 1, code: 'CPE342', name: 'Machine Learning', curriculumYear: 2564,
-    category: { name: 'วิชาเลือก' },
+    category: { name: 'วิชาเลือก', sortOrder: 2 },
     lecturers: [{ lecturer: { name: 'อ.ก' } }],
     reviews: [
       { rating: 5, term: 1, academicYear: 2569, lecturer: { name: 'อ.ก' } },
@@ -59,6 +60,37 @@ test('a course row carries totals only', () => {
   });
   assert.deepEqual(result, {
     id: 1, code: 'CPE342', name: 'Machine Learning', curriculumYear: 2564,
-    category: 'วิชาเลือก', reviewCount: 3, averageRating: 4.5, lecturers: ['อ.ก'], terms: ['1/2569'],
+    category: 'วิชาเลือก', categoryOrder: 2, reviewCount: 3, averageRating: 4.5, lecturers: ['อ.ก'], terms: ['1/2569'],
   });
+});
+
+test('all courses are grouped in the set category order, keeping code order', () => {
+  const list = [
+    row(1, 'CPE100', 'a', 2569, { category: 'ก', categoryOrder: 2 }),
+    row(2, 'CPE101', 'b', 2569, { category: 'ข', categoryOrder: 1 }),
+    row(3, 'CPE102', 'c', 2569, { category: 'ก', categoryOrder: 2 }),
+  ];
+  assert.deepEqual(groupByCategory(list).map(([name, c]) => [name, c.map((x) => x.id)]), [['ข', [2]], ['ก', [1, 3]]]);
+});
+
+test('recent searches keep the last five, newest first, without repeats', () => {
+  let list = [];
+  for (const q of ['a', 'b', 'c', 'd', 'e', 'f', ' B ', '   ']) list = addSearch(list, q);
+  assert.deepEqual(list, ['B', 'f', 'e', 'd', 'c']);
+});
+
+test('broken or blocked storage gives an empty list and never throws', () => {
+  const stored = (value) => ({ getItem: () => value, setItem: () => { throw new Error('full'); } });
+  for (const value of [null, 'not json', '{"a":1}']) assert.deepEqual(readSearches(stored(value)), []);
+  assert.deepEqual(readSearches(stored('["ok",1,null]')), ['ok']);
+  assert.deepEqual(readSearches(null), []);
+  assert.doesNotThrow(() => saveSearch(stored('[]'), 'x'));
+  assert.doesNotThrow(() => saveSearch(null, 'x'));
+});
+
+test('the typed words are marked in codes and names', () => {
+  assert.deepEqual(splitMatch('CPE342', 'cpe 34', true), ['', 'CPE34', '2']);
+  assert.deepEqual(splitMatch('Machine Learning', ' learn '), ['Machine ', 'Learn', 'ing']);
+  assert.deepEqual(splitMatch('Machine Learning', 'xyz'), ['Machine Learning', '', '']);
+  assert.deepEqual(splitMatch('Machine Learning', '  '), ['Machine Learning', '', '']);
 });
