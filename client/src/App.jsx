@@ -9,12 +9,12 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       {/* Each placeholder is replaced by the issue that builds the page. */}
-      <Route path="/reviews" element={<Placeholder title="รีวิววิชา" />} /> {/* #21 */}
+      <Route path="/reviews" element={<Placeholder title="รีวิววิชา" signIn />} /> {/* #21 */}
       <Route path="/documents" element={<Documents />} />
+      <Route path="/my-reviews" element={<Placeholder title="รีวิวของฉัน" signIn />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/rules" element={<Placeholder title="กฎการรีวิว" />} /> {/* #18 */}
       <Route path="/privacy" element={<Placeholder title="นโยบายความเป็นส่วนตัว" />} /> {/* #18 */}
-      <Route path="/login" element={<Placeholder title="เข้าสู่ระบบ" />} /> {/* #14 */}
       <Route path="*" element={<Placeholder title="ไม่พบหน้านี้" text="ลิงก์อาจไม่ถูกต้อง" />} />
     </Routes>
   );

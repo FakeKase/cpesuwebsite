@@ -35,6 +35,9 @@ jobs:
       - name: Install the server
         run: npm --prefix server ci
 
+      - name: Test the server
+        run: npm --prefix server test
+
       # Builds the image, then checks the server starts and reaches its database.
       - name: Start the site with Docker Compose
         env:

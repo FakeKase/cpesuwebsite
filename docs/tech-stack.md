@@ -21,6 +21,8 @@
 3. Unmasking a reviewer needs that key and a written reason, and each time is logged.
 4. Authors edit or delete a review from a **My reviews** page after signing in. There is no private edit link. To list a student's reviews without the private key, the server stores a keyed hash of the account ID (`author_ref`) next to each review.
 
+5. After sign-in, the student's email is kept in a cookie on their own device, to pre-fill the contact form. The browser sends it to `/api/me` only, so it never travels with a review. The server doesn't store it. The privacy notice must say so.
+
 Watch out for:
 
 - Logs, error reports and timestamps can also reveal an author. Don't log the signed-in account next to a review.
