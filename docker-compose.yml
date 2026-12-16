@@ -5,6 +5,8 @@ services:
       POSTGRES_USER: cpesu
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: cpesu
+    ports:
+      - "127.0.0.1:5432:5432" # this computer only
     volumes:
       - db-data:/var/lib/postgresql/data
     healthcheck:

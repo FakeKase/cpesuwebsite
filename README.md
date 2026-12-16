@@ -50,7 +50,7 @@ npm run dev
 
 Open http://localhost:5173. The page should say **Server: ok**. The client forwards `/api` calls to the server.
 
-The database shows "not configured" in this mode. To connect one, set `DATABASE_URL` before starting the server, for example `postgres://cpesu:change-me@localhost:5432/cpesu`.
+The database shows "not configured" in this mode. To connect one, create `.env` as in option 2, run `docker compose up -d db`, then set `DATABASE_URL` before starting the server, for example `postgres://cpesu:change-me@localhost:5432/cpesu`.
 
 ### Option 2: run everything with Docker (like the real server)
 

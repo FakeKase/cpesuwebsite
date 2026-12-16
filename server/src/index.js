@@ -12,7 +12,10 @@ const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../c
 app.get('/api/health', async (req, res) => {
   let db = 'not configured';
   if (process.env.DATABASE_URL) {
-    const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    const client = new pg.Client({
+      connectionString: process.env.DATABASE_URL,
+      connectionTimeoutMillis: 3000,
+    });
     try {
       await client.connect();
       await client.query('select 1');
@@ -25,6 +28,9 @@ app.get('/api/health', async (req, res) => {
   }
   res.json({ ok: true, db });
 });
+
+// Unknown API routes answer with JSON, not the React page.
+app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
 
 // Serve the built React app, and send unknown paths to it (client-side routing).
 if (fs.existsSync(dist)) {
