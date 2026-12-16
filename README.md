@@ -48,7 +48,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The page should say **Server: ok**. The client forwards `/api` calls to the server.
+Open http://localhost:5173 for the landing page. The client forwards `/api` calls to the server, so http://localhost:5173/api/health should return `"ok":true`.
 
 The database shows "not configured" in this mode. To use one:
 
@@ -76,7 +76,7 @@ docker compose up --build
 
 The app applies new database migrations each time it starts.
 
-Open http://localhost:3000. The page should say **Server: ok** and **Database: ok**. Stop with `Ctrl+C`; add `-v` to `docker compose down` to wipe the database.
+Open http://localhost:3000 for the site; http://localhost:3000/api/health should return `"db":"ok"`. Stop with `Ctrl+C`; add `-v` to `docker compose down` to wipe the database.
 
 ### Check that it works
 
