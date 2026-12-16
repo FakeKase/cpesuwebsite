@@ -30,6 +30,19 @@ Watch out for:
 - The site can't stop one person from reviewing the same course twice. Moderators watch for it.
 - If both key holders lose the key, no reviewer can ever be unmasked. Agree on how it's stored and handed over.
 
+### How it's built (#15)
+
+- `server/src/identity.js` encrypts `{tid, oid}` from the sign-in session with RSA-OAEP (SHA-256) and the 3072-bit public key in `REVIEW_PUBLIC_KEY`. Each encryption is random, so two reviews by one person don't share any encrypted text.
+- `author_ref` (`authorRef` in Prisma) is an HMAC-SHA256 of the same ids, keyed with `AUTHOR_REF_SECRET`.
+- `node server/scripts/make-review-keys.js <folder>` makes both. It writes the private key to that folder only, and prints the two `.env` lines. Run it once for the real site, on a key holder's computer, with the folder on a USB drive. Git ignores `*.pem`.
+- Without both settings the server still runs, but posting answers 503.
+- `server/src/reviews.js` names the fields every answer returns, so `authorEncrypted` and `authorRef` never leave the server. Someone else's review answers 404, the same as one that doesn't exist. Errors log their code only.
+- `postedOn` is the date in Thailand, with no time of day.
+- Deleting a review that's visible erases it. A hidden or removed one is kept for the moderators with `authorDeleted` set, and never shows again. #16 should also keep a review that was reported once, then restored.
+- Editing can't change the course, and doesn't unhide a hidden review. A review a moderator removed can't be edited.
+- Posting is limited to 10 reviews an hour per account. A post is counted before anything is awaited, so posts sent at the same time can't get past the limit, and a refused post is given back. The count lives in memory and resets when the server restarts.
+- The course page (#9) and the write form share `GET /api/courses/:id` in `server/src/courses.js`. Its `courseLecturers` lists every lecturer listed for the course (for the form), and `lecturers` lists only those with a review (for the filter).
+
 ## Documents
 
 - PDFs live in `/documents` in the repo. A list file (`documents.json`) holds each one's Thai title, category and file name. The server reads the size from the file.

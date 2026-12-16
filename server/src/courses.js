@@ -44,6 +44,33 @@ function extractLecturers(reviews) {
 
 export const courses = express.Router();
 
+// Search by code or name, for picking a course to review (#15).
+courses.get('/', async (req, res) => {
+  if (!process.env.DATABASE_URL) {
+    return res.status(503).json({ error: 'database not configured' });
+  }
+  const q = String(req.query.q ?? '').trim().slice(0, 60);
+  if (!q) return res.json({ courses: [] });
+  try {
+    const prisma = await getPrisma();
+    const found = await prisma.course.findMany({
+      where: {
+        OR: [
+          { code: { contains: q.replace(/\s+/g, ''), mode: 'insensitive' } },
+          { name: { contains: q, mode: 'insensitive' } },
+        ],
+      },
+      select: { id: true, code: true, name: true, curriculumYear: true },
+      orderBy: [{ code: 'asc' }, { curriculumYear: 'desc' }],
+      take: 20,
+    });
+    res.json({ courses: found });
+  } catch (err) {
+    console.error(`courses: search failed (${err?.code ?? err?.name})`);
+    res.status(500).json({ error: 'failed to search courses' });
+  }
+});
+
 courses.get('/:id', async (req, res) => {
   const rawId = req.params.id;
   if (!/^[1-9]\d*$/.test(rawId)) {
@@ -69,6 +96,8 @@ courses.get('/:id', async (req, res) => {
         curriculumYear: true,
         categoryId: true,
         category: { select: { name: true } },
+        // Every lecturer listed for the course, for the write form (#15).
+        lecturers: { select: { lecturer: { select: { id: true, name: true } } } },
         reviews: {
           where: VISIBLE_REVIEW_WHERE,
           orderBy: [
@@ -161,6 +190,11 @@ courses.get('/:id', async (req, res) => {
         reviewCount,
       },
       lecturers,
+      // The write form (#15) offers these. `lecturers` above lists only the
+      // ones that have a review, for the filter.
+      courseLecturers: course.lecturers
+        .map((l) => l.lecturer)
+        .sort((a, b) => a.name.localeCompare(b.name, 'th')),
       reviews: course.reviews,
       similarCourses,
     });

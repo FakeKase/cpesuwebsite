@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import SiteNav from '../components/SiteNav.jsx';
 import backIcon from '../assets/icons/back.svg';
 import backMutedIcon from '../assets/icons/back-muted.svg';
@@ -12,6 +12,7 @@ import starLgEmptyIcon from '../assets/icons/star-lg-empty.svg';
 import starSmIcon from '../assets/icons/star-sm.svg';
 import rightIcon from '../assets/icons/right.svg';
 import lockIcon from '../assets/icons/lock.svg';
+import toastCheckIcon from '../assets/icons/toast-check.svg';
 
 // Course page (#9, CR-1, CR-2). Figma: M4, M5 (phone), D4, D5 (desktop).
 
@@ -61,6 +62,18 @@ export default function Course() {
   const [lecturerId, setLecturerId] = useState(null);
   const [expanded, setExpanded] = useState(() => new Set());
   const [searchQuery, setSearchQuery] = useState('');
+  // "Posted" toast from the write page (#15, M4c), shown once.
+  const location = useLocation();
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef();
+  useEffect(() => {
+    if (!location.state?.toast) return;
+    clearTimeout(toastTimer.current);
+    setToast(location.state.toast);
+    toastTimer.current = setTimeout(() => setToast(null), 3500);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -381,6 +394,15 @@ export default function Course() {
           </Link>
         </div>
       )}
+
+      <div className="toast-area course-toast" role="status" aria-live="polite">
+        {toast && (
+          <p className="toast ok">
+            <img src={toastCheckIcon} alt="" width="20" height="20" />
+            {toast}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

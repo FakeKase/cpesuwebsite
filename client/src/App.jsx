@@ -3,6 +3,8 @@ import Landing from './pages/Landing.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import Documents from './pages/Documents.jsx';
 import Contact from './pages/Contact.jsx';
+import WriteReview from './pages/WriteReview.jsx';
+import MyReviews from './pages/MyReviews.jsx';
 import Course from './pages/Course.jsx';
 import Rules from './pages/Rules.jsx';
 import Privacy from './pages/Privacy.jsx';
@@ -14,9 +16,11 @@ export default function App() {
       {/* Each placeholder is replaced by the issue that builds the page. */}
       <Route path="/reviews" element={<Placeholder title="รีวิววิชา" signIn footer />} /> {/* #21 */}
       <Route path="/courses/:id" element={<Course />} />
-      <Route path="/courses/:id/review" element={<Placeholder title="เขียนรีวิว" />} /> {/* #15 */}
+      <Route path="/courses/:id/review" element={<WriteReview />} />
       <Route path="/documents" element={<Documents />} />
-      <Route path="/my-reviews" element={<Placeholder title="รีวิวของฉัน" signIn />} />
+      <Route path="/reviews/write" element={<WriteReview />} />
+      <Route path="/my-reviews" element={<MyReviews />} /> {/* basic list; #22 builds the full page */}
+      <Route path="/my-reviews/:id/edit" element={<WriteReview mode="edit" />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/rules" element={<Rules />} />
       <Route path="/privacy" element={<Privacy />} />
