@@ -3,6 +3,7 @@ import pg from 'pg';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { documents } from './documents.js';
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -28,6 +29,8 @@ app.get('/api/health', async (req, res) => {
   }
   res.json({ ok: true, db });
 });
+
+app.use('/api/documents', documents);
 
 // Unknown API routes answer with JSON, not the React page.
 app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));

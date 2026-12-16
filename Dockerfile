@@ -13,6 +13,7 @@ RUN npm --prefix server ci --omit=dev
 COPY server server
 RUN npm --prefix server run generate
 COPY --from=build /app/client/dist client/dist
+COPY documents documents
 EXPOSE 3000
 # Apply any new database migrations, then start.
 CMD ["sh", "-c", "cd server && npm run migrate && exec node src/index.js"]
