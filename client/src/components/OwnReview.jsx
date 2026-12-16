@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import editIcon from '../assets/icons/edit.svg';
 import trashIcon from '../assets/icons/trash.svg';
 import { CAME_FROM_HERE } from '../history.js';
+import { closeDialog } from '../motion.js';
 
 // What an author can do with their own review, on My reviews and the course
 // page (CR-10). Figma: M11, M11c, M4c.
@@ -34,17 +35,18 @@ export function DeleteDialog({ review, onClose, onDone }) {
 
   async function remove() {
     const { id } = review;
-    dialog.current.close();
+    closeDialog(dialog.current);
     const res = await fetch(`/api/reviews/${id}`, { method: 'DELETE' }).catch(() => null);
     onDone(res?.status === 204, id);
   }
 
   return (
-    <dialog ref={dialog} className="confirm" aria-labelledby="confirm-title" onClose={onClose}>
+    <dialog ref={dialog} className="confirm" aria-labelledby="confirm-title" onClose={onClose}
+      onCancel={(e) => { e.preventDefault(); closeDialog(dialog.current); }}>
       <h2 id="confirm-title">ลบรีวิวนี้?</h2>
       <p>ลบแล้วกู้คืนไม่ได้ รีวิวจะหายจากหน้าวิชาทันที</p>
       <div className="confirm-actions">
-        <button type="button" className="cancel" onClick={() => dialog.current.close()}>ยกเลิก</button>
+        <button type="button" className="cancel" onClick={() => closeDialog(dialog.current)}>ยกเลิก</button>
         <button type="button" className="danger" onClick={remove}>ลบรีวิว</button>
       </div>
     </dialog>

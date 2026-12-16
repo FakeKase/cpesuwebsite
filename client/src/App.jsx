@@ -21,7 +21,8 @@ export default function App() {
   }, [pathname, how]);
 
   return (
-    <Routes>
+    // A new path is a new page, so it fades in (#43).
+    <Routes key={pathname}>
       <Route path="/" element={<Landing />} />
       {/* Each placeholder is replaced by the issue that builds the page. */}
       <Route path="/reviews" element={<ReviewsHome />} />

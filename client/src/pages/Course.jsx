@@ -16,6 +16,7 @@ import rightIcon from '../assets/icons/right.svg';
 import lockIcon from '../assets/icons/lock.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
 import warningIcon from '../assets/icons/warning.svg';
+import { useFadeOut } from '../motion.js';
 
 // Course page (#9, CR-1, CR-2). Figma: M4, M5 (phone), D4, D5 (desktop).
 
@@ -68,6 +69,7 @@ export default function Course() {
   // "Posted" toast from the write page (#15, M4c), shown once.
   const location = useLocation();
   const [toast, setToast] = useState(null); // { kind, text, link }
+  const [shownToast, toastLeaving, toastRef] = useFadeOut(toast);
   const toastTimer = useRef();
   // Longer when there is a link to reach, and it waits while the link is
   // pointed at or focused.
@@ -439,11 +441,11 @@ export default function Course() {
       )}
 
       <div className="toast-area course-toast" role="status" aria-live="polite">
-        {toast && (
-          <p className={`toast ${toast.kind}`}>
-            <img src={toast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
-            {toast.text}
-            {toast.link && (
+        {shownToast && (
+          <p ref={toastRef} className={`toast ${shownToast.kind}${toastLeaving ? ' leaving' : ''}`}>
+            <img src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            {shownToast.text}
+            {shownToast.link && (
               <Link className="toast-link" to="/my-reviews" onPointerEnter={hold} onFocus={hold}
                 onPointerLeave={() => hideLater(3500)} onBlur={() => hideLater(3500)}>
                 ดูรีวิวของฉัน
