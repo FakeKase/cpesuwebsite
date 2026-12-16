@@ -85,6 +85,7 @@ courses.get('/:id', async (req, res) => {
             comment: true,
             source: true,
             postedYear: true,
+            padletCourse: true,
             lecturer: { select: { id: true, name: true } },
           },
         },
@@ -163,7 +164,8 @@ courses.get('/:id', async (req, res) => {
       reviews: course.reviews,
       similarCourses,
     });
-  } catch {
+  } catch (err) {
+    console.error(`courses: loading failed (${err?.code ?? err?.name})`);
     res.status(500).json({ error: 'failed to load course' });
   }
 });

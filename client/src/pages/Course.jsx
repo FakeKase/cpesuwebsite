@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import SiteNav from '../components/SiteNav.jsx';
-import { SHOW_LOGIN } from '../config.js';
 import backIcon from '../assets/icons/back.svg';
 import backMutedIcon from '../assets/icons/back-muted.svg';
 import searchIcon from '../assets/icons/search.svg';
@@ -13,11 +12,16 @@ import starLgEmptyIcon from '../assets/icons/star-lg-empty.svg';
 import starSmIcon from '../assets/icons/star-sm.svg';
 import rightIcon from '../assets/icons/right.svg';
 import lockIcon from '../assets/icons/lock.svg';
-import moreIcon from '../assets/icons/more.svg';
 
 // Course page (#9, CR-1, CR-2). Figma: M4, M5 (phone), D4, D5 (desktop).
 
 const COMMENT_LIMIT = 180;
+
+function extractPadletCode(padletCourse) {
+  if (!padletCourse) return null;
+  const match = padletCourse.trim().match(/^([A-Z]{2,4})\s*(\d{3,5})\b/i);
+  return match ? `${match[1].toUpperCase()}${match[2]}` : null;
+}
 
 function formatTerm(term, academicYear) {
   if (term && academicYear) return `${term}/${academicYear}`;
@@ -246,6 +250,8 @@ export default function Course() {
                         const metaText = [r.lecturer?.name, formatTerm(r.term, r.academicYear)]
                           .filter(Boolean)
                           .join(' · ');
+                        const oldCode =
+                          r.source === 'PADLET' ? extractPadletCode(r.padletCourse) : null;
 
                         return (
                           <li key={r.id} className="review-item">
@@ -253,13 +259,16 @@ export default function Course() {
                               <img src={userIcon} alt="" width="12.4167" height="13.0833" />
                             </span>
                             <div className="review-body">
-                              <div className={SHOW_LOGIN ? 'review-meta review-meta-actions' : 'review-meta'}>
+                              <div className="review-meta">
                                 {r.rating !== null && <Stars score={r.rating} />}
                                 {metaText && <span className="review-meta-text">{metaText}</span>}
                                 {r.source === 'PADLET' && (
                                   <span className="padlet-tag">
                                     {r.postedYear ? `จาก Padlet · ${r.postedYear}` : 'จาก Padlet'}
                                   </span>
+                                )}
+                                {oldCode && oldCode !== course.code && (
+                                  <span className="padlet-tag">เดิม {oldCode}</span>
                                 )}
                               </div>
 
@@ -290,16 +299,6 @@ export default function Course() {
                                   <span className="review-comment-full">{r.comment}</span>
                                 )}
                               </p>
-
-                              {SHOW_LOGIN && (
-                                <button
-                                  type="button"
-                                  className="review-more"
-                                  aria-label="ตัวเลือกเพิ่มเติม"
-                                >
-                                  <img src={moreIcon} alt="" width="20" height="20" />
-                                </button>
-                              )}
                             </div>
                           </li>
                         );
