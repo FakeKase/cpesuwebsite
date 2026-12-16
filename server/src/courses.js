@@ -42,6 +42,20 @@ function extractLecturers(reviews) {
     .map(({ id, name }) => ({ id, name }));
 }
 
+export function toSearchRow({ category, lecturers, reviews, ...course }) {
+  const { reviewCount, averageRating } = summarizeRatings(reviews);
+  const names = [...lecturers.map((l) => l.lecturer.name), ...reviews.flatMap((r) => r.lecturer?.name ?? [])];
+  const terms = reviews.flatMap((r) => (r.term && r.academicYear ? `${r.term}/${r.academicYear}` : []));
+  return {
+    ...course,
+    category: category.name,
+    reviewCount,
+    averageRating,
+    lecturers: [...new Set(names)],
+    terms: [...new Set(terms)],
+  };
+}
+
 export const courses = express.Router();
 
 // Search by code or name, for picking a course to review (#15).
@@ -68,6 +82,40 @@ courses.get('/', async (req, res) => {
   } catch (err) {
     console.error(`courses: search failed (${err?.code ?? err?.name})`);
     res.status(500).json({ error: 'failed to search courses' });
+  }
+});
+
+// Every course with its numbers, for the search page (#10). The page filters
+// them itself. Only totals leave here, never anything about who wrote a review.
+courses.get('/all', async (req, res) => {
+  if (!process.env.DATABASE_URL) {
+    return res.status(503).json({ error: 'database not configured' });
+  }
+  try {
+    const prisma = await getPrisma();
+    const found = await prisma.course.findMany({
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        curriculumYear: true,
+        category: { select: { name: true } },
+        lecturers: { select: { lecturer: { select: { name: true } } } },
+        reviews: {
+          where: VISIBLE_REVIEW_WHERE,
+          select: {
+            rating: true,
+            term: true,
+            academicYear: true,
+            lecturer: { select: { name: true } },
+          },
+        },
+      },
+    });
+    res.json({ courses: found.map(toSearchRow) });
+  } catch (err) {
+    console.error(`courses: listing failed (${err?.code ?? err?.name})`);
+    res.status(500).json({ error: 'failed to list courses' });
   }
 });
 
