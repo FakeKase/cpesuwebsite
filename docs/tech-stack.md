@@ -12,7 +12,7 @@
 | Hosting | The server the union already has access to, run with Docker Compose | Always awake, and one command to start |
 | Sign-in | Microsoft, KMUTT accounts only. Email codes as the backup | CR-7 |
 | Moderation | A small admin page. A Discord alert for each report comes later | Easy to hand over |
-| Backups | Nightly, encrypted, copied off the server | A disk failure can't lose every review |
+| Backups | Nightly, encrypted, copied off the server, deleted after 30 days (the privacy notice says so) | A disk failure can't lose every review |
 
 ## How anonymity works
 
@@ -40,7 +40,8 @@ Watch out for:
 - `postedOn` is the date in Thailand, with no time of day.
 - Deleting a review that's visible erases it. A hidden or removed one is kept for the moderators with `authorDeleted` set, and never shows again. #16 should also keep a review that was reported once, then restored.
 - Editing can't change the course, and doesn't unhide a hidden review. A review a moderator removed can't be edited.
-- Posting is limited to 10 reviews an hour per account. The count lives in memory and resets when the server restarts.
+- Posting is limited to 10 reviews an hour per account. A post is counted before anything is awaited, so posts sent at the same time can't get past the limit, and a refused post is given back. The count lives in memory and resets when the server restarts.
+- The course page (#9) and the write form share `GET /api/courses/:id` in `server/src/courses.js`. Its `courseLecturers` lists every lecturer listed for the course (for the form), and `lecturers` lists only those with a review (for the filter).
 
 ## Documents
 

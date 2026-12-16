@@ -1,18 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import SiteNav from '../components/SiteNav.jsx';
 import SignInSheet from '../components/SignInSheet.jsx';
 import { StarInput } from '../components/Stars.jsx';
 import backIcon from '../assets/icons/back.svg';
 import downIcon from '../assets/icons/down.svg';
-import lockIcon from '../assets/icons/lock.svg';
+import lockIcon from '../assets/icons/lock-privacy.svg';
 import searchIcon from '../assets/icons/search.svg';
 import { MAX_COMMENT, cleanComment, currentTerm, termOptions } from '../../../shared/review-rules.js';
 
 // Write a review (#15, CR-5, CR-6). Figma: M6 (phone), D6 (desktop).
-//   /reviews/write?course=<id>   a new review for that course
-//   /reviews/write               pick the course first (until #21 links here)
-//   /my-reviews/<id>/edit        edit one of your reviews
+//   /courses/<id>/review    a new review for that course (the course page's buttons)
+//   /reviews/write          pick the course first (from My reviews)
+//   /my-reviews/<id>/edit   edit one of your reviews
 
 const COUNTER_FROM = 4500;
 const TEXT = {
@@ -72,7 +72,7 @@ function CoursePicker() {
         <ul className="course-results">
           {courses.map((c) => (
             <li key={c.id}>
-              <Link to={`/reviews/write?course=${c.id}`}>
+              <Link to={`/courses/${c.id}/review`}>
                 <strong>{c.code}</strong> {c.name} <span>หลักสูตร {c.curriculumYear}</span>
               </Link>
             </li>
@@ -83,12 +83,13 @@ function CoursePicker() {
   );
 }
 
-export default function WriteReview() {
-  const { id: editId } = useParams();
-  const [params] = useSearchParams();
+// mode: 'new' (on /courses/:id/review or /reviews/write) or 'edit'.
+export default function WriteReview({ mode = 'new' }) {
+  const { id } = useParams();
+  const editId = mode === 'edit' ? id : undefined;
+  const courseParam = mode === 'new' ? id : undefined;
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
-  const courseParam = params.get('course');
 
   const [me, setMe] = useState(null);
   const [course, setCourse] = useState(null);
@@ -129,9 +130,11 @@ export default function WriteReview() {
         setComment(review.comment);
       }
       if (!courseId) return;
+      // The course page's route, which also lists the course's lecturers.
       const r = await fetch(`/api/courses/${encodeURIComponent(courseId)}`);
       if (!r.ok) throw new Error('missing course');
-      setCourse(await r.json());
+      const data = await r.json();
+      setCourse({ ...data.course, lecturers: data.courseLecturers });
     })().catch((err) => setLoadError(err.message === 'missing review' ? 'ไม่พบรีวิวนี้' : 'ไม่พบวิชานี้'));
   }, [me, editId, courseParam]);
 
@@ -159,7 +162,9 @@ export default function WriteReview() {
       const data = await res.json().catch(() => ({}));
       if (res.status === 401) { setSheet(true); return; }
       if (!res.ok) throw new Error(data.error);
-      navigate('/my-reviews', { state: { toast: editId ? 'บันทึกการแก้ไขแล้ว' : 'โพสต์รีวิวของคุณแล้ว' } });
+      // A new review shows on its course page at once (CR-9, M4c).
+      if (editId) navigate('/my-reviews', { state: { toast: 'บันทึกการแก้ไขแล้ว' } });
+      else navigate(`/courses/${course.id}`, { replace: true, state: { toast: 'โพสต์รีวิวของคุณแล้ว' } });
     } catch (err) {
       const onField = SERVER[err.message];
       if (onField) setErrors((prev) => ({ ...prev, [onField[0]]: onField[1] }));
@@ -170,7 +175,7 @@ export default function WriteReview() {
   }
 
   const title = editId ? 'แก้ไขรีวิว' : 'เขียนรีวิว';
-  const backTo = editId ? '/my-reviews' : '/reviews';
+  const backTo = editId ? '/my-reviews' : courseParam ? `/courses/${courseParam}` : '/reviews';
 
   let body;
   if (!me) {
@@ -273,7 +278,7 @@ export default function WriteReview() {
       <main className="write">
         {/* Desktop only (D6): back to the course, or to My reviews. */}
         {(course || editId) && (
-          <Link className="desk-back" to={editId ? '/my-reviews' : backTo}>
+          <Link className="desk-back" to={backTo}>
             <img src={backIcon} alt="" width="12" height="10.5" />
             {editId ? 'รีวิวของฉัน' : course.code}
           </Link>

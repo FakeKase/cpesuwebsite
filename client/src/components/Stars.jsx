@@ -1,5 +1,5 @@
 import starIcon from '../assets/icons/star.svg';
-import starEmptyIcon from '../assets/icons/star-empty.svg';
+import starEmptyIcon from '../assets/icons/star-input-empty.svg';
 import starSmallIcon from '../assets/icons/star-small.svg';
 import starSmallEmptyIcon from '../assets/icons/star-small-empty.svg';
 import { RATING_LABELS } from '../../../shared/review-rules.js';

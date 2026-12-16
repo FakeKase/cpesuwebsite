@@ -50,7 +50,10 @@ before(async () => {
   lecturer = await prisma.lecturer.create({ data: { name: 'อ. ตัวอย่าง' } });
   await prisma.courseLecturer.create({ data: { courseId: course.id, lecturerId: lecturer.id } });
 
+  // The same routers, in the same order, as src/index.js.
+  const { courses } = await import('../src/courses.js');
   const app = express();
+  app.use('/api/courses', courses);
   app.use('/api', createReviews({ prisma, sessionOf, identity }));
   app.use('/off', createReviews({ prisma, sessionOf, identity: createIdentity({}) }));
   server = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
@@ -171,12 +174,33 @@ test('a hidden review stays for moderators, a removed one is locked', { skip }, 
   assert.deepEqual(mine.body.reviews.map((r) => r.id), [removed]);
 });
 
-test('course lookups are public and show no reviews or authors', { skip }, async () => {
+test('one course route serves the course page and the write form', { skip }, async () => {
   const list = await call('GET', '/api/courses?q=cpe 100', null);
   assert.deepEqual(list.body.courses.map((c) => c.code), ['CPE100']);
-  const one = await call('GET', `/api/courses/${course.id}`, null);
-  assert.deepEqual(one.body.lecturers, [{ id: lecturer.id, name: 'อ. ตัวอย่าง' }]);
-  assert.equal((await call('GET', '/api/courses/abc', null)).status, 404);
+
+  // The course page (#9) and the write form (#15) read the same answer.
+  const one = await call('GET', `/api/courses/${otherCourse.id}`, null);
+  assert.equal(one.status, 200);
+  assert.deepEqual(Object.keys(one.body).sort(), ['course', 'courseLecturers', 'lecturers', 'reviews', 'similarCourses']);
+  assert.deepEqual([one.body.course.code, one.body.course.name], ['CPE101', 'Other']);
+  assert.deepEqual(one.body.courseLecturers, []);
+  const withList = await call('GET', `/api/courses/${course.id}`, null);
+  assert.deepEqual(withList.body.courseLecturers, [{ id: lecturer.id, name: 'อ. ตัวอย่าง' }]);
+  assert.equal((await call('GET', '/api/courses/abc', null)).status, 400);
+
+  // A review posted the way the form posts shows on the course page at once.
+  const posted = await call('POST', '/api/reviews', 'gina', { ...good(), courseId: otherCourse.id, comment: 'เพิ่งโพสต์' });
+  assert.equal(posted.status, 201);
+  const after = await call('GET', `/api/courses/${otherCourse.id}`, null);
+  assert.ok(after.body.reviews.some((r) => r.id === posted.body.review.id));
+});
+
+test('a null character is dropped, not a server error', { skip }, async () => {
+  const res = await call('POST', '/api/reviews', 'hank', { ...good(), comment: 'ดี\u0000มาก' });
+  assert.equal(res.status, 201);
+  assert.equal(res.body.review.comment, 'ดีมาก');
+  const only = await call('POST', '/api/reviews', 'hank', { ...good(), comment: '\u0000' });
+  assert.deepEqual([only.status, only.body.error], [400, 'empty comment']);
 });
 
 test('ten posts an hour per person', { skip }, async () => {
@@ -184,4 +208,18 @@ test('ten posts an hour per person', { skip }, async () => {
   for (let i = 0; i < 11; i++) results.push((await call('POST', '/api/reviews', 'erin', good())).status);
   assert.deepEqual(results, [...Array(10).fill(201), 429]);
   assert.equal((await call('POST', '/api/reviews', 'frank', good())).status, 201);
+});
+
+test('posts sent all at once still stop at ten', { skip }, async () => {
+  const results = await Promise.all(Array.from({ length: 30 }, () => call('POST', '/api/reviews', 'ivan', good())));
+  const statuses = results.map((r) => r.status);
+  assert.equal(statuses.filter((s) => s === 201).length, 10);
+  assert.equal(statuses.filter((s) => s === 429).length, 20);
+});
+
+test('a refused post does not use up the limit', { skip }, async () => {
+  for (let i = 0; i < 12; i++) {
+    assert.equal((await call('POST', '/api/reviews', 'judy', { ...good(), rating: 9 })).status, 400);
+  }
+  assert.equal((await call('POST', '/api/reviews', 'judy', good())).status, 201);
 });

@@ -1,4 +1,5 @@
-// Courses for the write form, and posting, editing and deleting reviews (#15).
+// Posting, editing and deleting reviews (#15). The course lookups the write
+// form uses are in courses.js.
 //
 // Privacy rules for this file (CR-8, MP-5, MP-7):
 // - No response ever contains authorEncrypted or authorRef. Every query
@@ -67,11 +68,21 @@ export function createReviews({ prisma, sessionOf, identity }) {
   router.use(express.json({ limit: '32kb' }));
 
   // Posts per author in memory, keyed by authorRef. Resets on restart.
+  // takeSlot counts a post before any await, so posts sent at the same time
+  // can't all slip under the limit. giveBack returns it if nothing was saved.
   const posted = new Map();
-  function overLimit(ref, now = Date.now()) {
+  function takeSlot(ref, now = Date.now()) {
     const recent = (posted.get(ref) ?? []).filter((t) => now - t < 60 * 60 * 1000);
     posted.set(ref, recent);
-    return recent.length >= POSTS_PER_HOUR;
+    if (recent.length >= POSTS_PER_HOUR) return null;
+    const slot = { at: now };
+    recent.push(slot.at);
+    return slot;
+  }
+  function giveBack(ref, slot) {
+    const recent = posted.get(ref) ?? [];
+    const i = recent.lastIndexOf(slot.at);
+    if (i !== -1) recent.splice(i, 1);
   }
 
   // Signed-in routes find the account here. Only authorRef is kept on req.
@@ -99,69 +110,37 @@ export function createReviews({ prisma, sessionOf, identity }) {
     next();
   });
 
-  // --- Courses (public, CR-1). #21 builds the full course pages.
-
-  router.get('/courses', safe(async (req, res) => {
-    const q = String(req.query.q ?? '').trim().slice(0, 60);
-    const where = q ? {
-      OR: [
-        { code: { contains: q.replace(/\s+/g, ''), mode: 'insensitive' } },
-        { name: { contains: q, mode: 'insensitive' } },
-      ],
-    } : {};
-    const courses = await prisma.course.findMany({
-      where,
-      select: { id: true, code: true, name: true, curriculumYear: true },
-      orderBy: [{ code: 'asc' }, { curriculumYear: 'desc' }],
-      take: 20,
-    });
-    res.json({ courses });
-  }));
-
-  router.get('/courses/:id', safe(async (req, res) => {
-    const id = Number(req.params.id);
-    if (!Number.isInteger(id)) return fail(res, 404, 'not found');
-    const course = await prisma.course.findUnique({
-      where: { id },
-      select: {
-        id: true, code: true, name: true, curriculumYear: true,
-        category: { select: { name: true } },
-        lecturers: { select: { lecturer: { select: { id: true, name: true } } } },
-      },
-    });
-    if (!course) return fail(res, 404, 'not found');
-    res.json({
-      ...course,
-      category: course.category.name,
-      lecturers: course.lecturers.map((l) => l.lecturer).sort((a, b) => a.name.localeCompare(b.name, 'th')),
-    });
-  }));
-
   // --- Reviews
 
   router.post('/reviews', signedIn, safe(async (req, res) => {
-    const courseId = Number(req.body?.courseId);
-    const course = Number.isInteger(courseId)
-      && await prisma.course.findUnique({ where: { id: courseId }, select: { id: true } });
-    if (!course) return fail(res, 400, 'bad course');
-    const { error, data } = await readReview(prisma, req.body ?? {}, courseId);
-    if (error) return fail(res, 400, error);
     const ref = res.locals.ref;
-    if (overLimit(ref)) return fail(res, 429, 'too many reviews');
+    const slot = takeSlot(ref); // before any await
+    if (!slot) return fail(res, 429, 'too many reviews');
+    let saved = false;
+    try {
+      const courseId = Number(req.body?.courseId);
+      const course = Number.isInteger(courseId)
+        && await prisma.course.findUnique({ where: { id: courseId }, select: { id: true } });
+      if (!course) return fail(res, 400, 'bad course');
+      const { error, data } = await readReview(prisma, req.body ?? {}, courseId);
+      if (error) return fail(res, 400, error);
 
-    const review = await prisma.review.create({
-      data: {
-        ...data,
-        courseId,
-        source: 'SITE',
-        postedOn: today(),
-        authorEncrypted: identity.encrypt(res.locals.account),
-        authorRef: ref,
-      },
-      select: SAFE_FIELDS,
-    });
-    posted.get(ref).push(Date.now());
-    res.status(201).json({ review }); // CR-9: visible at once (status VISIBLE)
+      const review = await prisma.review.create({
+        data: {
+          ...data,
+          courseId,
+          source: 'SITE',
+          postedOn: today(),
+          authorEncrypted: identity.encrypt(res.locals.account),
+          authorRef: ref,
+        },
+        select: SAFE_FIELDS,
+      });
+      saved = true;
+      res.status(201).json({ review }); // CR-9: visible at once (status VISIBLE)
+    } finally {
+      if (!saved) giveBack(ref, slot);
+    }
   }));
 
   // My reviews (CR-10): only the signed-in author's, including hidden ones.

@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import logo from '../assets/logo.png';
 import AuthButton from '../components/AuthButton.jsx';
+import Footer from '../components/Footer.jsx';
 
 const icon = (paths) => (
   <svg width="21" height="21" viewBox="0 0 21 21" fill="none" stroke="currentColor"
@@ -73,17 +74,7 @@ export default function Landing() {
         </nav>
       </main>
 
-      <footer className="footer">
-        <div className="socials">
-          <a href="https://facebook.com/student.cpe.kmutt" target="_blank" rel="noopener noreferrer">Facebook</a>
-          <a href="https://instagram.com/cpe_studentunion" target="_blank" rel="noopener noreferrer">Instagram</a>
-        </div>
-        <div className="legal">
-          <Link to="/rules">กฎการรีวิว</Link>
-          <Link to="/privacy">นโยบายความเป็นส่วนตัว</Link>
-        </div>
-        <p>© 2026 องค์กรนักศึกษาวิศวกรรมคอมพิวเตอร์ KMUTT</p>
-      </footer>
+      <Footer />
     </div>
   );
 }

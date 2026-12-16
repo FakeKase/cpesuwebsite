@@ -8,9 +8,10 @@ export const YEARS_BACK = 6; // how many academic years the semester list offers
 export const RATING_LABELS = ['', 'ไม่แนะนำ', 'พอใช้', 'ดี', 'ดีมาก', 'ยอดเยี่ยม'];
 
 // Forms send each line break as \r\n. Count it as one character, and ignore
-// spaces at the start and end.
+// spaces at the start and end. Null characters are dropped: they can't be
+// seen, and the database refuses them.
 export function cleanComment(value) {
-  return String(value ?? '').replace(/\r\n?/g, '\n').trim();
+  return String(value ?? '').replace(/\0/g, '').replace(/\r\n?/g, '\n').trim();
 }
 
 // The semester that is running, in Thai years. KMUTT's term 1 starts in
