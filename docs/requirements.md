@@ -51,6 +51,7 @@ Version 1 scope, as of 16 December 2026. All items below were confirmed by the p
 | CO-1 | The form sends an email to the union inbox. | Confirmed |
 | CO-2 | The student's email is set as the reply address. | Confirmed |
 | CO-3 | The form has basic spam protection. | Confirmed |
+| CO-4 | A message can include optional attachments: PDF, JPG or PNG, up to 3 files, 10 MB in total. They are sent with the email and not stored on the server. | Confirmed |
 
 ## Homepage, Shop and whole site
 
