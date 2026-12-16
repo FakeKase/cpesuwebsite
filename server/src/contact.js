@@ -5,11 +5,10 @@
 import express from 'express';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
+import { TOPICS, MAX_MESSAGE, isEmail, cleanMessage } from '../../shared/contact-rules.js';
 
-export const TOPICS = ['ทั่วไป', 'รีวิววิชา', 'อื่น ๆ'];
 const MAX_FILES = 3;
 const MAX_TOTAL = 10 * 1024 * 1024; // 10 MB for all files together
-const MAX_MESSAGE = 5000;
 const MIN_FILL_MS = 3000; // people take longer than this to fill the form
 const LIMIT = { count: 5, windowMs: 60 * 60 * 1000 }; // per address, per hour
 
@@ -76,7 +75,6 @@ function mailer() {
   return transport;
 }
 
-const EMAIL = /^[^\s@<>(),;:"\\[\]]+@[^\s@<>(),;:"\\[\]]+\.[^\s@<>(),;:"\\[\]]+$/;
 const oneLine = (s) => s.replace(/[\r\n\t]+/g, ' ').trim();
 const fail = (res, status, error) => res.status(status).json({ error });
 
@@ -111,9 +109,8 @@ contact.post('/', (req, res, next) => {
 
   const email = String(body.email ?? '').trim();
   const topic = String(body.topic ?? '');
-  // Forms send each line break as \r\n. Count it as one character.
-  const message = String(body.message ?? '').replace(/\r\n?/g, '\n').trim();
-  if (!EMAIL.test(email) || email.length > 254) return fail(res, 400, 'bad email');
+  const message = cleanMessage(String(body.message ?? ''));
+  if (!isEmail(email)) return fail(res, 400, 'bad email');
   if (!TOPICS.includes(topic)) return fail(res, 400, 'bad topic');
   if (!message) return fail(res, 400, 'bad message');
   if (message.length > MAX_MESSAGE) return fail(res, 400, 'message too long');

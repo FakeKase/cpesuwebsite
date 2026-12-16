@@ -3,22 +3,56 @@ import { Link } from 'react-router';
 import SiteNav from '../components/SiteNav.jsx';
 import backIcon from '../assets/icons/back.svg';
 import downIcon from '../assets/icons/down.svg';
+import { TOPICS, MAX_MESSAGE, isEmail, isKmuttEmail, cleanMessage } from '../../../shared/contact-rules.js';
 
 // Contact us (#13, CO-1 to CO-4). Figma: M8, M8b (phone), D8 (desktop).
 // Sends to /api/contact, which emails the union inbox with Reply set to the student.
 
-const TOPICS = ['ทั่วไป', 'รีวิววิชา', 'อื่น ๆ'];
 const MAX_FILES = 3;
 const MAX_TOTAL = 10 * 1024 * 1024;
 const ACCEPT = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png' };
 const EXTS = ['pdf', 'jpg', 'jpeg', 'png'];
 
-// Messages for what the server can answer.
+// Field checks, shown in red under each field. A warning is grey and
+// doesn't stop the message from being sent.
+const FIELD_TEXT = {
+  emailEmpty: 'กรุณาใส่อีเมลของคุณ',
+  emailBad: 'รูปแบบอีเมลไม่ถูกต้อง เช่น name@mail.kmutt.ac.th',
+  emailNotKmutt: 'อีเมลนี้ไม่ใช่อีเมล KMUTT ยังส่งได้ตามปกติ',
+  topicEmpty: 'กรุณาเลือกเรื่อง',
+  messageEmpty: 'กรุณาพิมพ์ข้อความ',
+  messageLong: 'ข้อความยาวเกินไป กรุณาย่อให้ไม่เกิน 5,000 ตัวอักษร',
+};
+const FIELDS = ['email', 'topic', 'message']; // page order, for moving to the first problem
+const COUNTER_FROM = 4500;
+
+// Returns { error } or { warning } or {} for one field.
+function check(field, value) {
+  if (field === 'email') {
+    const v = value.trim();
+    if (!v) return { error: FIELD_TEXT.emailEmpty };
+    if (!isEmail(v)) return { error: FIELD_TEXT.emailBad };
+    if (!isKmuttEmail(v)) return { warning: FIELD_TEXT.emailNotKmutt };
+  }
+  if (field === 'topic' && !TOPICS.includes(value)) return { error: FIELD_TEXT.topicEmpty };
+  if (field === 'message') {
+    const v = cleanMessage(value);
+    if (!v) return { error: FIELD_TEXT.messageEmpty };
+    if (v.length > MAX_MESSAGE) return { error: FIELD_TEXT.messageLong };
+  }
+  return {};
+}
+
+// Server answers that belong to one field.
+const SERVER_FIELD = {
+  'bad email': ['email', FIELD_TEXT.emailBad],
+  'bad topic': ['topic', FIELD_TEXT.topicEmpty],
+  'bad message': ['message', FIELD_TEXT.messageEmpty],
+  'message too long': ['message', FIELD_TEXT.messageLong],
+};
+
+// Other server answers, shown above the send button.
 const ERRORS = {
-  'bad email': 'กรุณาใส่อีเมลให้ถูกต้อง',
-  'bad topic': 'กรุณาเลือกเรื่อง',
-  'bad message': 'กรุณาพิมพ์ข้อความ',
-  'message too long': 'ข้อความยาวเกิน 5,000 ตัวอักษร',
   'too many files': `แนบได้สูงสุด ${MAX_FILES} ไฟล์`,
   'files too large': 'ไฟล์รวมกันต้องไม่เกิน 10 MB',
   'bad file type': 'แนบได้เฉพาะไฟล์ PDF, JPG หรือ PNG',
@@ -40,10 +74,47 @@ export default function Contact() {
   const [message, setMessage] = useState('');
   const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
+  const [checks, setChecks] = useState({}); // field -> { error } or { warning }
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState(null);
   const startedAt = useRef(Date.now());
   const picker = useRef();
+  const refs = { email: useRef(), topic: useRef(), message: useRef() };
+  const values = { email, topic, message };
+  const setters = { email: setEmail, topic: setTopic, message: setMessage };
+
+  const setCheck = (field, result) => setChecks((prev) => ({ ...prev, [field]: result }));
+
+  // Checks a field when the person leaves it.
+  const onBlur = (field) => () => setCheck(field, check(field, values[field]));
+
+  // While typing, update a field only once it shows something, so a message
+  // clears as soon as it's fixed but nothing new appears mid-typing.
+  const onChange = (field) => (e) => {
+    setters[field](e.target.value);
+    if (checks[field]?.error || checks[field]?.warning || field === 'topic') {
+      setCheck(field, check(field, e.target.value));
+    }
+  };
+
+  // Props that link a field to its message for screen readers.
+  const describe = (field, hintId) => {
+    const c = checks[field] ?? {};
+    const ids = [hintId, (c.error || c.warning) && `c-${field}-msg`, field === 'message' && showCounter && 'c-message-count'];
+    return {
+      'aria-invalid': c.error ? true : undefined,
+      'aria-describedby': ids.filter(Boolean).join(' ') || undefined,
+    };
+  };
+  const fieldMessage = (field) => {
+    const c = checks[field] ?? {};
+    if (c.error) return <p id={`c-${field}-msg`} className="field-error">{c.error}</p>;
+    if (c.warning) return <p id={`c-${field}-msg`} className="field-warning">{c.warning}</p>;
+    return null;
+  };
+
+  const length = cleanMessage(message).length;
+  const showCounter = length >= COUNTER_FROM;
 
   useEffect(() => {
     document.title = 'ติดต่อเรา · CPE Student Union';
@@ -72,6 +143,13 @@ export default function Contact() {
     e.preventDefault();
     if (sending) return;
     setError('');
+    const results = Object.fromEntries(FIELDS.map((f) => [f, check(f, values[f])]));
+    setChecks(results);
+    const first = FIELDS.find((f) => results[f].error);
+    if (first) {
+      refs[first].current.focus();
+      return;
+    }
     const form = new FormData(e.currentTarget);
     // Time spent on the form, measured on this device's clock only.
     form.set('elapsed', String(Date.now() - startedAt.current));
@@ -85,7 +163,13 @@ export default function Contact() {
       setSentTo(email.trim());
       window.scrollTo(0, 0);
     } catch (err) {
-      setError(ERRORS[err.message] ?? FALLBACK);
+      const onField = SERVER_FIELD[err.message];
+      if (onField) {
+        setCheck(onField[0], { error: onField[1] });
+        refs[onField[0]].current.focus();
+      } else {
+        setError(ERRORS[err.message] ?? FALLBACK);
+      }
     } finally {
       setSending(false);
     }
@@ -111,33 +195,44 @@ export default function Contact() {
             <Link className="text-link" to="/">กลับหน้าแรก →</Link>
           </>
         ) : (
-          <form className="contact-form" onSubmit={send}>
+          <form className="contact-form" onSubmit={send} noValidate>
             <p className="lead">ส่งข้อความถึงองค์กรนักศึกษา CPE แล้วเราจะตอบกลับทางอีเมล</p>
 
             <div className="field">
               <label htmlFor="c-email">อีเมลของคุณ</label>
-              <input id="c-email" name="email" type="email" required autoComplete="email"
-                maxLength={254} placeholder="name@mail.kmutt.ac.th" aria-describedby="c-email-hint"
-                value={email} onChange={(e) => setEmail(e.target.value)} />
+              <input ref={refs.email} id="c-email" name="email" type="email" required autoComplete="email"
+                placeholder="name@mail.kmutt.ac.th" {...describe('email', 'c-email-hint')}
+                value={email} onChange={onChange('email')} onBlur={onBlur('email')} />
+              {fieldMessage('email')}
               <p id="c-email-hint" className="hint">เราจะตอบกลับที่อีเมลนี้</p>
             </div>
 
             <div className="field">
               <label htmlFor="c-topic">เรื่อง</label>
               <div className="select">
-                <select id="c-topic" name="topic" required value={topic}
-                  onChange={(e) => setTopic(e.target.value)} data-empty={topic === '' || undefined}>
+                <select ref={refs.topic} id="c-topic" name="topic" required value={topic}
+                  {...describe('topic')} data-empty={topic === '' || undefined}
+                  onChange={onChange('topic')} onBlur={onBlur('topic')}>
                   <option value="" disabled>เลือกเรื่อง</option>
                   {TOPICS.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
                 <img src={downIcon} alt="" width="18" height="18" />
               </div>
+              {fieldMessage('topic')}
             </div>
 
             <div className="field">
               <label htmlFor="c-message">ข้อความ</label>
-              <textarea id="c-message" name="message" required maxLength={5000}
-                placeholder="พิมพ์ข้อความ" value={message} onChange={(e) => setMessage(e.target.value)} />
+              {/* No maxLength: a long paste is shown in full, with a counter, not cut. */}
+              <textarea ref={refs.message} id="c-message" name="message" required
+                placeholder="พิมพ์ข้อความ" {...describe('message')}
+                value={message} onChange={onChange('message')} onBlur={onBlur('message')} />
+              {fieldMessage('message')}
+              {showCounter && (
+                <p id="c-message-count" className={`counter${length > MAX_MESSAGE ? ' over' : ''}`}>
+                  {length.toLocaleString('en-US')} / {MAX_MESSAGE.toLocaleString('en-US')}
+                </p>
+              )}
             </div>
 
             <div className="field">

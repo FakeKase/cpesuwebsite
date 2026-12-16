@@ -296,6 +296,12 @@ a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-ra
 }
 .trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .form-error { font-size: 14px; line-height: 21px; color: #d93025; }
+.field [aria-invalid='true'] { box-shadow: inset 0 0 0 1.5px #d93025; }
+.field-error, .field-warning, .counter { font-size: 14px; line-height: 21px; }
+.field-error { color: #d93025; }
+.field-warning { color: var(--muted); }
+.counter { align-self: flex-end; color: var(--muted); font-variant-numeric: tabular-nums; }
+.counter.over { color: #d93025; }
 .contact .button {
   height: 52px;
   border: 0;
