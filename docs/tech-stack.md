@@ -11,7 +11,7 @@
 | Database | PostgreSQL + Prisma | Already used on an earlier project |
 | Hosting | The server the union already has access to, run with Docker Compose | Always awake, and one command to start |
 | Sign-in | Microsoft, KMUTT accounts only. Email codes as the backup | CR-7 |
-| Moderation | A small admin page, plus a Discord alert for each report | Easy to hand over |
+| Moderation | A small admin page. A Discord alert for each report comes later | Easy to hand over |
 | Backups | Nightly, encrypted, copied off the server | A disk failure can't lose every review |
 
 ## How anonymity works
@@ -19,14 +19,21 @@
 1. When a student posts, the server encrypts their identity with a **public key** and stores only the encrypted text.
 2. The matching **private key** is never on the server, in this repo or in a backup. Two people hold it.
 3. Unmasking a reviewer needs that key and a written reason, and each time is logged.
-4. After posting, the student sees a **private edit link** once. Whoever has the link can edit or delete that review. If it's lost, they ask a moderator.
+4. Authors edit or delete a review from a **My reviews** page after signing in. There is no private edit link. To list a student's reviews without the private key, the server stores a keyed hash of the account ID (`author_ref`) next to each review.
 
 Watch out for:
 
 - Logs, error reports and timestamps can also reveal an author. Don't log the signed-in account next to a review.
-- Store only a hash of the edit link's secret, like a password.
+- `author_ref` links accounts to reviews in the database. Anyone with the database and the server secret could rebuild that link, which is weaker than "only 2 people". The product owner accepted this trade-off (MP-5, MP-7) on 16 December (#5). The privacy notice must say so. Keep the secret out of the repo and out of backups.
 - The site can't stop one person from reviewing the same course twice. Moderators watch for it.
 - If both key holders lose the key, no reviewer can ever be unmasked. Agree on how it's stored and handed over.
+
+## Documents
+
+- PDFs live in `/documents` in the repo. A list file (`documents.json`) holds each one's Thai title, category and file name. The server reads the size from the file.
+- Express serves each file as a download (`Content-Disposition: attachment`). A missing file returns an error the page shows as a toast.
+- The Google Drive folders on the current site belong to one student's account. Copy the files out before that account is closed.
+- Adding or replacing a file means a commit. A later admin upload page (moderators only) can replace that.
 
 ## What we looked at
 

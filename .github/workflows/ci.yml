@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Build the website
+        run: |
+          npm --prefix client ci
+          npm --prefix client run build
+
+      - name: Install the server
+        run: npm --prefix server ci
+
+      # Builds the image, then checks the server starts and reaches its database.
+      - name: Start the site with Docker Compose
+        env:
+          POSTGRES_PASSWORD: test
+        run: |
+          docker compose up -d --build --wait
+          for i in $(seq 1 30); do
+            curl -fsS localhost:3000/api/health | grep -q '"db":"ok"' && exit 0
+            sleep 1
+          done
+          exit 1
+
+      - name: Show server logs
+        if: failure()
+        env:
+          POSTGRES_PASSWORD: test
+        run: docker compose logs
