@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
+import { closeDialog } from '../motion.js';
 import warningIcon from '../assets/icons/warning-orange.svg';
 
 // Sign-in sheet (phone, M10) and dialog (desktop, D10), over the current page.
@@ -35,13 +36,14 @@ export default function SignInSheet({ problem, returnTo, text, onClose }) {
   // hidden on phones, and a modal inside a hidden parent blocks the page unseen.
   return createPortal(
     <dialog ref={dialog} className="signin" aria-labelledby="signin-title" onClose={onClose}
+      onCancel={(e) => { e.preventDefault(); closeDialog(dialog.current); }} // Escape
       // A click on the dimmed area lands on the dialog itself.
-      onClick={(e) => e.target === dialog.current && dialog.current.close()}>
+      onClick={(e) => e.target === dialog.current && closeDialog(dialog.current)}>
       <div className="signin-body">
         <div className="signin-head">
           <h2 id="signin-title">{state.title}</h2>
           <button type="button" className="signin-close" aria-label="ปิด"
-            onClick={() => dialog.current.close()}>✕</button>
+            onClick={() => closeDialog(dialog.current)}>✕</button>
         </div>
         {bodyText && <p className="signin-text">{bodyText}</p>}
         {state.error && (

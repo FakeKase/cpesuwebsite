@@ -7,6 +7,7 @@ import downloadIcon from '../assets/icons/download.svg';
 import checkIcon from '../assets/icons/check.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
 import warningIcon from '../assets/icons/warning.svg';
+import { useFadeOut } from '../motion.js';
 
 // Documents page (#12, DO-1). Figma: M7, M7b, M7c (phone), D7, D7b, D7c (desktop).
 // The list and the files come from /documents in the repo, through /api/documents.
@@ -31,6 +32,7 @@ export default function Documents() {
   const [category, setCategory] = useState(ALL);
   const [done, setDone] = useState(() => new Set()); // files downloaded this visit
   const [toast, setToast] = useState(null); // { kind: 'ok' | 'error', text }
+  const [shownToast, toastLeaving, toastRef] = useFadeOut(toast);
   const toastTimer = useRef();
 
   useEffect(() => {
@@ -154,10 +156,10 @@ export default function Documents() {
       </main>
 
       <div className="toast-area" role="status" aria-live="polite">
-        {toast && (
-          <p className={`toast ${toast.kind}`}>
-            <img src={toast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
-            {toast.text}
+        {shownToast && (
+          <p ref={toastRef} className={`toast ${shownToast.kind}${toastLeaving ? ' leaving' : ''}`}>
+            <img src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            {shownToast.text}
           </p>
         )}
       </div>

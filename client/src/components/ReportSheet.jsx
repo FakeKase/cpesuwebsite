@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_REPORT_DETAILS, REPORT_REASONS } from '../../../shared/report-rules.js';
+import { closeDialog } from '../motion.js';
 import closeIcon from '../assets/icons/close.svg';
 import warningIcon from '../assets/icons/warning-orange.svg';
 
@@ -18,7 +19,7 @@ function ReportDialog({ review, onClose, onReported }) {
 
   async function submit(e) {
     e.preventDefault();
-    if (!reason || sending) return;
+    if (!reason || sending || dialog.current?.classList.contains('closing')) return;
     setSending(true);
     setError('');
     try {
@@ -28,7 +29,7 @@ function ReportDialog({ review, onClose, onReported }) {
         body: JSON.stringify({ reason, details }),
       });
       if (res.ok) {
-        dialog.current.close();
+        await closeDialog(dialog.current);
         onReported(review);
         return;
       }
@@ -52,7 +53,8 @@ function ReportDialog({ review, onClose, onReported }) {
       className="signin report-sheet"
       aria-labelledby="report-title"
       onClose={onClose}
-      onClick={(e) => e.target === dialog.current && dialog.current.close()}
+      onCancel={(e) => { e.preventDefault(); closeDialog(dialog.current); }}
+      onClick={(e) => e.target === dialog.current && closeDialog(dialog.current)}
     >
       <form className="signin-body report-body" onSubmit={submit}>
         <div className="signin-head">
@@ -61,7 +63,7 @@ function ReportDialog({ review, onClose, onReported }) {
             type="button"
             className="report-close"
             aria-label="ปิด"
-            onClick={() => dialog.current.close()}
+            onClick={() => closeDialog(dialog.current)}
           >
             <img src={closeIcon} alt="" width="24" height="24" />
           </button>

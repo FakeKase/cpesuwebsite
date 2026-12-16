@@ -7,8 +7,11 @@ import SignInSheet from './SignInSheet.jsx';
 // Figma: M1c, M2c, D2c. Shows nothing until the server says sign-in works.
 // A page with two of these sets reportProblem={false} on one, so a failed
 // sign-in opens one pop-up and not two.
+// The last answer from /api/me, so the button doesn't blink on each page.
+let lastMe = null;
+
 export default function AuthButton({ reportProblem = true }) {
-  const [me, setMe] = useState(null);
+  const [me, setMe] = useState(lastMe);
   const [params, setParams] = useSearchParams();
   // Microsoft sends people back with ?signin=not-kmutt or ?signin=failed.
   const [problem, setProblem] = useState(() => (reportProblem ? params.get('signin') : null));
@@ -21,7 +24,7 @@ export default function AuthButton({ reportProblem = true }) {
     if (!SHOW_LOGIN) return;
     fetch('/api/me')
       .then((r) => (r.ok ? r.json() : null))
-      .then(setMe)
+      .then((answer) => { lastMe = answer; setMe(answer); })
       .catch(() => {});
   }, []);
 

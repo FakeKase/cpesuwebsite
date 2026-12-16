@@ -9,6 +9,7 @@ import { takeMessage } from '../history.js';
 import backIcon from '../assets/icons/back.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
 import warningIcon from '../assets/icons/warning.svg';
+import { useFadeOut } from '../motion.js';
 
 // My reviews (#22, CR-10, MP-5): only the signed-in author's, with edit and
 // delete. Figma: M11, M11b, M11c (phone), D11, D11b, D11c (desktop).
@@ -30,6 +31,7 @@ export default function MyReviews() {
   const [reviews, setReviews] = useState(null);
   const [failed, setFailed] = useState(false);
   const [toast, setToast] = useState(null);
+  const [shownToast, toastLeaving, toastRef] = useFadeOut(toast);
   const [confirm, setConfirm] = useState(null); // the review being deleted
   const [sheet, setSheet] = useState(false);
   const toastTimer = useRef();
@@ -144,10 +146,10 @@ export default function MyReviews() {
       <DeleteDialog review={confirm} onClose={() => setConfirm(null)} onDone={deleted} />
 
       <div className="toast-area" role="status" aria-live="polite">
-        {toast && (
-          <p className={`toast ${toast.kind}`}>
-            <img src={toast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
-            {toast.text}
+        {shownToast && (
+          <p ref={toastRef} className={`toast ${shownToast.kind}${toastLeaving ? ' leaving' : ''}`}>
+            <img src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            {shownToast.text}
           </p>
         )}
       </div>
