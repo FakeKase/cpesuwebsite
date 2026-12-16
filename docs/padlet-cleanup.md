@@ -1,8 +1,8 @@
 # Padlet clean-up (issue #7)
 
 How the old Padlet reviews were cleaned for import (IM-1, IM-2, IM-3), and what
-the second checker does. The review data is **not** in git. It stays in
-`data/raw/`, which git ignores, because it still links reviews to their writers.
+the second checker does. The cleaned reviews are in `data/padlet-clean/`. The
+raw export and the cleaning script stay in `data/raw/`, which git ignores.
 
 ## Source
 
@@ -37,8 +37,8 @@ the second checker does. The review data is **not** in git. It stays in
 - **Links to lecture notes are kept.** All 18 comments with a link are marked
   `check`, because each link opens the writer's own drive, which shows their name.
   In 5 of them (C5, C64, C65, C76, C87) the address itself contains the writer's
-  username. They are kept anyway, so the "no reviewer names" item is met
-  everywhere except those 5 links.
+  username. The team agreed these may be seen, so the cleaned files are in the
+  private repo. The "no reviewer names" item is met everywhere except those 5 links.
 - **Links to lecturers' slides and old exams are kept.** Complaints go to the
   takedown contact (MP-6), so MP-6 needs to be agreed before launch.
 - **Outdated** means only reviews of a lecturer the comments say has left
@@ -56,16 +56,16 @@ the second checker does. The review data is **not** in git. It stays in
 
 ## Second check
 
-The checker gets the `data/raw/clean/` folder through a private link from the
-issue owner, to one person only, and deletes it after the check. That folder holds
-`reviews.csv`, `skipped.csv`, `name-check.txt` and `CHECKLIST.md`.
+The files are in `data/padlet-clean/`: `reviews.csv`, `skipped.csv`,
+`name-check.txt` and `CHECKLIST.md`. Open the CSV files in a spreadsheet; they are UTF-8.
 
 1. Read all 33 `check` rows in `reviews.csv`. Mark each one keep or skip.
 2. Read the 25 rows in `skipped.csv`. Mark any that should come back.
 3. Read the `keep` rows quickly for anything risky or outdated that was missed,
    including names of students who are not TAs, and private details.
-4. Send the decisions back to the issue owner, who applies them and reruns the
-   clean-up. Approving this pull request records that the check is done.
+4. Leave your keep or skip choices as review comments on the pull request. The
+   issue owner applies them and reruns the clean-up. Approving the pull request
+   records that the check is done.
 
 ## For the import (#8)
 
