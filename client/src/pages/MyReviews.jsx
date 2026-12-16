@@ -128,7 +128,7 @@ export default function MyReviews() {
           </Link>
           <h1>รีวิวของฉัน</h1>
           {/* Phones have no navbar, so the account button sits here (M11). */}
-          <span className="mine-account"><AuthButton /></span>
+          <span className="mine-account"><AuthButton reportProblem={false} /></span>
         </div>
         {body}
       </main>
