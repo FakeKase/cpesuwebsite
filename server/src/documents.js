@@ -30,7 +30,11 @@ export const documents = express.Router();
 documents.get('/', async (req, res) => {
   const { categories, documents: list } = await readList();
   const rows = await Promise.all(
-    list.map(async (d) => ({ ...d, size: await sizeOf(d.file) })),
+    list.map(async (d) => ({
+      ...d,
+      size: await sizeOf(d.file),
+      ...(d.docx && { docxSize: await sizeOf(d.docx) }),
+    })),
   );
   res.json({ categories, documents: rows });
 });

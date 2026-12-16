@@ -3,7 +3,6 @@ import { Link } from 'react-router';
 import logo from '../assets/logo.png';
 import backIcon from '../assets/icons/back.svg';
 import searchIcon from '../assets/icons/search.svg';
-import fileIcon from '../assets/icons/file.svg';
 import downloadIcon from '../assets/icons/download.svg';
 import checkIcon from '../assets/icons/check.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
@@ -15,6 +14,12 @@ import { SHOW_LOGIN } from '../config.js';
 // The list and the files come from /documents in the repo, through /api/documents.
 
 const ALL = 'ทั้งหมด';
+
+// Each form gets one card per file type, PDF first.
+const TYPES = [
+  { kind: 'pdf', name: 'PDF', tile: 'PDF', fileKey: 'file', sizeKey: 'size' },
+  { kind: 'docx', name: 'Word', tile: 'DOC', fileKey: 'docx', sizeKey: 'docxSize' },
+];
 
 function formatSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
@@ -49,9 +54,8 @@ export default function Documents() {
   }
 
   // Fetch first, so a missing file shows a toast instead of a blank error page.
-  // kind is 'pdf' (tapping the row) or 'docx' (the Word button).
-  async function download(doc, kind) {
-    const file = kind === 'docx' ? doc.docx : doc.file;
+  async function download(doc, { kind, fileKey }) {
+    const file = doc[fileKey];
     const name = `${doc.title}.${kind}`;
     try {
       const res = await fetch(`/api/documents/${encodeURIComponent(file)}`);
@@ -135,41 +139,34 @@ export default function Documents() {
             <section key={c} className="doc-group">
               <h2>{c}</h2>
               <ul>
-                {rows.map((doc) => {
-                  const isDone = done.has(doc.file);
-                  const wordDone = doc.docx && done.has(doc.docx);
-                  return (
-                    // The whole card is the PDF button (doc-hit covers it). The Word
-                    // button sits on top, so the two buttons aren't nested.
-                    <li key={doc.file} className="doc">
-                      <button type="button" className="doc-hit" onClick={() => download(doc, 'pdf')}
-                        aria-label={`ดาวน์โหลด ${doc.title} (PDF)${isDone ? ' ดาวน์โหลดแล้ว' : ''}`} />
-                      <span className="doc-tile" aria-hidden="true">
-                        <img src={fileIcon} alt="" width="22" height="22" />
-                      </span>
-                      <span className="doc-text" aria-hidden="true">
-                        <strong>{doc.title}</strong>
-                        <span>{doc.size === null ? 'PDF · ไม่พบไฟล์' : `PDF · ${formatSize(doc.size)}`}</span>
-                      </span>
-                      {doc.docx && (
-                        <button type="button" className="doc-word" onClick={() => download(doc, 'docx')}
-                          aria-label={`ดาวน์โหลด ${doc.title} (Word)${wordDone ? ' ดาวน์โหลดแล้ว' : ''}`}>
-                          Word
-                          {wordDone && <img src={checkIcon} alt="" width="16" height="16" />}
+                {rows.flatMap((doc) =>
+                  TYPES.filter((type) => doc[type.fileKey]).map((type) => {
+                    const file = doc[type.fileKey];
+                    const size = doc[type.sizeKey];
+                    const isDone = done.has(file);
+                    return (
+                      <li key={file}>
+                        <button type="button" className="doc" onClick={() => download(doc, type)}>
+                          <span className={`doc-tile ${type.kind}`} aria-hidden="true">{type.tile}</span>
+                          <span className="doc-text">
+                            <strong>{doc.title}</strong>
+                            <span>{`${type.name} · ${size === null ? 'ไม่พบไฟล์' : formatSize(size)}`}</span>
+                          </span>
+                          <span className="doc-action">
+                            <img src={isDone ? checkIcon : downloadIcon} width="22" height="22"
+                              alt={isDone ? 'ดาวน์โหลดแล้ว' : 'ดาวน์โหลด'} />
+                          </span>
                         </button>
-                      )}
-                      <span className="doc-action" aria-hidden="true">
-                        <img src={isDone ? checkIcon : downloadIcon} alt="" width="22" height="22" />
-                      </span>
-                    </li>
-                  );
-                })}
+                      </li>
+                    );
+                  }),
+                )}
               </ul>
             </section>
           );
         })}
 
-        {data && matches.length > 0 && <p className="docs-hint">แตะที่เอกสารเพื่อดาวน์โหลดไฟล์ PDF</p>}
+        {data && matches.length > 0 && <p className="docs-hint">แตะที่เอกสารเพื่อดาวน์โหลดไฟล์</p>}
       </main>
 
       <div className="toast-area" role="status" aria-live="polite">
