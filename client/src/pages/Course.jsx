@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { DeleteDialog, OwnActions } from '../components/OwnReview.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import backIcon from '../assets/icons/back.svg';
 import backMutedIcon from '../assets/icons/back-muted.svg';
@@ -13,6 +14,7 @@ import starSmIcon from '../assets/icons/star-sm.svg';
 import rightIcon from '../assets/icons/right.svg';
 import lockIcon from '../assets/icons/lock.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
+import warningIcon from '../assets/icons/warning.svg';
 
 // Course page (#9, CR-1, CR-2). Figma: M4, M5 (phone), D4, D5 (desktop).
 
@@ -64,16 +66,48 @@ export default function Course() {
   const [searchQuery, setSearchQuery] = useState('');
   // "Posted" toast from the write page (#15, M4c), shown once.
   const location = useLocation();
-  const [toast, setToast] = useState(null);
+  const [toast, setToast] = useState(null); // { kind, text, link }
   const toastTimer = useRef();
+  // Longer when there is a link to reach, and it waits while the link is
+  // pointed at or focused.
+  const hold = () => clearTimeout(toastTimer.current);
+  function hideLater(ms) {
+    hold();
+    toastTimer.current = setTimeout(() => setToast(null), ms);
+  }
+  function show(next) {
+    setToast(next);
+    hideLater(next.link ? 8000 : 3500);
+  }
   useEffect(() => {
     if (!location.state?.toast) return;
-    clearTimeout(toastTimer.current);
-    setToast(location.state.toast);
-    toastTimer.current = setTimeout(() => setToast(null), 3500);
+    show({ kind: 'ok', text: location.state.toast, link: true });
     navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
+
+  // Which of these reviews are the visitor's own (M4c). The course answer is
+  // the same for everyone, so a signed-in visitor asks separately.
+  const [mine, setMine] = useState(() => new Set());
+  const [confirm, setConfirm] = useState(null); // the review being deleted
+  useEffect(() => {
+    const controller = new AbortController();
+    setMine(new Set());
+    const get = (url) => fetch(url, { signal: controller.signal }).then((r) => (r.ok ? r.json() : null));
+    get('/api/me')
+      .then((me) => (me?.signedIn ? get('/api/reviews/mine') : null))
+      .then((d) => d && setMine(new Set(d.reviews.map((r) => r.id))))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [id]);
+
+  async function deleted(ok) {
+    if (!ok) return show({ kind: 'error', text: 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง' });
+    show({ kind: 'ok', text: 'ลบรีวิวแล้ว' });
+    // The average and the counts come from the server.
+    const res = await fetch(`/api/courses/${encodeURIComponent(id)}`).catch(() => null);
+    if (res?.ok) setData(await res.json());
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -285,6 +319,8 @@ export default function Course() {
                                 )}
                               </div>
 
+                              {mine.has(r.id) && <span className="own-tag">รีวิวของคุณ</span>}
+
                               <p className="review-comment">
                                 {isLong && !isExpanded ? (
                                   <>
@@ -312,6 +348,10 @@ export default function Course() {
                                   <span className="review-comment-full">{r.comment}</span>
                                 )}
                               </p>
+
+                              {mine.has(r.id) && (
+                                <OwnActions review={{ ...r, status: 'VISIBLE' }} onDelete={setConfirm} />
+                              )}
                             </div>
                           </li>
                         );
@@ -397,12 +437,20 @@ export default function Course() {
 
       <div className="toast-area course-toast" role="status" aria-live="polite">
         {toast && (
-          <p className="toast ok">
-            <img src={toastCheckIcon} alt="" width="20" height="20" />
-            {toast}
+          <p className={`toast ${toast.kind}`}>
+            <img src={toast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            {toast.text}
+            {toast.link && (
+              <Link className="toast-link" to="/my-reviews" onPointerEnter={hold} onFocus={hold}
+                onPointerLeave={() => hideLater(3500)} onBlur={() => hideLater(3500)}>
+                ดูรีวิวของฉัน
+              </Link>
+            )}
           </p>
         )}
       </div>
+
+      <DeleteDialog review={confirm} onClose={() => setConfirm(null)} onDone={deleted} />
     </div>
   );
 }
