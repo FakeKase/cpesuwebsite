@@ -5,13 +5,14 @@
   --blue: #526ab3;
   --orange: #f15624;
   --tile: #f4f4f5;
+  --bg: #fafafa;
   --card-radius: 24px;
   --card-shadow: 0 8px 24px rgb(65 64 66 / 0.1), 0 1px 3px rgb(65 64 66 / 0.06);
   --side: 24px;
 
   font-family: 'Prompt', sans-serif;
   color: var(--ink);
-  background: #fff;
+  background: var(--bg);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -62,6 +63,7 @@ a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-ra
   padding: 20px;
   border-radius: var(--card-radius);
   box-shadow: var(--card-shadow);
+  background: #fff;
 }
 .door:focus-visible { border-radius: var(--card-radius); }
 .door-icon {
