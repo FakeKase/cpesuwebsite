@@ -91,7 +91,27 @@ model Review {
   // Separate from status, so restoring a reported review can't republish one
   // its author deleted. A review that was never reported is erased instead.
   authorDeleted Boolean      @default(false)
+  reports       Report[]
 
   @@index([courseId, academicYear, term])
   @@index([authorRef])
+}
+
+enum ReportStatus {
+  OPEN
+  RESOLVED
+}
+
+model Report {
+  id          Int          @id @default(autoincrement())
+  review      Review       @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reviewId    String
+  reporterRef String
+  reason      String
+  details     String?
+  status      ReportStatus @default(OPEN)
+  createdAt   DateTime     @default(now())
+
+  @@index([reviewId, status])
+  @@index([reporterRef, status])
 }

@@ -48,5 +48,8 @@ export function createIdentity(env = process.env) {
     ref({ tid, oid }) {
       return crypto.createHmac('sha256', secret).update(`author.${tid}.${oid}`).digest('base64url');
     },
+    reporterRef({ tid, oid }) {
+      return crypto.createHmac('sha256', secret).update(`report.${tid}.${oid}`).digest('base64url');
+    },
   };
 }
