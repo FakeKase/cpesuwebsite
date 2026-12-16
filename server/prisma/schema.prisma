@@ -1,0 +1,94 @@
+// Courses and reviews (issue #6). Reports, moderators and the identity log
+// come with #16 and #17.
+//
+// All years are Thai Buddhist years (2565, 2569), including postedYear.
+//
+// Some rules can't be written here. They are CHECK constraints and an index
+// added by hand in the first migration.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  sortOrder Int      @default(0)
+  courses   Course[]
+}
+
+// One row per code and curriculum year, because codes get reused (CR-3).
+model Course {
+  id             Int              @id @default(autoincrement())
+  code           String? // empty for special topics that have no code
+  name           String
+  curriculumYear Int
+  category       Category         @relation(fields: [categoryId], references: [id])
+  categoryId     Int
+  lecturers      CourseLecturer[]
+  reviews        Review[]
+
+  @@unique([code, curriculumYear])
+}
+
+model Lecturer {
+  id      Int              @id @default(autoincrement())
+  name    String           @unique
+  courses CourseLecturer[]
+  reviews Review[]
+}
+
+// The lecturers offered in the write-review form for each course.
+model CourseLecturer {
+  course     Course   @relation(fields: [courseId], references: [id])
+  courseId   Int
+  lecturer   Lecturer @relation(fields: [lecturerId], references: [id])
+  lecturerId Int
+
+  @@id([courseId, lecturerId])
+}
+
+enum ReviewSource {
+  SITE
+  PADLET
+}
+
+enum ReviewStatus {
+  VISIBLE
+  HIDDEN // reported, waiting for a moderator
+  REMOVED // removed by a moderator
+}
+
+// No createdAt or updatedAt, on purpose: an exact time can identify an author.
+model Review {
+  id           String    @id @default(uuid()) // random (v4), shows no order
+  course       Course    @relation(fields: [courseId], references: [id])
+  courseId     Int
+  lecturer     Lecturer? @relation(fields: [lecturerId], references: [id], onDelete: Restrict)
+  lecturerId   Int?
+  term         Int? // 1, 2 or 3 (summer)
+  academicYear Int?
+  rating       Int? // 1 to 5. Always empty for Padlet reviews
+  comment      String
+
+  source     ReviewSource
+  postedOn   DateTime?    @db.Date // site reviews: the day in Thailand
+  postedYear Int? // Padlet reviews: only the year is known
+  importKey  String?      @unique // Padlet reviews: stops double imports (#8)
+
+  // Both empty for Padlet reviews. See "How anonymity works" in docs/tech-stack.md.
+  authorEncrypted String?
+  authorRef       String?
+
+  status        ReviewStatus @default(VISIBLE)
+  // Separate from status, so restoring a reported review can't republish one
+  // its author deleted. A review that was never reported is erased instead.
+  authorDeleted Boolean      @default(false)
+
+  @@index([courseId, academicYear, term])
+  @@index([authorRef])
+}
