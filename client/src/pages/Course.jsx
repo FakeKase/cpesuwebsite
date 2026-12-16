@@ -164,7 +164,7 @@ export default function Course() {
   function handleSearch(e) {
     e.preventDefault();
     const q = searchQuery.trim();
-    navigate(q ? `/reviews?q=${encodeURIComponent(q)}` : '/reviews');
+    navigate(q ? `/reviews/all?q=${encodeURIComponent(q)}` : '/reviews/all');
   }
 
   function toggleExpanded(reviewId) {

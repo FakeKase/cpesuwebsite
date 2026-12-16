@@ -95,7 +95,7 @@ export default function MyReviews() {
         <h2>ยังไม่มีรีวิว</h2>
         <p>รีวิวแรกของคุณช่วยรุ่นน้องได้เยอะ</p>
         {/* The course picker, until #21 builds the all-courses page. */}
-        <Link className="button" to="/reviews/write">ดูวิชาทั้งหมด</Link>
+        <Link className="button" to="/reviews/all">ดูวิชาทั้งหมด</Link>
       </div>
     );
   } else {
@@ -133,7 +133,7 @@ export default function MyReviews() {
           <span className="mine-account"><AuthButton reportProblem={false} /></span>
         </div>
         {body}
-        {/* Not in M11. Until #21 has the course search, this is the way to it. */}
+        {/* Not in M11. This page has no menu on phones, so it is the way on. */}
         {me?.signedIn && reviews?.length > 0 && (
           <div className="fixed-button">
             <Link className="button" to="/reviews/write">เขียนรีวิว</Link>

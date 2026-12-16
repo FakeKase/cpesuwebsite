@@ -10,6 +10,7 @@ import Course from './pages/Course.jsx';
 import Rules from './pages/Rules.jsx';
 import Privacy from './pages/Privacy.jsx';
 import Search from './pages/Search.jsx';
+import ReviewsHome from './pages/ReviewsHome.jsx';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -23,7 +24,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       {/* Each placeholder is replaced by the issue that builds the page. */}
-      <Route path="/reviews" element={<Search />} /> {/* #21 adds the home screen */}
+      <Route path="/reviews" element={<ReviewsHome />} />
+      <Route path="/reviews/all" element={<Search />} />
       <Route path="/courses/:id" element={<Course />} />
       <Route path="/courses/:id/review" element={<WriteReview />} />
       <Route path="/documents" element={<Documents />} />

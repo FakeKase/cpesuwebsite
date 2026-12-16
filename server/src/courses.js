@@ -49,6 +49,7 @@ export function toSearchRow({ category, lecturers, reviews, ...course }) {
   return {
     ...course,
     category: category.name,
+    categoryOrder: category.sortOrder,
     reviewCount,
     averageRating,
     lecturers: [...new Set(names)],
@@ -99,7 +100,7 @@ courses.get('/all', async (req, res) => {
         code: true,
         name: true,
         curriculumYear: true,
-        category: { select: { name: true } },
+        category: { select: { name: true, sortOrder: true } },
         lecturers: { select: { lecturer: { select: { name: true } } } },
         reviews: {
           where: VISIBLE_REVIEW_WHERE,
