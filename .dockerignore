@@ -3,4 +3,5 @@
 .git
 .env
 client/dist
-data
+data/*
+!data/courses.json

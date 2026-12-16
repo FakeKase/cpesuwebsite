@@ -12,6 +12,7 @@ COPY server/package*.json server/
 RUN npm --prefix server ci --omit=dev
 COPY server server
 RUN npm --prefix server run generate
+COPY data/courses.json data/
 COPY --from=build /app/client/dist client/dist
 EXPOSE 3000
 # Apply any new database migrations, then start.
