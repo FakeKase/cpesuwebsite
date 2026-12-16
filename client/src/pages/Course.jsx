@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { DeleteDialog, OwnActions } from '../components/OwnReview.jsx';
 import SiteNav from '../components/SiteNav.jsx';
+import { CAME_FROM_HERE, takeMessage } from '../history.js';
 import backIcon from '../assets/icons/back.svg';
 import backMutedIcon from '../assets/icons/back-muted.svg';
 import searchIcon from '../assets/icons/search.svg';
@@ -80,9 +81,10 @@ export default function Course() {
     hideLater(next.link ? 8000 : 3500);
   }
   useEffect(() => {
-    if (!location.state?.toast) return;
-    show({ kind: 'ok', text: location.state.toast, link: true });
-    navigate(location.pathname, { replace: true, state: null });
+    const message = location.state?.toast ?? takeMessage();
+    if (!message) return;
+    show({ kind: 'ok', ...message });
+    if (location.state?.toast) navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
@@ -151,7 +153,8 @@ export default function Course() {
   }, [status, data]);
 
   function goBack() {
-    if (window.history.length > 1) {
+    // idx counts the pages visited on this site, so "back" never leaves it.
+    if (window.history.state?.idx > 0) {
       navigate(-1);
     } else {
       navigate('/reviews');
@@ -363,7 +366,7 @@ export default function Course() {
                 <section className="course-invite">
                   <h2>ยังไม่มีใครรีวิววิชานี้</h2>
                   <p>เคยเรียนแล้ว? เขียนสั้น ๆ 2–3 บรรทัด ก็ช่วยรุ่นน้องได้</p>
-                  <Link className="course-cta course-cta-empty" to={`/courses/${course.id}/review`}>
+                  <Link className="course-cta course-cta-empty" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
                     เขียนรีวิวแรก
                   </Link>
                 </section>
@@ -375,7 +378,7 @@ export default function Course() {
                 {course.reviewCount > 0 ? (
                   <div className="course-side-card">
                     <p className="course-side-title">เคยเรียนวิชานี้?</p>
-                    <Link className="course-cta" to={`/courses/${course.id}/review`}>
+                    <Link className="course-cta" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
                       เขียนรีวิว
                     </Link>
                     <p className="course-anon">
@@ -429,7 +432,7 @@ export default function Course() {
 
       {status === 'ok' && course && course.reviewCount > 0 && (
         <div className="course-fixed-bar">
-          <Link className="course-cta" to={`/courses/${course.id}/review`}>
+          <Link className="course-cta" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
             เขียนรีวิว
           </Link>
         </div>
