@@ -35,16 +35,27 @@ const upload = multer({
   limits: { files: MAX_FILES, fileSize: MAX_TOTAL, fields: 10, fieldSize: 20 * 1024 },
 }).array('files', MAX_FILES);
 
-// Counts sends per IP address in memory. It resets when the server restarts,
-// which is fine for basic spam protection.
+// Counts requests per IP address in memory. It resets when the server
+// restarts, which is fine for basic spam protection. A request takes its slot
+// at the very start, before the upload is read, so many requests sent at once
+// can't all slip through, and a blocked address can't fill memory with files.
+// The slot is given back only when the union's side fails (mail not set up,
+// or sending failed), so the student can try again.
 const sent = new Map();
-function overLimit(ip, now = Date.now()) {
+function takeSlot(ip, now = Date.now()) {
   const recent = (sent.get(ip) ?? []).filter((t) => now - t < LIMIT.windowMs);
+  if (recent.length >= LIMIT.count) {
+    sent.set(ip, recent);
+    return null;
+  }
+  recent.push(now);
   sent.set(ip, recent);
-  return recent.length >= LIMIT.count;
+  return now;
 }
-function remember(ip) {
-  sent.get(ip).push(Date.now());
+function giveBack(ip, slot) {
+  const times = sent.get(ip);
+  const i = times?.indexOf(slot) ?? -1;
+  if (i !== -1) times.splice(i, 1);
 }
 setInterval(() => {
   for (const [ip, times] of sent) {
@@ -72,6 +83,11 @@ const fail = (res, status, error) => res.status(status).json({ error });
 export const contact = express.Router();
 
 contact.post('/', (req, res, next) => {
+  const slot = takeSlot(req.ip);
+  if (slot === null) return fail(res, 429, 'too many messages');
+  res.locals.slot = slot;
+  next();
+}, (req, res, next) => {
   upload(req, res, (err) => {
     if (!err) return next();
     if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
@@ -84,19 +100,23 @@ contact.post('/', (req, res, next) => {
   const body = req.body ?? {};
 
   // Spam traps. "website" is a hidden field people never see, so only bots
-  // fill it. "startedAt" is when the page showed the form. A bot gets a
-  // normal-looking answer, so it learns nothing.
-  const startedAt = Number(body.startedAt);
-  if (body.website || !startedAt || Date.now() - startedAt < MIN_FILL_MS) {
+  // fill it. "elapsed" is how long the form was open, in milliseconds,
+  // measured by the page on its own clock, so a wrong clock on the student's
+  // device doesn't matter. A bot gets a normal-looking answer, so it learns
+  // nothing.
+  const elapsed = Number(body.elapsed);
+  if (body.website || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) {
     return res.json({ ok: true });
   }
 
   const email = String(body.email ?? '').trim();
   const topic = String(body.topic ?? '');
-  const message = String(body.message ?? '').trim();
+  // Forms send each line break as \r\n. Count it as one character.
+  const message = String(body.message ?? '').replace(/\r\n?/g, '\n').trim();
   if (!EMAIL.test(email) || email.length > 254) return fail(res, 400, 'bad email');
   if (!TOPICS.includes(topic)) return fail(res, 400, 'bad topic');
-  if (!message || message.length > MAX_MESSAGE) return fail(res, 400, 'bad message');
+  if (!message) return fail(res, 400, 'bad message');
+  if (message.length > MAX_MESSAGE) return fail(res, 400, 'message too long');
 
   const files = req.files ?? [];
   if (files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL) return fail(res, 413, 'files too large');
@@ -108,8 +128,10 @@ contact.post('/', (req, res, next) => {
   }
 
   const transportOrNull = mailer();
-  if (!transportOrNull) return fail(res, 503, 'email not set up');
-  if (overLimit(req.ip)) return fail(res, 429, 'too many messages');
+  if (!transportOrNull) {
+    giveBack(req.ip, res.locals.slot);
+    return fail(res, 503, 'email not set up');
+  }
 
   try {
     await transportOrNull.sendMail({
@@ -123,8 +145,8 @@ contact.post('/', (req, res, next) => {
   } catch (err) {
     // Log the failure, not the message or the sender.
     console.error(`contact: sending failed (${err.code ?? err.name})`);
+    giveBack(req.ip, res.locals.slot);
     return fail(res, 502, 'send failed');
   }
-  remember(req.ip);
   res.json({ ok: true });
 });

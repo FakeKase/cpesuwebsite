@@ -18,6 +18,7 @@ const ERRORS = {
   'bad email': 'กรุณาใส่อีเมลให้ถูกต้อง',
   'bad topic': 'กรุณาเลือกเรื่อง',
   'bad message': 'กรุณาพิมพ์ข้อความ',
+  'message too long': 'ข้อความยาวเกิน 5,000 ตัวอักษร',
   'too many files': `แนบได้สูงสุด ${MAX_FILES} ไฟล์`,
   'files too large': 'ไฟล์รวมกันต้องไม่เกิน 10 MB',
   'bad file type': 'แนบได้เฉพาะไฟล์ PDF, JPG หรือ PNG',
@@ -72,7 +73,8 @@ export default function Contact() {
     if (sending) return;
     setError('');
     const form = new FormData(e.currentTarget);
-    form.set('startedAt', String(startedAt.current));
+    // Time spent on the form, measured on this device's clock only.
+    form.set('elapsed', String(Date.now() - startedAt.current));
     form.delete('files');
     for (const f of files) form.append('files', f, f.name);
     setSending(true);
