@@ -2,22 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_UNMASK_REASON, cleanUnmaskReason } from '../../../shared/moderation-rules.js';
 import { closeDialog } from '../motion.js';
-import { decryptSealedInBrowser } from '../unmask.js';
 import closeIcon from '../assets/icons/close.svg';
 import lockIcon from '../assets/icons/lock.svg';
 import warningIcon from '../assets/icons/warning-orange.svg';
 
 // Key-holder identity reveal modal (#17, MP-5, MP-7).
 // Submitting a reason logs the access on the server and returns only the
-// RSA-encrypted ciphertext; decryption uses the local .pem key in the browser.
+// RSA-encrypted ciphertext; decryption runs offline via server/scripts/unmask-review.js
+// so the private key never touches the website.
 function UnmaskDialog({ review, onClose, onLogged }) {
   const dialog = useRef(null);
   const [reason, setReason] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const [sealed, setSealed] = useState('');
-  const [identity, setIdentity] = useState(null);
-  const [decryptError, setDecryptError] = useState('');
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -53,20 +51,6 @@ function UnmaskDialog({ review, onClose, onLogged }) {
       setError('บันทึกคำขอไม่สำเร็จ ลองใหม่อีกครั้ง');
     } finally {
       setSending(false);
-    }
-  }
-
-  async function onPickKey(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setDecryptError('');
-    setIdentity(null);
-    try {
-      const pem = await file.text();
-      const plain = await decryptSealedInBrowser(pem, sealed);
-      setIdentity(plain);
-    } catch (err) {
-      setDecryptError(err?.message || 'ถอดรหัสไม่สำเร็จ ตรวจสอบว่าเลือกกุญแจตรงชุด');
     }
   }
 
@@ -136,31 +120,12 @@ function UnmaskDialog({ review, onClose, onLogged }) {
           <div className="unmask-result">
             <p className="unmask-note">
               <img src={lockIcon} alt="" width="14" height="14" />
-              <span>บันทึกประวัติการเปิดดูแล้ว เลือกไฟล์กุญแจ <code>.pem</code> เพื่อถอดรหัสในเครื่องของคุณ</span>
+              <span>บันทึกประวัติการเปิดดูแล้ว นำข้อมูลที่เข้ารหัสไปถอดรหัสแบบออฟไลน์ในเครื่องด้วยกุญแจส่วนตัว (กุญแจจะไม่ถูกโหลดบนเว็บไซต์)</span>
             </p>
-
-            <label className="unmask-file">
-              <span>เลือกไฟล์ review-private-key.pem</span>
-              <input type="file" accept=".pem,text/plain" onChange={onPickKey} />
-            </label>
-
-            {decryptError && (
-              <p className="signin-error" role="alert">
-                <img src={warningIcon} alt="" width="22" height="22" />
-                {decryptError}
-              </p>
-            )}
-
-            {identity && (
-              <div className="unmask-identity">
-                <p><strong>Account OID:</strong> <code>{identity.oid}</code></p>
-                <p><strong>Tenant TID:</strong> <code>{identity.tid}</code></p>
-              </div>
-            )}
 
             <div className="unmask-cli">
               <div className="unmask-cli-head">
-                <span>หรือถอดรหัสแบบออฟไลน์ผ่าน CLI</span>
+                <span>ถอดรหัสแบบออฟไลน์ผ่าน CLI</span>
                 <button type="button" className="reported-undo" onClick={copySealed}>
                   {copied ? 'คัดลอกแล้ว' : 'คัดลอกข้อมูลเข้ารหัส'}
                 </button>

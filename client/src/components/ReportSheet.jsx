@@ -29,8 +29,9 @@ function ReportDialog({ review, onClose, onReported }) {
         body: JSON.stringify({ reason, details }),
       });
       if (res.ok) {
+        const data = await res.json().catch(() => null);
         await closeDialog(dialog.current);
-        onReported(review);
+        onReported(review, data);
         return;
       }
       if (res.status === 401) {

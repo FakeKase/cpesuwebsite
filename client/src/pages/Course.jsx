@@ -229,7 +229,17 @@ export default function Course() {
     }
   }
 
-  async function handleReported(review) {
+  async function handleReported(review, result) {
+    setReportTarget(null);
+    if (result?.hidden === false) {
+      show({
+        kind: 'ok',
+        text: result.alreadyHandled
+          ? 'คุณเคยรายงานรีวิวนี้ไปแล้ว ผู้ดูแลได้ตรวจสอบแล้ว'
+          : 'ส่งรายงานให้ผู้ดูแลตรวจสอบแล้ว',
+      });
+      return;
+    }
     const idx = filteredReviews.findIndex((r) => r.id === review.id);
     const beforeId = idx !== -1 && idx + 1 < filteredReviews.length ? filteredReviews[idx + 1].id : null;
     setReportedEntries((prev) => (
@@ -237,7 +247,6 @@ export default function Course() {
         ? prev
         : [...prev, { id: review.id, lecturerId: review.lecturer?.id ?? null, beforeId, top: false }]
     ));
-    setReportTarget(null);
     show({ kind: 'ok', text: 'ขอบคุณ เราจะตรวจสอบรีวิวนี้' });
     await refreshCourse();
   }

@@ -431,6 +431,7 @@ test('moderators can restore or remove reported reviews, and concurrent decision
   const restoredEntry = queue.body.reviews.find((r) => r.id === toRestore);
   assert.equal(restoredEntry.reportCount, 2);
   assert.equal(restoredEntry.ownerDeleted, false);
+  assert.equal('postedOn' in restoredEntry, false);
   const deletedEntry = queue.body.reviews.find((r) => r.id === authorDeletedReported);
   assert.equal(deletedEntry.ownerDeleted, true);
 
@@ -445,6 +446,22 @@ test('moderators can restore or remove reported reviews, and concurrent decision
   assert.equal((await call('POST', `/api/admin/reviews/${toRestore}/restore`, 'mod-1')).status, 200);
   const courseWithRestored = await call('GET', `/api/courses/${course.id}`, null);
   assert.ok(courseWithRestored.body.reviews.some((r) => r.id === toRestore));
+  assert.equal(await prisma.report.count({ where: { reviewId: toRestore, status: 'OPEN' } }), 0);
+
+  // Same reporter cannot re-report or hide a review a moderator already restored.
+  const sameAgain = await call('POST', `/api/reviews/${toRestore}/report`, 'admin-rep-2', { reason: 'อื่น ๆ' });
+  assert.deepEqual([sameAgain.status, sameAgain.body.hidden, sameAgain.body.alreadyHandled], [200, false, true]);
+  assert.equal(await prisma.report.count({ where: { reviewId: toRestore, status: 'OPEN' } }), 0);
+
+  // A new reporter queues an OPEN report without hiding the restored review.
+  const otherNew = await call('POST', `/api/reviews/${toRestore}/report`, 'admin-rep-4', { reason: 'ข้อมูลไม่เป็นความจริง' });
+  assert.deepEqual([otherNew.status, otherNew.body.hidden], [201, false]);
+  const stillPublic = await call('GET', `/api/courses/${course.id}`, null);
+  assert.ok(stillPublic.body.reviews.some((r) => r.id === toRestore));
+  const reopenedQueue = await call('GET', '/api/admin/reports', 'mod-1');
+  const queuedRestored = reopenedQueue.body.reviews.find((r) => r.id === toRestore);
+  assert.deepEqual([queuedRestored?.status, queuedRestored?.reportCount], ['VISIBLE', 1]);
+  assert.equal((await call('POST', `/api/admin/reviews/${toRestore}/remove`, 'mod-1')).status, 200);
   assert.equal(await prisma.report.count({ where: { reviewId: toRestore, status: 'OPEN' } }), 0);
 
   // Concurrent restore vs remove on toRemove: exactly one 200 and one 409.
@@ -495,5 +512,9 @@ test('key holders can unmask site reviews with a logged reason, and identity log
   assert.equal((await call('DELETE', `/api/reviews/${reviewId}`, 'secret-student')).status, 204);
   const kept = await prisma.review.findUnique({ where: { id: reviewId } });
   assert.equal(kept.authorDeleted, true);
+  assert.equal(await prisma.identityLog.count({ where: { reviewId } }), 1);
+
+  // Even a direct database delete cannot cascade away a review that has an identity log.
+  await assert.rejects(() => prisma.review.delete({ where: { id: reviewId } }));
   assert.equal(await prisma.identityLog.count({ where: { reviewId } }), 1);
 });

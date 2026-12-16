@@ -205,6 +205,9 @@ export default function Admin() {
                           )}
                           <span className="admin-course-name">{r.course.name}</span>
                           {meta && <span className="admin-course-meta">{meta}</span>}
+                          {r.status === 'VISIBLE' && (
+                            <span className="padlet-tag">เคยกู้คืนแล้ว · ยังแสดงอยู่</span>
+                          )}
                           {r.ownerDeleted && <span className="padlet-tag">ผู้เขียนลบแล้ว</span>}
                         </div>
                         <span className="admin-report-count">รายงาน {r.reportCount} ครั้ง</span>

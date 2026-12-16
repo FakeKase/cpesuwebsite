@@ -64,17 +64,17 @@ export function createAdmin({ prisma, sessionOf, roles }) {
   router.get('/admin/reports', requireSession, requireStaff, safe(async (req, res) => {
     const rows = await prisma.review.findMany({
       where: {
-        status: 'HIDDEN',
+        status: { in: ['HIDDEN', 'VISIBLE'] },
         reports: { some: { status: 'OPEN' } },
       },
       select: {
         id: true,
+        status: true,
         term: true,
         academicYear: true,
         rating: true,
         comment: true,
         source: true,
-        postedOn: true,
         postedYear: true,
         padletCourse: true,
         authorDeleted: true,
@@ -91,12 +91,12 @@ export function createAdmin({ prisma, sessionOf, roles }) {
     const reviews = rows
       .map((r) => ({
         id: r.id,
+        status: r.status,
         term: r.term,
         academicYear: r.academicYear,
         rating: r.rating,
         comment: r.comment,
         source: r.source,
-        postedOn: r.postedOn,
         postedYear: r.postedYear,
         padletCourse: r.padletCourse,
         ownerDeleted: r.authorDeleted,
@@ -119,7 +119,11 @@ export function createAdmin({ prisma, sessionOf, roles }) {
     const result = await prisma.$transaction(async (tx) => {
       const review = await lockReview(tx, req.params.id);
       if (!review) return { status: 404, error: 'not found' };
-      if (review.status !== 'HIDDEN') return { status: 409, error: 'already handled' };
+      if (review.status === 'REMOVED') return { status: 409, error: 'already handled' };
+      const openCount = await tx.report.count({ where: { reviewId: review.id, status: 'OPEN' } });
+      if (review.status !== 'HIDDEN' && openCount === 0) {
+        return { status: 409, error: 'already handled' };
+      }
 
       await tx.report.updateMany({
         where: { reviewId: review.id, status: 'OPEN' },

@@ -16,7 +16,7 @@ CREATE INDEX "IdentityLog_reviewId_createdAt_idx" ON "IdentityLog"("reviewId", "
 CREATE INDEX "IdentityLog_createdAt_idx" ON "IdentityLog"("createdAt");
 
 -- AddForeignKey
-ALTER TABLE "IdentityLog" ADD CONSTRAINT "IdentityLog_reviewId_fkey" FOREIGN KEY ("reviewId") REFERENCES "Review"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "IdentityLog" ADD CONSTRAINT "IdentityLog_reviewId_fkey" FOREIGN KEY ("reviewId") REFERENCES "Review"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- Added by hand: every identity unmask log must include a non-blank reason (MP-5).
 ALTER TABLE "IdentityLog"

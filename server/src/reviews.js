@@ -280,12 +280,21 @@ export function createReviews({ prisma, sessionOf, identity }) {
           }
 
           const existing = await tx.report.findFirst({
-            where: { reviewId: review.id, reporterRef: rRef, status: 'OPEN' },
-            select: { id: true },
+            where: { reviewId: review.id, reporterRef: rRef },
+            select: { id: true, status: true },
           });
           if (existing) {
-            return { status: 200, reviewId: review.id };
+            return {
+              status: 200,
+              reviewId: review.id,
+              hidden: review.status === 'HIDDEN',
+              alreadyHandled: existing.status === 'RESOLVED',
+            };
           }
+
+          const previouslyResolved = await tx.report.count({
+            where: { reviewId: review.id, status: 'RESOLVED' },
+          }) > 0;
 
           await tx.report.create({
             data: {
@@ -296,10 +305,11 @@ export function createReviews({ prisma, sessionOf, identity }) {
               status: 'OPEN',
             },
           });
-          if (review.status !== 'HIDDEN') {
+          const hidden = review.status === 'HIDDEN' || !previouslyResolved;
+          if (review.status !== 'HIDDEN' && !previouslyResolved) {
             await tx.review.update({ where: { id: review.id }, data: { status: 'HIDDEN' } });
           }
-          return { status: 201, reviewId: review.id };
+          return { status: 201, reviewId: review.id, hidden };
         });
       } catch (err) {
         if (err?.code === 'P2002') {
@@ -309,10 +319,16 @@ export function createReviews({ prisma, sessionOf, identity }) {
       }
 
       if (outcome.error) return fail(res, outcome.status, outcome.error);
-      if (outcome.status === 200) return res.json({ reported: true, reviewId: outcome.reviewId });
+      const payload = {
+        reported: true,
+        hidden: outcome.hidden,
+        ...(outcome.alreadyHandled && { alreadyHandled: true }),
+        reviewId: outcome.reviewId,
+      };
+      if (outcome.status === 200) return res.json(payload);
 
       saved = true;
-      res.status(201).json({ reported: true, reviewId: outcome.reviewId });
+      res.status(201).json(payload);
     } finally {
       if (!saved) reportLimiter.giveBack(rRef, slot);
     }

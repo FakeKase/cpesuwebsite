@@ -119,7 +119,7 @@ model Report {
 
 model IdentityLog {
   id        Int      @id @default(autoincrement())
-  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Restrict)
   reviewId  String
   actorOid  String
   reason    String
