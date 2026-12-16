@@ -1,0 +1,370 @@
+{
+  "about": [
+    "Which official course each Padlet course's reviews go to (#8). Read by server/prisma/import-padlet.js.",
+    "'same name': the official course has the same English name. 'close name': matched by hand, see 'why'. Please check these.",
+    "'skip': left out. Decided for #8: courses outside the CPE list are not imported.",
+    "The import picks the curriculum year per review, from the courses with this code and name: a review from an HDS section takes 2566 first, any other review 2564 first. See yearOrder."
+  ],
+  "yearOrder": {
+    "hds": [
+      2566,
+      2564,
+      2569
+    ],
+    "other": [
+      2564,
+      2566,
+      2569
+    ]
+  },
+  "courses": {
+    "CHHD101 CONCEPT OF HEALTH AND HEALTH CARE SYSTEMS": {
+      "reviews": 2,
+      "skip": "Not a CPE course."
+    },
+    "CHHD102 INTRODUCTION TO ANATOMY AND BODY SYSTEMS HEALTH DATA SCIENCE": {
+      "reviews": 3,
+      "skip": "Not a CPE course."
+    },
+    "CHHD103 INTRODUCTION TO GLOBAL HEALTH": {
+      "reviews": 2,
+      "skip": "Not a CPE course."
+    },
+    "CHHD104 ETHICS FOR MEDICAL RESEARCH AND HEALTH INFORMATICS": {
+      "reviews": 3,
+      "skip": "Not a CPE course."
+    },
+    "CHHD201 FUNDAMENTAL MOLECULAR GENETICS": {
+      "reviews": 2,
+      "skip": "Not a CPE course."
+    },
+    "CHHD202 COMMUNICABLE AND NON-COMMUNICABLE DIESEASES": {
+      "reviews": 1,
+      "skip": "Not a CPE course."
+    },
+    "CHHD203 INTRODUCTION TO COMPUTATIONAL BIOLOGY AND BIOINFORMATICS": {
+      "reviews": 2,
+      "skip": "Not a CPE course."
+    },
+    "CHHD204 PRINCIPLES OF CLINICAL DIAGNOSTICS AND THERAPEUTICS": {
+      "reviews": 1,
+      "skip": "Not a CPE course."
+    },
+    "CHHD301 BIOSTATISTICS": {
+      "reviews": 1,
+      "skip": "Not a CPE course."
+    },
+    "CHHD302 HEALTH CARE MANAGEMENT AND HEALTH ECONOMICS": {
+      "reviews": 2,
+      "skip": "Not a CPE course."
+    },
+    "CHHD303 SEMINAR IN HEALTH DATA SCIENCE": {
+      "reviews": 2,
+      "skip": "Not a CPE course."
+    },
+    "CHM103 FUNDAMENTAL CHEMISTRY": {
+      "reviews": 5,
+      "skip": "Not a CPE course."
+    },
+    "CPE 111 PROGRAMMING WITH DATA STRUCTURES": {
+      "reviews": 2,
+      "code": "CPE112",
+      "name": "Programming with Data Structures",
+      "match": "same name"
+    },
+    "CPE 300 COMPUTER PROFESSIONAL PRACTICES": {
+      "reviews": 2,
+      "code": "CPE300",
+      "name": "Computer Professional Practices",
+      "match": "same name"
+    },
+    "CPE 353 DESIGN OF EXPERIMENTAL": {
+      "reviews": 4,
+      "code": "CPE357",
+      "name": "Design of Experiment",
+      "match": "close name",
+      "why": "HDS course. Design of Experimental is now Design of Experiment."
+    },
+    "CPE100 COMPUTER PROGRAMMING FOR ENGINEERS": {
+      "reviews": 8,
+      "code": "CPE100",
+      "name": "Computer Programming for Engineers",
+      "match": "same name"
+    },
+    "CPE101 ENGINEERING EXPLORATION": {
+      "reviews": 4,
+      "code": "CPE101",
+      "name": "Engineering Exploration",
+      "match": "same name"
+    },
+    "CPE102 COMPUTER PROGRAMMING BASICS": {
+      "reviews": 3,
+      "code": "CPE102",
+      "name": "Computer Programming Basics",
+      "match": "same name"
+    },
+    "CPE103 DISCRETE MATHEMATICS": {
+      "reviews": 2,
+      "code": "CPE103",
+      "name": "Discrete Mathematics",
+      "match": "same name"
+    },
+    "CPE111 PROGRAMMING WITH DATA STRUCTURES": {
+      "reviews": 4,
+      "code": "CPE112",
+      "name": "Programming with Data Structures",
+      "match": "same name"
+    },
+    "CPE121 DISCRETE MATHEMATICS FOR COMPUTER ENGINEERS": {
+      "reviews": 6,
+      "code": "CPE111",
+      "name": "Discrete Mathematics for Computer Engineers",
+      "match": "same name"
+    },
+    "CPE122 BASIC CIRCUITS AND ELECTRONICS": {
+      "reviews": 9,
+      "code": "CPE121",
+      "name": "Basic Circuits and Electronics",
+      "match": "same name"
+    },
+    "CPE212 ALGORITHM DESIGN": {
+      "reviews": 4,
+      "code": "CPE231",
+      "name": "Algorithms",
+      "match": "close name",
+      "why": "C190 says CPE212 became CPE231 Algorithms."
+    },
+    "CPE213 DATA MODELS": {
+      "reviews": 7,
+      "code": "CPE232",
+      "name": "Data Models",
+      "match": "same name"
+    },
+    "CPE223 DIGITAL ELECTRONICS AND LOGIC DESIGN": {
+      "reviews": 3,
+      "code": "CPE222",
+      "name": "Digital Electronics and Logic Design",
+      "match": "same name"
+    },
+    "CPE224 COMPUTER ARCHITECTURES": {
+      "reviews": 5,
+      "code": "CPE223",
+      "name": "Computer Architectures",
+      "match": "same name"
+    },
+    "CPE231 DATABASE SYSTEMS": {
+      "reviews": 7,
+      "code": "CPE241",
+      "name": "Database Systems",
+      "match": "same name"
+    },
+    "CPE314 COMPUTER NETWORKS": {
+      "reviews": 2,
+      "code": "CPE314",
+      "name": "Computer Networks",
+      "match": "same name"
+    },
+    "CPE315 SIGNALS AND LINEAR SYSTEMS": {
+      "reviews": 2,
+      "code": "CPE313",
+      "name": "Signals and Linear Systems",
+      "match": "same name"
+    },
+    "CPE325 BIG DATA": {
+      "reviews": 6,
+      "code": "CPE371",
+      "name": "Big Data Engineering",
+      "match": "close name",
+      "why": "Big Data is now Big Data Engineering."
+    },
+    "CPE326 OPERATING SYSTEMS": {
+      "reviews": 4,
+      "code": "CPE333",
+      "name": "Operating Systems",
+      "match": "same name"
+    },
+    "CPE327 SOFTWARE ENGINEERING": {
+      "reviews": 4,
+      "code": "CPE334",
+      "name": "Software Engineering",
+      "match": "same name"
+    },
+    "CPE328 EMBEDDED SYSTEM": {
+      "reviews": 2,
+      "code": "CPE324",
+      "name": "Embedded Systems",
+      "match": "close name",
+      "why": "Embedded System is now Embedded Systems."
+    },
+    "CPE329 BUSINESS INTELLIGENCE": {
+      "reviews": 2,
+      "code": "CPE343",
+      "name": "Business Intelligence",
+      "match": "same name"
+    },
+    "CPE332 PROFESSIONAL ISSUES IN COMPUTER ENGINEERING": {
+      "reviews": 3,
+      "code": "CPE301",
+      "name": "Professional Issues in Computer Engineering",
+      "match": "same name"
+    },
+    "CPE341 OPTIMIZATION DESIGN AND RELIABILITY ENGINEERING": {
+      "reviews": 6,
+      "code": "CPE351",
+      "name": "Optimization Design and Evolutionary Computing",
+      "match": "close name",
+      "why": "Now Optimization Design and Evolutionary Computing. The reviews describe genetic algorithms and simulated annealing."
+    },
+    "CPE342 JAVA PROGRAMMING LANGUAGE": {
+      "reviews": 2,
+      "code": "CPE361",
+      "name": "Java Programming",
+      "match": "close name",
+      "why": "Java Programming Language is now Java Programming. CR-3 names this course."
+    },
+    "CPE343 OBJECT ORIENTED ANALYSIS AND DESIGN": {
+      "reviews": 4,
+      "code": "CPE362",
+      "name": "Object Oriented Analysis and Design",
+      "match": "same name"
+    },
+    "CPE351 HIGH PERFORMANCE COMPUTING AND CLOUD TECHNOLOGIES": {
+      "reviews": 9,
+      "code": "CPE372",
+      "name": "High Performance Computing and Cloud Technologies",
+      "match": "same name"
+    },
+    "CPE352 DATA SCIENCES": {
+      "reviews": 3,
+      "code": "CPE356",
+      "name": "Data Sciences",
+      "match": "same name"
+    },
+    "CPE361 COMPUTER GRAPHICS": {
+      "reviews": 7,
+      "code": "CPE381",
+      "name": "Computer Graphics",
+      "match": "same name"
+    },
+    "CPE371 ARTIFICIAL INTELLIGENCE": {
+      "reviews": 3,
+      "code": "CPE457",
+      "name": "Artificial Intelligence",
+      "match": "same name"
+    },
+    "CPE372 NATURAL LANGUAGE PROCESSING": {
+      "reviews": 2,
+      "code": "CPE352",
+      "name": "Natural Language Processing",
+      "match": "same name"
+    },
+    "CPE373 SPEECH PROCESSING": {
+      "reviews": 1,
+      "code": "CPE384",
+      "name": "Speech Processing",
+      "match": "same name"
+    },
+    "CPE374 HUMAN-COMPUTER INTERACTION": {
+      "reviews": 3,
+      "code": "CPE363",
+      "name": "Human-Computer Interaction",
+      "match": "same name"
+    },
+    "CPE375 INTERACTIVE COMPUTING AND ITS APPLICATIONS IN ART AND SCIENCES": {
+      "reviews": 2,
+      "code": "CPE364",
+      "name": "Interactive Computing and Its Applications in Art and Sciences",
+      "match": "same name"
+    },
+    "CPE376 INTELLIGENT ROBOT PROGRAMMING": {
+      "reviews": 2,
+      "code": "CPE365",
+      "name": "Intelligent Robot Programming",
+      "match": "same name"
+    },
+    "CPE378 MACHINE LEARNING": {
+      "reviews": 3,
+      "code": "CPE342",
+      "name": "Machine Learning",
+      "match": "same name"
+    },
+    "CPE381 DATA SECURITY FOR MULTIMEDIA COMMUNICATIONS": {
+      "reviews": 7,
+      "code": "CPE373",
+      "name": "Data Security for Multimedia Communications",
+      "match": "same name"
+    },
+    "CPE382 COMPUTER AND INFORMATION SECURITY": {
+      "reviews": 2,
+      "code": "CPE474",
+      "name": "Computer and Information Security",
+      "match": "same name"
+    },
+    "CPE383 DATA PRIVACY AND SECURITY": {
+      "reviews": 4,
+      "code": "CPE387",
+      "name": "Data Privacy and Security",
+      "match": "same name"
+    },
+    "CPE401 COMPUTER ENGINEERING PROJECT I": {
+      "reviews": 1,
+      "code": "CPE401",
+      "name": "Computer Engineering Project I",
+      "match": "same name"
+    },
+    "CPE452 DATA MINING": {
+      "reviews": 1,
+      "code": "CPE456",
+      "name": "Data Mining",
+      "match": "same name"
+    },
+    "CPE463 IMAGE PROCESSING AND COMPUTER VISION": {
+      "reviews": 2,
+      "code": "CPE382",
+      "name": "Image Processing and Computer Vision",
+      "match": "same name"
+    },
+    "CPE464 DIGITAL IMAGE PROCESSING FOR COPYRIGHT PROTECTION": {
+      "reviews": 1,
+      "code": "CPE383",
+      "name": "Digital Image Processing for Copyright Protection",
+      "match": "same name"
+    },
+    "CPE467 GAME DESIGN AND DEVELOPMENT": {
+      "reviews": 2,
+      "code": "CPE386",
+      "name": "Game Design and Development",
+      "match": "same name"
+    },
+    "MIC101 GENERAL BIOLOGY": {
+      "reviews": 8,
+      "skip": "Not a CPE course."
+    },
+    "PRE380 ENGINEERING ECONOMICS": {
+      "reviews": 8,
+      "skip": "Not a CPE course."
+    },
+    "SPECIAL TOPIC: CLOUD INFRASTRUCTURE": {
+      "reviews": 1,
+      "skip": "No course in the official list has this name."
+    },
+    "SPECIAL TOPIC: CODING IN ARTIFICIAL INTELLIGENCE": {
+      "reviews": 7,
+      "skip": "No course in the official list has this name."
+    },
+    "SPECIAL TOPIC: COMMERCIALIZING YOUR PROJECT": {
+      "reviews": 5,
+      "skip": "No course in the official list has this name."
+    },
+    "SPECIAL TOPIC: QUANTUM PROGRAMMING AND COMPUTING": {
+      "reviews": 6,
+      "code": "CPE355",
+      "name": "Quantum Programming and Computing",
+      "match": "same name"
+    },
+    "STA302 STATISTICS FOR ENGINEERS": {
+      "reviews": 5,
+      "skip": "Not a CPE course."
+    }
+  }
+}

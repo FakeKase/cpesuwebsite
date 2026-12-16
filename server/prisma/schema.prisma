@@ -79,6 +79,9 @@ model Review {
   postedOn   DateTime?    @db.Date // site reviews: the day in Thailand
   postedYear Int? // Padlet reviews: only the year is known
   importKey  String?      @unique // Padlet reviews: stops double imports (#8)
+  // Padlet reviews: the course as named on Padlet, such as "CPE122 BASIC CIRCUITS
+  // AND ELECTRONICS". Most courses were renumbered since (#8).
+  padletCourse String?
 
   // Both empty for Padlet reviews. See "How anonymity works" in docs/tech-stack.md.
   authorEncrypted String?

@@ -9,6 +9,7 @@
     "migrate": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:import-courses": "node prisma/import-courses.js",
+    "db:import-padlet": "node prisma/import-padlet.js",
     "test": "node --test --test-timeout=20000"
   },
   "dependencies": {

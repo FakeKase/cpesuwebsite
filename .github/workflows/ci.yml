@@ -23,6 +23,10 @@ jobs:
       - name: Check the documents list
         run: node server/scripts/check-documents.js
 
+      # Every Padlet course must be mapped to a real course, or left out.
+      - name: Check the Padlet import files
+        run: node server/prisma/import-padlet.js --dry-run
+
       - name: Build the website
         run: |
           npm --prefix client ci

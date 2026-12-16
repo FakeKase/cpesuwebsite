@@ -56,6 +56,7 @@ async function seed() {
         comment: 'ตัวอย่าง: รีวิวเก่าจาก Padlet ไม่มีคะแนน',
         postedYear: 2563,
         importKey: 'sample-1',
+        padletCourse: 'CPE342 JAVA PROGRAMMING LANGUAGE',
       },
     ],
   });
