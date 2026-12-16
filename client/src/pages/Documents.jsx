@@ -1,40 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import logo from '../assets/logo.png';
+import backIcon from '../assets/icons/back.svg';
+import searchIcon from '../assets/icons/search.svg';
+import fileIcon from '../assets/icons/file.svg';
+import downloadIcon from '../assets/icons/download.svg';
+import checkIcon from '../assets/icons/check.svg';
+import toastCheckIcon from '../assets/icons/toast-check.svg';
+import warningIcon from '../assets/icons/warning.svg';
+import externalIcon from '../assets/icons/external.svg';
+import { SHOW_LOGIN } from '../config.js';
 
-// Documents page (#12, DO-1): student forms in categories, searchable by title.
+// Documents page (#12, DO-1). Figma: M7, M7b, M7c (phone), D7, D7b, D7c (desktop).
 // The list and the files come from /documents in the repo, through /api/documents.
+
+const ALL = 'ทั้งหมด';
 
 function formatSize(bytes) {
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-const svg = (size, children) => (
-  <svg width={size} height={size} viewBox="0 0 20 20" fill="none" stroke="currentColor"
-    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    {children}
-  </svg>
-);
-const fileIcon = svg(20, (
-  <>
-    <path d="M11.67 2.5H5.83a1.67 1.67 0 0 0-1.66 1.67v11.66a1.67 1.67 0 0 0 1.66 1.67h8.34a1.67 1.67 0 0 0 1.66-1.67V6.67Z" />
-    <path d="M11.67 2.5v4.17h4.16M7.5 10.83h5M7.5 14.17h5" />
-  </>
-));
-const downloadIcon = svg(20, <path d="M10 3v10m-4-4 4 4 4-4M4 16.5h12" />);
-const checkIcon = svg(20, <path d="m4.5 10.5 3.5 3.5 7.5-8" />);
-const searchIcon = svg(18, (
-  <>
-    <circle cx="9" cy="9" r="5.5" />
-    <path d="m13 13 4 4" />
-  </>
-));
-
 export default function Documents() {
   const [data, setData] = useState(null); // { categories, documents } once loaded
   const [failed, setFailed] = useState(false);
   const [query, setQuery] = useState('');
+  const [category, setCategory] = useState(ALL);
   const [done, setDone] = useState(() => new Set()); // files downloaded this visit
   const [toast, setToast] = useState(null); // { kind: 'ok' | 'error', text }
   const toastTimer = useRef();
@@ -59,67 +50,104 @@ export default function Documents() {
 
   // Fetch first, so a missing file shows a toast instead of a blank error page.
   async function download(doc) {
+    const name = `${doc.title}.pdf`;
     try {
       const res = await fetch(`/api/documents/${encodeURIComponent(doc.file)}`);
       if (!res.ok) throw new Error('missing');
       const url = URL.createObjectURL(await res.blob());
       const a = document.createElement('a');
       a.href = url;
-      a.download = `${doc.title}.pdf`;
+      a.download = name;
       document.body.append(a);
       a.click();
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10_000);
       setDone((prev) => new Set(prev).add(doc.file));
-      show('ok', `ดาวน์โหลด ${doc.title} แล้ว`);
+      show('ok', `กำลังดาวน์โหลด ${name}`);
     } catch {
-      show('error', 'ไม่พบไฟล์นี้ กรุณาแจ้งองค์กรนักศึกษา');
+      show('error', 'ไม่พบไฟล์ ลองใหม่อีกครั้งหรือติดต่อเรา');
     }
   }
 
   const words = query.trim().toLowerCase();
-  const matches = (data?.documents ?? []).filter((d) => d.title.toLowerCase().includes(words));
+  const matches = (data?.documents ?? []).filter(
+    (d) => d.title.toLowerCase().includes(words) && (category === ALL || d.category === category),
+  );
+  const shown = (data?.categories ?? []).filter((c) => category === ALL || c === category);
 
   return (
-    <div className="page">
-      <header className="top">
+    <div className="page docs-page">
+      {/* Desktop navigation (D7). Phones get the back bar below instead (M7). */}
+      <header className="site-nav">
         <Link to="/">
-          <img className="logo" src={logo} alt="กลับหน้าแรก" width="84" height="38" />
+          <img className="logo" src={logo} alt="หน้าแรก" width="84" height="38" />
         </Link>
+        <nav className="site-nav-links" aria-label="เมนูหลัก">
+          <Link to="/reviews">รีวิววิชา</Link>
+          <Link to="/documents" aria-current="page">เอกสาร</Link>
+          <a href="https://shop.cpesu.com" target="_blank" rel="noopener noreferrer">
+            ร้านค้า <img src={externalIcon} alt="" width="14" height="14" />
+          </a>
+          <Link to="/contact">ติดต่อเรา</Link>
+          {SHOW_LOGIN && <Link className="login" to="/login">เข้าสู่ระบบ</Link>}
+        </nav>
       </header>
 
       <main className="docs">
-        <h1>เอกสาร</h1>
+        <div className="docs-top">
+          <Link className="back" to="/" aria-label="กลับหน้าแรก">
+            <img src={backIcon} alt="" width="14.5833" height="12.75" />
+          </Link>
+          <h1>เอกสาร</h1>
+        </div>
 
         <label className="search">
-          {searchIcon}
+          <span className="search-icon">
+            <img src={searchIcon} alt="" width="15.0833" height="15.0833" />
+          </span>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
             placeholder="ค้นหาเอกสาร" aria-label="ค้นหาเอกสารตามชื่อ" />
         </label>
 
+        {data && (
+          <div className="chips" role="group" aria-label="หมวดเอกสาร">
+            {[ALL, ...data.categories].map((c) => (
+              <button key={c} type="button" className="chip" aria-pressed={category === c}
+                onClick={() => setCategory(c)}>
+                {c}
+              </button>
+            ))}
+          </div>
+        )}
+
         {failed && <p className="docs-note">โหลดรายการเอกสารไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p>}
         {!data && !failed && <p className="docs-note">กำลังโหลด…</p>}
-        {data && matches.length === 0 && <p className="docs-note">ไม่พบเอกสารที่ตรงกับ “{query.trim()}”</p>}
+        {data && matches.length === 0 && (
+          <p className="docs-note">ไม่พบเอกสาร{words && `ที่ตรงกับ “${query.trim()}”`}</p>
+        )}
 
-        {data?.categories.map((category) => {
-          const rows = matches.filter((d) => d.category === category);
+        {shown.map((c) => {
+          const rows = matches.filter((d) => d.category === c);
           if (rows.length === 0) return null;
           return (
-            <section key={category} className="doc-group">
-              <h2>{category}</h2>
+            <section key={c} className="doc-group">
+              <h2>{c}</h2>
               <ul>
                 {rows.map((doc) => {
                   const isDone = done.has(doc.file);
                   return (
                     <li key={doc.file}>
                       <button type="button" className="doc" onClick={() => download(doc)}>
-                        <span className="door-icon">{fileIcon}</span>
+                        <span className="doc-tile">
+                          <img src={fileIcon} alt="" width="22" height="22" />
+                        </span>
                         <span className="doc-text">
                           <strong>{doc.title}</strong>
                           <span>{doc.size === null ? 'PDF · ไม่พบไฟล์' : `PDF · ${formatSize(doc.size)}`}</span>
                         </span>
-                        <span className={isDone ? 'doc-action done' : 'doc-action'}>
-                          {isDone ? checkIcon : downloadIcon}
+                        <span className="doc-action">
+                          <img src={isDone ? checkIcon : downloadIcon} width="22" height="22"
+                            alt={isDone ? 'ดาวน์โหลดแล้ว' : 'ดาวน์โหลด'} />
                         </span>
                       </button>
                     </li>
@@ -129,10 +157,17 @@ export default function Documents() {
             </section>
           );
         })}
+
+        {data && matches.length > 0 && <p className="docs-hint">แตะที่เอกสารเพื่อดาวน์โหลดไฟล์ PDF</p>}
       </main>
 
       <div className="toast-area" role="status" aria-live="polite">
-        {toast && <p className={`toast ${toast.kind}`}>{toast.text}</p>}
+        {toast && (
+          <p className={`toast ${toast.kind}`}>
+            <img src={toast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            {toast.text}
+          </p>
+        )}
       </div>
     </div>
   );
