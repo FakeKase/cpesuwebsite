@@ -97,6 +97,10 @@ node --env-file=.env server/src/index.js
 
 Sign-in works on `localhost` or over HTTPS, not on a plain `http://` network address, so a phone needs the HTTPS site. A sign-in lasts 7 days. A client secret expires: note the date, and renew it before then.
 
+**A session can't be revoked one at a time.** Signing out clears only that browser, so a copied session cookie keeps working until its 7 days are up. To end every session at once, change `SESSION_SECRET` and restart the server.
+
+**Other accounts.** The registration is single tenant, so Microsoft stops a personal or other-university account on its own error page, and the person doesn't come back to the site. The site's "KMUTT accounts only" pop-up (M10b) appears only for a guest account in KMUTT's tenant.
+
 `npm --prefix server test` runs the sign-in against a stand-in for Microsoft.
 
 ### Check that it works

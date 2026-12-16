@@ -11,7 +11,7 @@ const STATES = {
   },
   'not-kmutt': { // M10b
     title: 'ใช้ได้เฉพาะบัญชี KMUTT',
-    error: 'บัญชีที่คุณเลือกไม่ใช่บัญชี @kmutt.ac.th ลองเลือกบัญชีมหาวิทยาลัยอีกครั้ง',
+    error: 'บัญชีที่คุณเลือกไม่ใช่บัญชี KMUTT ลองเลือกบัญชีมหาวิทยาลัยอีกครั้ง',
     button: 'เลือกบัญชีอื่น',
   },
   failed: { // M10c
@@ -54,7 +54,7 @@ export default function SignInSheet({ problem, returnTo, onClose }) {
         {problem === 'failed' ? (
           <Link className="signin-contact" to="/contact">ยังไม่ได้? ติดต่อเรา</Link>
         ) : (
-          <p className="signin-hint">เฉพาะบัญชี @kmutt.ac.th</p>
+          <p className="signin-hint">เฉพาะบัญชี KMUTT</p>
         )}
       </div>
     </dialog>

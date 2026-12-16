@@ -13,7 +13,7 @@ export default function AuthButton() {
   const [sheet, setSheet] = useState(Boolean(problem));
   const [menu, setMenu] = useState(false);
   const account = useRef(null);
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
 
   useEffect(() => {
     if (!SHOW_LOGIN) return;
@@ -57,7 +57,7 @@ export default function AuthButton() {
     return (
       <>
         <button type="button" className="login" onClick={() => setSheet(true)}>เข้าสู่ระบบ</button>
-        {sheet && <SignInSheet problem={problem} returnTo={pathname} onClose={() => { setSheet(false); setProblem(null); }} />}
+        {sheet && <SignInSheet problem={problem} returnTo={pathname + search} onClose={() => { setSheet(false); setProblem(null); }} />}
       </>
     );
   }
