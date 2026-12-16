@@ -1,0 +1,4 @@
+Writer names checked: 22 (39 name parts)
+Name parts found in cleaned text: none
+Reviews holding a link: none (links to writers' notes were removed)
+Links containing a writer's name: none
