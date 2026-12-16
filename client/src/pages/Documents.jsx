@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import logo from '../assets/logo.png';
+import SiteNav from '../components/SiteNav.jsx';
 import backIcon from '../assets/icons/back.svg';
 import searchIcon from '../assets/icons/search.svg';
 import downloadIcon from '../assets/icons/download.svg';
 import checkIcon from '../assets/icons/check.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
 import warningIcon from '../assets/icons/warning.svg';
-import externalIcon from '../assets/icons/external.svg';
-import { SHOW_LOGIN } from '../config.js';
 
 // Documents page (#12, DO-1). Figma: M7, M7b, M7c (phone), D7, D7b, D7c (desktop).
 // The list and the files come from /documents in the repo, through /api/documents.
@@ -83,21 +81,7 @@ export default function Documents() {
 
   return (
     <div className="page docs-page">
-      {/* Desktop navigation (D7). Phones get the back bar below instead (M7). */}
-      <header className="site-nav">
-        <Link to="/">
-          <img className="logo" src={logo} alt="หน้าแรก" width="84" height="38" />
-        </Link>
-        <nav className="site-nav-links" aria-label="เมนูหลัก">
-          <Link to="/reviews">รีวิววิชา</Link>
-          <Link to="/documents" aria-current="page">เอกสาร</Link>
-          <a href="https://shop.cpesu.com" target="_blank" rel="noopener noreferrer">
-            ร้านค้า <img src={externalIcon} alt="" width="14" height="14" />
-          </a>
-          <Link to="/contact">ติดต่อเรา</Link>
-          {SHOW_LOGIN && <Link className="login" to="/login">เข้าสู่ระบบ</Link>}
-        </nav>
-      </header>
+      <SiteNav current="/documents" />
 
       <main className="docs">
         <div className="docs-top">

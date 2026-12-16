@@ -2,6 +2,8 @@ FROM node:24-alpine AS build
 WORKDIR /app
 COPY client/package*.json client/
 RUN npm --prefix client ci
+# Rules shared by the page and the server, such as the contact form's checks.
+COPY shared shared
 COPY client client
 RUN npm --prefix client run build
 
@@ -11,6 +13,7 @@ ENV NODE_ENV=production
 COPY server/package*.json server/
 RUN npm --prefix server ci --omit=dev
 COPY server server
+COPY shared shared
 RUN npm --prefix server run generate
 COPY --from=build /app/client/dist client/dist
 COPY documents documents

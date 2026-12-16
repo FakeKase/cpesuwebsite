@@ -4,10 +4,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { documents } from './documents.js';
+import { contact } from './contact.js';
 
 const app = express();
 const port = process.env.PORT || 3000;
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
+
+// Behind a reverse proxy (nginx, Caddy), set TRUST_PROXY to the number of
+// proxies, usually 1, so req.ip is the visitor and not the proxy. Without it
+// every visitor would share one contact-form limit.
+const trust = process.env.TRUST_PROXY;
+if (trust) app.set('trust proxy', /^\d+$/.test(trust) ? Number(trust) : trust);
 
 // Health check: also proves the database is reachable when DATABASE_URL is set.
 app.get('/api/health', async (req, res) => {
@@ -31,6 +38,7 @@ app.get('/api/health', async (req, res) => {
 });
 
 app.use('/api/documents', documents);
+app.use('/api/contact', contact);
 
 // Unknown API routes answer with JSON, not the React page.
 app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
