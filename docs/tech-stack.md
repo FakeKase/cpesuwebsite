@@ -26,13 +26,13 @@ Vite, Prisma and Docker Compose are suggestions that haven't been discussed yet.
 Watch out for:
 
 - Logs, error reports and timestamps can also reveal an author. Don't log the signed-in account next to a review.
-- `author_ref` links accounts to reviews in the database. Anyone with the database and the server secret could rebuild that link, which is weaker than "only 2 people". The team must agree to this trade-off (MP-5, MP-7) before building. Keep the secret out of the repo and out of backups.
+- `author_ref` links accounts to reviews in the database. Anyone with the database and the server secret could rebuild that link, which is weaker than "only 2 people". The product owner accepted this trade-off (MP-5, MP-7) on 16 December (#5). The privacy notice must say so. Keep the secret out of the repo and out of backups.
 - The site can't stop one person from reviewing the same course twice. Moderators watch for it.
 - If both key holders lose the key, no reviewer can ever be unmasked. Agree on how it's stored and handed over.
 
 ## Documents
 
-- PDFs live in `/documents` in the repo. A list file (`documents.json`) holds each one's Thai title, category, file name and size.
+- PDFs live in `/documents` in the repo. A list file (`documents.json`) holds each one's Thai title, category and file name. The server reads the size from the file.
 - Express serves each file as a download (`Content-Disposition: attachment`). A missing file returns an error the page shows as a toast.
 - The Google Drive folders on the current site belong to one student's account. Copy the files out before that account is closed.
 - Adding or replacing a file means a commit. A later admin upload page (moderators only) can replace that.

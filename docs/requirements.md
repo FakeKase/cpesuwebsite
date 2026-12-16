@@ -32,7 +32,7 @@ Version 1 scope, as of 16 December 2026. All items below were confirmed by the p
 | MP-1 | One report hides a review until a moderator decides. | Confirmed |
 | MP-2 | A report must include a reason. | Confirmed |
 | MP-4 | 3–4 moderators can restore or remove reviews. | Confirmed |
-| MP-5 | Only the 2 key holders can see who wrote a review. Each time needs a written reason and is logged. An author sees only their own reviews. | Confirmed |
+| MP-5 | Only the 2 key holders can see who wrote a review. Each time needs a written reason and is logged. An author sees only their own reviews. Someone with both the database and the server secret, such as whoever runs the server, could also link reviews to accounts, and the privacy notice says so. | Confirmed |
 | MP-6 | The site has review rules and a privacy notice. Lecturers use the Contact form. The rules page promises a reply within 3 days. | Confirmed |
 | MP-7 | Reviewer identities are stored encrypted. The 2 key holders keep the key off the server. A review is linked to its author's account so My reviews works; see docs/tech-stack.md. | Confirmed |
 | MP-8 | Moderators handle reports on an admin page. | Confirmed |
@@ -51,7 +51,7 @@ Version 1 scope, as of 16 December 2026. All items below were confirmed by the p
 | CO-1 | The form sends an email to the union inbox. | Confirmed |
 | CO-2 | The student's email is set as the reply address. | Confirmed |
 | CO-3 | The form has basic spam protection. | Confirmed |
-| CO-4 | A message can include optional attachments: PDF, JPG or PNG, up to 3 files, 10 MB in total. They are sent with the email and not stored on the server. | Confirmed |
+| CO-4 | A message can include optional attachments: PDF, JPG or PNG, up to 3 files, 10 MB in total. They are sent with the email and not stored on the server. It is part of v1, but the contact form can launch without it. | Confirmed |
 
 ## Homepage, Shop and whole site
 
