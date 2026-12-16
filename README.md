@@ -50,7 +50,22 @@ npm run dev
 
 Open http://localhost:5173. The page should say **Server: ok**. The client forwards `/api` calls to the server.
 
-The database shows "not configured" in this mode. To connect one, create `.env` as in option 2, run `docker compose up -d db`, then set `DATABASE_URL` before starting the server, for example `postgres://cpesu:change-me@localhost:5432/cpesu`.
+The database shows "not configured" in this mode. To use one:
+
+```bash
+cp .env.example .env       # in the repo root; change the password in both lines
+docker compose up -d db
+
+cd server
+npm install
+npm run generate           # build the database client
+npm run migrate            # create the tables
+npm run db:seed            # optional: made-up sample courses and reviews
+```
+
+Then start the server with `node --env-file=../.env --watch src/index.js`.
+
+To change the tables, edit `server/prisma/schema.prisma` and run `npx prisma migrate dev --name what-changed` in `server/`, then `npm run generate`. Keep the hand-written rules at the end of the first migration.
 
 ### Option 2: run everything with Docker (like the real server)
 
@@ -58,6 +73,8 @@ The database shows "not configured" in this mode. To connect one, create `.env` 
 cp .env.example .env      # then change POSTGRES_PASSWORD
 docker compose up --build
 ```
+
+The app applies new database migrations each time it starts.
 
 Open http://localhost:3000. The page should say **Server: ok** and **Database: ok**. Stop with `Ctrl+C`; add `-v` to `docker compose down` to wipe the database.
 
