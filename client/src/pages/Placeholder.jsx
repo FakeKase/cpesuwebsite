@@ -2,8 +2,9 @@ import { useEffect } from 'react';
 import { Link } from 'react-router';
 import logo from '../assets/logo.png';
 import AuthButton from '../components/AuthButton.jsx';
+import Footer from '../components/Footer.jsx';
 
-export default function Placeholder({ title, text = 'หน้านี้กำลังพัฒนา', signIn = false }) {
+export default function Placeholder({ title, text = 'หน้านี้กำลังพัฒนา', signIn = false, footer = false }) {
   useEffect(() => {
     document.title = `${title} · CPE Student Union`;
     return () => {
@@ -23,6 +24,7 @@ export default function Placeholder({ title, text = 'หน้านี้กำ
         <h1>{title}</h1>
         <p>{text}</p>
       </main>
+      {footer && <Footer />}
     </div>
   );
 }

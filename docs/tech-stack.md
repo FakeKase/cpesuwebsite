@@ -12,7 +12,7 @@
 | Hosting | The server the union already has access to, run with Docker Compose | Always awake, and one command to start |
 | Sign-in | Microsoft, KMUTT accounts only. Email codes as the backup | CR-7 |
 | Moderation | A small admin page. A Discord alert for each report comes later | Easy to hand over |
-| Backups | Nightly, encrypted, copied off the server | A disk failure can't lose every review |
+| Backups | Nightly, encrypted, copied off the server, deleted after 30 days (the privacy notice says so) | A disk failure can't lose every review |
 
 ## How anonymity works
 
