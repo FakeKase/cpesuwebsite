@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { documents } from './documents.js';
 import { contact } from './contact.js';
+import { courses } from './courses.js';
 import { authOptions, createAuth, problems } from './auth.js';
 
 const app = express();
@@ -40,6 +41,7 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/documents', documents);
 app.use('/api/contact', contact);
+app.use('/api/courses', courses);
 const signIn = authOptions();
 const missing = problems(signIn);
 console.log(missing.length ? `Sign-in is off. Check: ${missing.join(', ')}` : 'Sign-in is on.');
