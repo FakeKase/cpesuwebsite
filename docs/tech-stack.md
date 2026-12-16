@@ -35,6 +35,14 @@ Watch out for:
 - The Google Drive folders on the current site belong to one student's account. Copy the files out before that account is closed.
 - Adding or replacing a file means a commit. A later admin upload page (moderators only) can replace that.
 
+## Contact form
+
+- `POST /api/contact` sends one email to the union inbox with Nodemailer over SMTP. Reply-To is the student's address, so pressing Reply answers them.
+- Settings live in `.env` (see `.env.example`): `CONTACT_TO`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `CONTACT_FROM` if the sender differs. Without `SMTP_HOST` and `CONTACT_TO` the form says it isn't ready and sends nothing.
+- Spam protection: a hidden field only bots fill in, a minimum of 3 seconds between showing the form and sending it, and at most 5 messages per IP address per hour. Behind a reverse proxy, set `TRUST_PROXY=1`, or every visitor shares one limit.
+- Attachments: up to 3 PDF, JPG or PNG files, 10 MB in total. The server checks each file's first bytes, not just its name. Files stay in memory and go out on the email. Nothing is written to disk.
+- The server logs a failed send by its error code only, never the message or the sender.
+
 ## What we looked at
 
 | Option | Why not |
