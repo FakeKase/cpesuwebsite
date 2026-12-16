@@ -9,6 +9,8 @@ import { courses } from './courses.js';
 import { authOptions, createAuth, problems } from './auth.js';
 import { createIdentity } from './identity.js';
 import { createReviews } from './reviews.js';
+import { createAdmin } from './admin.js';
+import { createRoles } from './roles.js';
 import { prisma } from './db.js';
 
 const app = express();
@@ -48,11 +50,13 @@ app.use('/api/courses', courses);
 const signIn = authOptions();
 const missing = problems(signIn);
 console.log(missing.length ? `Sign-in is off. Check: ${missing.join(', ')}` : 'Sign-in is on.');
-const auth = createAuth(signIn);
+const roles = createRoles();
+const auth = createAuth({ ...signIn, roles });
 app.use('/api', auth);
 const identity = createIdentity();
 console.log(identity.available ? 'Reviews are on.' : `Posting reviews is off. Check: ${identity.problems.join(', ')}`);
 app.use('/api', createReviews({ prisma, sessionOf: auth.sessionOf, identity }));
+app.use('/api', createAdmin({ prisma, sessionOf: auth.sessionOf, roles }));
 
 // Unknown API routes answer with JSON, not the React page.
 app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));

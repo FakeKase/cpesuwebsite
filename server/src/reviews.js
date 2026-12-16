@@ -235,10 +235,13 @@ export function createReviews({ prisma, sessionOf, identity }) {
       if (!review || review.authorRef !== res.locals.ref || review.authorDeleted || review.source !== 'SITE') {
         return false;
       }
-      const reportCount = await tx.report.count({ where: { reviewId: review.id } });
-      if (review.status === 'VISIBLE' && reportCount === 0) {
-        // Never reported and still visible: erase it. Any review that has ever
-        // been reported (even if restored) stays hidden from the author for audit.
+      const [reportCount, logCount] = await Promise.all([
+        tx.report.count({ where: { reviewId: review.id } }),
+        tx.identityLog.count({ where: { reviewId: review.id } }),
+      ]);
+      if (review.status === 'VISIBLE' && reportCount === 0 && logCount === 0) {
+        // Never reported and never unmasked: erase it. Any review with an
+        // audit trail stays hidden from the author instead.
         await tx.review.delete({ where: { id: review.id } });
       } else {
         // Reported or removed: keep it for the moderators, but the author is

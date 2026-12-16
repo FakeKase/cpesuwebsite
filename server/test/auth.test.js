@@ -4,6 +4,7 @@ import http from 'node:http';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import { createAuth } from '../src/auth.js';
+import { createRoles } from '../src/roles.js';
 
 const tenantId = '11111111-2222-3333-4444-555555555555';
 const listen = (app) => new Promise((resolve) => {
@@ -185,4 +186,44 @@ test('never returns to another site when Microsoft is unreachable', async (t) =>
     const res = await get(`${url}/api/auth/login?returnTo=${encodeURIComponent(bad)}`);
     assert.equal(res.headers.get('location'), '/?signin=failed');
   }
+});
+
+test('/api/me exposes moderator and keyHolder flags only to configured oids', async (t) => {
+  const roles = createRoles({ MODERATOR_OIDS: 'account-1', KEY_HOLDER_OIDS: 'key-2' });
+  const app = express();
+  const server = await listen(app);
+  t.after(() => server.close());
+  const url = `http://localhost:${server.address().port}`;
+  app.use('/api', createAuth({
+    tenantId, clientId: 'client', clientSecret: 'secret',
+    sessionSecret: 'x'.repeat(32), baseUrl: url, issuer, insecure: true, roles,
+  }));
+
+  claims = { oid: 'ordinary-user' };
+  const ordinary = pick(await (async () => {
+    const login = await get(`${url}/api/auth/login?returnTo=/`);
+    const atMs = await get(login.headers.get('location'));
+    return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
+  })(), 'cpesu_session');
+  assert.deepEqual(await me(ordinary), { available: true, signedIn: true });
+
+  claims = { oid: 'account-1' };
+  const modCookie = pick(await (async () => {
+    const login = await get(`${url}/api/auth/login?returnTo=/`);
+    const atMs = await get(login.headers.get('location'));
+    return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
+  })(), 'cpesu_session');
+  assert.deepEqual(await (await get(`${url}/api/me`, modCookie)).json(), {
+    available: true, signedIn: true, moderator: true,
+  });
+
+  claims = { oid: 'key-2' };
+  const keyCookie = pick(await (async () => {
+    const login = await get(`${url}/api/auth/login?returnTo=/`);
+    const atMs = await get(login.headers.get('location'));
+    return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
+  })(), 'cpesu_session');
+  assert.deepEqual(await (await get(`${url}/api/me`, keyCookie)).json(), {
+    available: true, signedIn: true, keyHolder: true,
+  });
 });

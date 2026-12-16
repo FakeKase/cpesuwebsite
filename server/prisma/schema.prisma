@@ -92,6 +92,7 @@ model Review {
   // its author deleted. A review that was never reported is erased instead.
   authorDeleted Boolean      @default(false)
   reports       Report[]
+  identityLogs  IdentityLog[]
 
   @@index([courseId, academicYear, term])
   @@index([authorRef])
@@ -114,4 +115,16 @@ model Report {
 
   @@index([reviewId, status])
   @@index([reporterRef, status])
+}
+
+model IdentityLog {
+  id        Int      @id @default(autoincrement())
+  review    Review   @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  reviewId  String
+  actorOid  String
+  reason    String
+  createdAt DateTime @default(now())
+
+  @@index([reviewId, createdAt])
+  @@index([createdAt])
 }

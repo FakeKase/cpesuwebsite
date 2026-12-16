@@ -80,6 +80,9 @@ export default function AuthButton({ reportProblem = true }) {
       {menu && (
         <div className="account-menu">
           <Link to="/my-reviews" onClick={() => setMenu(false)}>รีวิวของฉัน</Link>
+          {(me.moderator || me.keyHolder) && (
+            <Link to="/admin" onClick={() => setMenu(false)}>ผู้ดูแล</Link>
+          )}
           <button type="button" onClick={signOut}>ออกจากระบบ</button>
         </div>
       )}
