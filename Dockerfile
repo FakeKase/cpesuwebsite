@@ -15,6 +15,7 @@ RUN npm --prefix server ci --omit=dev
 COPY server server
 COPY shared shared
 RUN npm --prefix server run generate
+COPY data/courses.json data/
 COPY --from=build /app/client/dist client/dist
 COPY documents documents
 EXPOSE 3000
