@@ -1,6 +1,6 @@
 # Tech stack
 
-**Status: proposal.** The developers confirm or change this at the kickoff (issue #1). Written 15 December 2026.
+**Status: confirmed.** The developers confirmed the proposal as written on 16 December 2026 (issue #1).
 
 ## The stack
 
@@ -13,8 +13,6 @@
 | Sign-in | Microsoft, KMUTT accounts only. Email codes as the backup | CR-7 |
 | Moderation | A small admin page, plus a Discord alert for each report | Easy to hand over |
 | Backups | Nightly, encrypted, copied off the server | A disk failure can't lose every review |
-
-Vite, Prisma and Docker Compose are suggestions that haven't been discussed yet.
 
 ## How anonymity works
 

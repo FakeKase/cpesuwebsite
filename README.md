@@ -30,7 +30,52 @@ If posting or moderation isn't ready on 26 December, we launch read-only and ope
 
 ## Running it locally
 
-To be added once the team confirms the stack in Sprint 1. The proposal is in [docs/tech-stack.md](docs/tech-stack.md).
+The stack is confirmed in [docs/tech-stack.md](docs/tech-stack.md): React + Vite (`client/`), Express (`server/`) and PostgreSQL, run together with Docker Compose.
+
+You need [Node.js](https://nodejs.org) 24 or newer. Docker is only needed for the database and the full setup.
+
+### Option 1: develop the code (two terminals)
+
+```bash
+# Terminal 1: the API on http://localhost:3000
+cd server
+npm install
+npm run dev
+
+# Terminal 2: the website on http://localhost:5173
+cd client
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The page should say **Server: ok**. The client forwards `/api` calls to the server.
+
+The database shows "not configured" in this mode. To connect one, create `.env` as in option 2, run `docker compose up -d db`, then set `DATABASE_URL` before starting the server, for example `postgres://cpesu:change-me@localhost:5432/cpesu`.
+
+### Option 2: run everything with Docker (like the real server)
+
+```bash
+cp .env.example .env      # then change POSTGRES_PASSWORD
+docker compose up --build
+```
+
+Open http://localhost:3000. The page should say **Server: ok** and **Database: ok**. Stop with `Ctrl+C`; add `-v` to `docker compose down` to wipe the database.
+
+### Check that it works
+
+- `http://localhost:3000/api/health` (Docker) returns `{"ok":true,"db":"ok"}`.
+- Any other path opens the React app, so links like `/courses/CPE100` will work later.
+
+### Folders
+
+| Folder | What is in it |
+|---|---|
+| `client/` | The website (React + Vite) |
+| `server/` | The API and file downloads (Express) |
+| `docs/` | Requirements and tech stack |
+| `data/raw/` | Raw Padlet export. Git ignores it. Never commit it |
+
+Never commit `.env`. See [CONTRIBUTING.md](CONTRIBUTING.md) for what must stay out of git.
 
 ## Contributing
 
