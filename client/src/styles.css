@@ -251,6 +251,7 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
 .confirm-actions .cancel { border-color: #e4e4e7; background: #fff; color: var(--ink); }
 .confirm-actions .danger { background: var(--orange); color: #fff; font-size: 19px; font-weight: 700; }
 .mine-account { margin-left: auto; }
+.mine ~ .toast-area { bottom: 108px; z-index: 6; } /* above the fixed button */
 .mine-empty { display: flex; flex-direction: column; align-items: center; gap: 14px; padding-top: 80px; text-align: center; }
 .mine-empty-icon { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 50%; background: var(--tile); }
 .mine-empty h2 { margin: 0; font-size: 24px; line-height: 34px; font-weight: 700; }
@@ -768,6 +769,7 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
   .fixed-button { position: static; padding: 0; border: 0; background: none; }
   .toast-area.course-toast { bottom: 32px; }
   .mine-account { display: none; }
+  .mine ~ .toast-area { bottom: 32px; }
   .write.mine { max-width: 720px; gap: 16px; }
   .desk-back { display: flex; align-items: center; gap: 8px; margin-bottom: -8px; font-size: 14px; line-height: 22px; color: var(--muted); }
 

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import SiteNav from '../components/SiteNav.jsx';
 import SignInSheet from '../components/SignInSheet.jsx';
 import { StarInput } from '../components/Stars.jsx';
+import { leaveMessage } from '../history.js';
 import backIcon from '../assets/icons/back.svg';
 import downIcon from '../assets/icons/down.svg';
 import lockIcon from '../assets/icons/lock-privacy.svg';
@@ -89,7 +90,7 @@ export default function WriteReview({ mode = 'new' }) {
   const editId = mode === 'edit' ? id : undefined;
   const courseParam = mode === 'new' ? id : undefined;
   const navigate = useNavigate();
-  const { pathname, search } = useLocation();
+  const { pathname, search, state: cameFrom } = useLocation();
 
   const [me, setMe] = useState(null);
   const [course, setCourse] = useState(null);
@@ -163,8 +164,15 @@ export default function WriteReview({ mode = 'new' }) {
       if (res.status === 401) { setSheet(true); return; }
       if (!res.ok) throw new Error(data.error);
       // A new review shows on its course page at once (CR-9, M4c).
-      if (editId) navigate('/my-reviews', { state: { toast: 'บันทึกการแก้ไขแล้ว' } });
-      else navigate(`/courses/${course.id}`, { replace: true, state: { toast: 'โพสต์รีวิวของคุณแล้ว' } });
+      const message = editId
+        ? { text: 'บันทึกการแก้ไขแล้ว' }
+        : { text: 'โพสต์รีวิวของคุณแล้ว', link: true };
+      if (cameFrom?.back) {
+        leaveMessage(message);
+        navigate(-1);
+      } else {
+        navigate(editId ? '/my-reviews' : `/courses/${course.id}`, { replace: true, state: { toast: message } });
+      }
     } catch (err) {
       const onField = SERVER[err.message];
       if (onField) setErrors((prev) => ({ ...prev, [onField[0]]: onField[1] }));
@@ -176,6 +184,14 @@ export default function WriteReview({ mode = 'new' }) {
 
   const title = editId ? 'แก้ไขรีวิว' : 'เขียนรีวิว';
   const backTo = editId ? '/my-reviews' : courseParam ? `/courses/${courseParam}` : '/reviews';
+
+  // Back to the page that linked here. Opened some other way, this page is
+  // swapped for the one above it.
+  function goBack(e) {
+    e.preventDefault();
+    if (cameFrom?.back) navigate(-1);
+    else navigate(backTo, { replace: true });
+  }
 
   let body;
   if (!me) {
@@ -278,13 +294,13 @@ export default function WriteReview({ mode = 'new' }) {
       <main className="write">
         {/* Desktop only (D6): back to the course, or to My reviews. */}
         {(course || editId) && (
-          <Link className="desk-back" to={backTo}>
+          <Link className="desk-back" to={backTo} onClick={goBack}>
             <img src={backIcon} alt="" width="12" height="10.5" />
-            {editId ? 'รีวิวของฉัน' : course.code}
+            {editId ? 'ย้อนกลับ' : course.code}
           </Link>
         )}
         <div className="page-top">
-          <Link className="back" to={backTo} aria-label="ย้อนกลับ">
+          <Link className="back" to={backTo} aria-label="ย้อนกลับ" onClick={goBack}>
             <img src={backIcon} alt="" width="14.5833" height="12.75" />
           </Link>
           <h1>{title}</h1>

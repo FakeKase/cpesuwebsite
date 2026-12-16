@@ -5,6 +5,7 @@ import { DeleteDialog, OwnActions } from '../components/OwnReview.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import SignInSheet from '../components/SignInSheet.jsx';
 import { Stars } from '../components/Stars.jsx';
+import { takeMessage } from '../history.js';
 import backIcon from '../assets/icons/back.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
 import warningIcon from '../assets/icons/warning.svg';
@@ -45,11 +46,12 @@ export default function MyReviews() {
     return () => { document.title = 'CPE Student Union'; clearTimeout(toastTimer.current); };
   }, []);
 
-  // A toast passed from the write page ("posted"), shown once.
+  // A toast from the edit page ("saved"), shown once.
   useEffect(() => {
-    if (!location.state?.toast) return;
-    show('ok', location.state.toast);
-    navigate(location.pathname, { replace: true, state: null });
+    const message = location.state?.toast ?? takeMessage();
+    if (!message) return;
+    show('ok', message.text);
+    if (location.state?.toast) navigate(location.pathname, { replace: true, state: null });
   }, [location, navigate]);
 
   useEffect(() => {
@@ -131,6 +133,12 @@ export default function MyReviews() {
           <span className="mine-account"><AuthButton reportProblem={false} /></span>
         </div>
         {body}
+        {/* Not in M11. Until #21 has the course search, this is the way to it. */}
+        {me?.signedIn && reviews?.length > 0 && (
+          <div className="fixed-button">
+            <Link className="button" to="/reviews/write">เขียนรีวิว</Link>
+          </div>
+        )}
       </main>
 
       <DeleteDialog review={confirm} onClose={() => setConfirm(null)} onDone={deleted} />
