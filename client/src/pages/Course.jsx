@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { DeleteDialog, OwnActions } from '../components/OwnReview.jsx';
+import ReportSheet from '../components/ReportSheet.jsx';
+import SignInSheet from '../components/SignInSheet.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import { CAME_FROM_HERE, takeMessage } from '../history.js';
 import backIcon from '../assets/icons/back.svg';
@@ -16,6 +18,8 @@ import rightIcon from '../assets/icons/right.svg';
 import lockIcon from '../assets/icons/lock.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
 import warningIcon from '../assets/icons/warning.svg';
+import moreIcon from '../assets/icons/more.svg';
+import flagIcon from '../assets/icons/flag.svg';
 import { useFadeOut } from '../motion.js';
 
 // Course page (#9, CR-1, CR-2). Figma: M4, M5 (phone), D4, D5 (desktop).
@@ -32,6 +36,53 @@ function formatTerm(term, academicYear) {
   if (term && academicYear) return `${term}/${academicYear}`;
   if (academicYear) return String(academicYear);
   return '';
+}
+
+function buildReviewItems(filteredReviews, reportedEntries, activeLecturerId) {
+  const relevant = reportedEntries.filter(
+    (entry) => activeLecturerId === null || entry.lecturerId === activeLecturerId,
+  );
+  const byBefore = new Map();
+  const topItems = [];
+  const endItems = [];
+
+  for (const entry of relevant) {
+    if (entry.top) {
+      topItems.push({ kind: 'reported', id: entry.id });
+    } else if (entry.beforeId) {
+      const list = byBefore.get(entry.beforeId) ?? [];
+      list.push(entry);
+      byBefore.set(entry.beforeId, list);
+    } else {
+      endItems.push({ kind: 'reported', id: entry.id });
+    }
+  }
+
+  const used = new Set();
+  const collectBefore = (targetId) => {
+    const result = [];
+    for (const entry of byBefore.get(targetId) ?? []) {
+      if (used.has(entry.id)) continue;
+      used.add(entry.id);
+      result.push(...collectBefore(entry.id));
+      result.push({ kind: 'reported', id: entry.id });
+    }
+    return result;
+  };
+
+  const items = [...topItems];
+  for (const r of filteredReviews) {
+    items.push(...collectBefore(r.id));
+    items.push({ kind: 'review', review: r });
+  }
+  for (const entry of relevant) {
+    if (!entry.top && entry.beforeId && !used.has(entry.id)) {
+      used.add(entry.id);
+      items.push({ kind: 'reported', id: entry.id });
+    }
+  }
+  items.push(...endItems);
+  return items;
 }
 
 function Stars({ score, large = false }) {
@@ -90,27 +141,124 @@ export default function Course() {
   }, [location, navigate]);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  // Which of these reviews are the visitor's own (M4c). The course answer is
-  // the same for everyone, so a signed-in visitor asks separately.
+  // Which of these reviews are the visitor's own (M4c), and any reviews
+  // the visitor has an open report on (M12b/D12b).
+  const [me, setMe] = useState(null);
   const [mine, setMine] = useState(() => new Set());
   const [confirm, setConfirm] = useState(null); // the review being deleted
+  const [reportedEntries, setReportedEntries] = useState([]);
+  const [menuFor, setMenuFor] = useState(null);
+  const menuRef = useRef(null);
+  const [reportTarget, setReportTarget] = useState(null);
+  const [signInOpen, setSignInOpen] = useState(false);
+  const [cancellingId, setCancellingId] = useState(null);
+
   useEffect(() => {
     const controller = new AbortController();
     setMine(new Set());
+    setReportedEntries([]);
+    setMenuFor(null);
+    setReportTarget(null);
     const get = (url) => fetch(url, { signal: controller.signal }).then((r) => (r.ok ? r.json() : null));
     get('/api/me')
-      .then((me) => (me?.signedIn ? get('/api/reviews/mine') : null))
-      .then((d) => d && setMine(new Set(d.reviews.map((r) => r.id))))
+      .then((account) => {
+        if (account) setMe(account);
+        if (!account?.signedIn) return null;
+        return Promise.all([
+          get('/api/reviews/mine'),
+          get(`/api/reviews/reported?courseId=${encodeURIComponent(id)}`),
+        ]);
+      })
+      .then((pair) => {
+        if (!pair) return;
+        const [mineData, reportedData] = pair;
+        if (mineData) setMine(new Set(mineData.reviews.map((r) => r.id)));
+        if (reportedData?.reports?.length) {
+          setReportedEntries(reportedData.reports.map((rep) => ({
+            id: rep.reviewId,
+            lecturerId: rep.lecturerId ?? null,
+            top: true,
+          })));
+        }
+      })
       .catch(() => {});
     return () => controller.abort();
   }, [id]);
+
+  useEffect(() => {
+    if (!menuFor) return undefined;
+    const onPointerDown = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setMenuFor(null);
+    };
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setMenuFor(null);
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [menuFor]);
+
+  async function refreshCourse() {
+    const res = await fetch(`/api/courses/${encodeURIComponent(id)}`).catch(() => null);
+    if (res?.ok) setData(await res.json());
+  }
 
   async function deleted(ok) {
     if (!ok) return show({ kind: 'error', text: 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง' });
     show({ kind: 'ok', text: 'ลบรีวิวแล้ว' });
     // The average and the counts come from the server.
-    const res = await fetch(`/api/courses/${encodeURIComponent(id)}`).catch(() => null);
-    if (res?.ok) setData(await res.json());
+    await refreshCourse();
+  }
+
+  async function startReport(review) {
+    setMenuFor(null);
+    let account = me;
+    if (account === null) {
+      account = await fetch('/api/me').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (account) setMe(account);
+    }
+    if (account?.signedIn) {
+      setReportTarget(review);
+    } else if (account && !account.available) {
+      show({ kind: 'error', text: 'ระบบเข้าสู่ระบบยังไม่พร้อมใช้งาน' });
+    } else {
+      setSignInOpen(true);
+    }
+  }
+
+  async function handleReported(review) {
+    const idx = filteredReviews.findIndex((r) => r.id === review.id);
+    const beforeId = idx !== -1 && idx + 1 < filteredReviews.length ? filteredReviews[idx + 1].id : null;
+    setReportedEntries((prev) => (
+      prev.some((entry) => entry.id === review.id)
+        ? prev
+        : [...prev, { id: review.id, lecturerId: review.lecturer?.id ?? null, beforeId, top: false }]
+    ));
+    setReportTarget(null);
+    show({ kind: 'ok', text: 'ขอบคุณ เราจะตรวจสอบรีวิวนี้' });
+    await refreshCourse();
+  }
+
+  async function cancelReport(reviewId) {
+    if (cancellingId === reviewId) return;
+    setCancellingId(reviewId);
+    try {
+      const res = await fetch(`/api/reviews/${encodeURIComponent(reviewId)}/report`, {
+        method: 'DELETE',
+      }).catch(() => null);
+      if (!res?.ok) {
+        show({ kind: 'error', text: 'ยกเลิกรายงานไม่สำเร็จ ลองใหม่อีกครั้ง' });
+        return;
+      }
+      setReportedEntries((prev) => prev.filter((entry) => entry.id !== reviewId));
+      show({ kind: 'ok', text: 'ยกเลิกรายงานแล้ว' });
+      await refreshCourse();
+    } finally {
+      setCancellingId(null);
+    }
   }
 
   useEffect(() => {
@@ -186,8 +334,15 @@ export default function Course() {
   const reviews = data?.reviews ?? [];
   const similarCourses = data?.similarCourses ?? [];
 
+  const reportedIds = new Set(reportedEntries.map((entry) => entry.id));
+  const visibleReviews = reviews.filter((r) => !reportedIds.has(r.id));
   const filteredReviews =
-    lecturerId === null ? reviews : reviews.filter((r) => r.lecturer?.id === lecturerId);
+    lecturerId === null ? visibleReviews : visibleReviews.filter((r) => r.lecturer?.id === lecturerId);
+  const visibleReported = reportedEntries.filter(
+    (entry) => lecturerId === null || entry.lecturerId === lecturerId,
+  );
+  const reviewItems = buildReviewItems(filteredReviews, reportedEntries, lecturerId);
+  const showReviewSection = course ? course.reviewCount > 0 || visibleReported.length > 0 : false;
 
   return (
     <div className="page course-page">
@@ -264,7 +419,7 @@ export default function Course() {
                 )}
               </header>
 
-              {course.reviewCount > 0 ? (
+              {showReviewSection ? (
                 <>
                   {lecturers.length > 0 && (
                     <div className="chips course-lecturers" role="group" aria-label="กรองตามอาจารย์ผู้สอน">
@@ -291,12 +446,37 @@ export default function Course() {
                   )}
 
                   <section className="course-reviews" aria-label="รีวิวรายวิชา">
-                    <p className="course-reviews-count">
-                      {filteredReviews.length} รีวิว · ล่าสุดก่อน
-                    </p>
+                    {filteredReviews.length > 0 && (
+                      <p className="course-reviews-count">
+                        {filteredReviews.length} รีวิว · ล่าสุดก่อน
+                      </p>
+                    )}
 
                     <ul className="review-list">
-                      {filteredReviews.map((r) => {
+                      {reviewItems.map((item) => {
+                        if (item.kind === 'reported') {
+                          return (
+                            <li key={`reported-${item.id}`} className="review-item">
+                              <div className="reported-card">
+                                <p className="reported-head">
+                                  <img src={flagIcon} alt="" width="18" height="18" />
+                                  <span>คุณรายงานรีวิวนี้แล้ว</span>
+                                </p>
+                                <p className="reported-text">รีวิวถูกซ่อนจากผู้อื่นระหว่างรอการตรวจสอบ</p>
+                                <button
+                                  type="button"
+                                  className="reported-undo"
+                                  disabled={cancellingId === item.id}
+                                  onClick={() => cancelReport(item.id)}
+                                >
+                                  {cancellingId === item.id ? 'กำลังยกเลิก…' : 'ยกเลิกรายงาน'}
+                                </button>
+                              </div>
+                            </li>
+                          );
+                        }
+
+                        const r = item.review;
                         const isLong = r.comment.length > COMMENT_LIMIT;
                         const isExpanded = expanded.has(r.id);
                         const metaText = [r.lecturer?.name, formatTerm(r.term, r.academicYear)]
@@ -311,16 +491,41 @@ export default function Course() {
                               <img src={userIcon} alt="" width="12.4167" height="13.0833" />
                             </span>
                             <div className="review-body">
-                              <div className="review-meta">
-                                {r.rating !== null && <Stars score={r.rating} />}
-                                {metaText && <span className="review-meta-text">{metaText}</span>}
-                                {r.source === 'PADLET' && (
-                                  <span className="padlet-tag">
-                                    {r.postedYear ? `จาก Padlet · ${r.postedYear}` : 'จาก Padlet'}
-                                  </span>
-                                )}
-                                {oldCode && oldCode !== course.code && (
-                                  <span className="padlet-tag">เดิม {oldCode}</span>
+                              <div className="review-head">
+                                <div className="review-meta">
+                                  {r.rating !== null && <Stars score={r.rating} />}
+                                  {metaText && <span className="review-meta-text">{metaText}</span>}
+                                  {r.source === 'PADLET' && (
+                                    <span className="padlet-tag">
+                                      {r.postedYear ? `จาก Padlet · ${r.postedYear}` : 'จาก Padlet'}
+                                    </span>
+                                  )}
+                                  {oldCode && oldCode !== course.code && (
+                                    <span className="padlet-tag">เดิม {oldCode}</span>
+                                  )}
+                                </div>
+
+                                {!mine.has(r.id) && (
+                                  <div className="review-more-wrap" ref={menuFor === r.id ? menuRef : null}>
+                                    <button
+                                      type="button"
+                                      className="review-more"
+                                      aria-label="ตัวเลือกเพิ่มเติม"
+                                      aria-expanded={menuFor === r.id}
+                                      aria-haspopup="menu"
+                                      onClick={() => setMenuFor((cur) => (cur === r.id ? null : r.id))}
+                                    >
+                                      <img src={moreIcon} alt="" width="20" height="20" />
+                                    </button>
+                                    {menuFor === r.id && (
+                                      <div className="review-menu" role="menu">
+                                        <button type="button" role="menuitem" onClick={() => startReport(r)}>
+                                          <img src={flagIcon} alt="" width="18" height="18" />
+                                          รายงานรีวิวนี้
+                                        </button>
+                                      </div>
+                                    )}
+                                  </div>
                                 )}
                               </div>
 
@@ -375,9 +580,9 @@ export default function Course() {
               )}
             </div>
 
-            {(course.reviewCount > 0 || similarCourses.length > 0) && (
+            {(showReviewSection || similarCourses.length > 0) && (
               <aside className="course-col-side">
-                {course.reviewCount > 0 ? (
+                {showReviewSection ? (
                   <div className="course-side-card">
                     <p className="course-side-title">เคยเรียนวิชานี้?</p>
                     <Link className="course-cta" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
@@ -432,7 +637,7 @@ export default function Course() {
         )}
       </main>
 
-      {status === 'ok' && course && course.reviewCount > 0 && (
+      {status === 'ok' && course && showReviewSection && (
         <div className="course-fixed-bar">
           <Link className="course-cta" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
             เขียนรีวิว
@@ -456,6 +661,14 @@ export default function Course() {
       </div>
 
       <DeleteDialog review={confirm} onClose={() => setConfirm(null)} onDone={deleted} />
+      <ReportSheet review={reportTarget} onClose={() => setReportTarget(null)} onReported={handleReported} />
+      {signInOpen && (
+        <SignInSheet
+          text="ใช้บัญชี KMUTT ของคุณเพื่อรายงานรีวิว"
+          returnTo={location.pathname + location.search}
+          onClose={() => setSignInOpen(false)}
+        />
+      )}
     </div>
   );
 }

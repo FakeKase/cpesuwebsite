@@ -23,9 +23,10 @@ const STATES = {
   },
 };
 
-export default function SignInSheet({ problem, returnTo, onClose }) {
+export default function SignInSheet({ problem, returnTo, text, onClose }) {
   const dialog = useRef(null);
   const state = STATES[problem] ?? STATES.start;
+  const bodyText = !problem && text ? text : state.text;
 
   useEffect(() => {
     if (!dialog.current.open) dialog.current.showModal();
@@ -44,7 +45,7 @@ export default function SignInSheet({ problem, returnTo, onClose }) {
           <button type="button" className="signin-close" aria-label="ปิด"
             onClick={() => closeDialog(dialog.current)}>✕</button>
         </div>
-        {state.text && <p className="signin-text">{state.text}</p>}
+        {bodyText && <p className="signin-text">{bodyText}</p>}
         {state.error && (
           <p className="signin-error">
             <img src={warningIcon} alt="" width="22" height="22" />

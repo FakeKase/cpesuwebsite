@@ -11,8 +11,12 @@ import express from 'express';
 import {
   MAX_COMMENT, cleanComment, isTermAllowed,
 } from '../../shared/review-rules.js';
+import {
+  MAX_REPORT_DETAILS, cleanReportDetails, isReportReason,
+} from '../../shared/report-rules.js';
 
 const POSTS_PER_HOUR = 10;
+const REPORTS_PER_HOUR = 20;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // The fields a review may show, to its author or anyone else.
@@ -67,31 +71,38 @@ export function createReviews({ prisma, sessionOf, identity }) {
   const router = express.Router();
   router.use(express.json({ limit: '32kb' }));
 
-  // Posts per author in memory, keyed by authorRef. Resets on restart.
-  // takeSlot counts a post before any await, so posts sent at the same time
-  // can't all slip under the limit. giveBack returns it if nothing was saved.
-  const posted = new Map();
-  function takeSlot(ref, now = Date.now()) {
-    const recent = (posted.get(ref) ?? []).filter((t) => now - t < 60 * 60 * 1000);
-    posted.set(ref, recent);
-    if (recent.length >= POSTS_PER_HOUR) return null;
-    const slot = { at: now };
-    recent.push(slot.at);
-    return slot;
+  // Posts and reports per person in memory, keyed by ref / reporterRef. Resets
+  // on restart. takeSlot counts before any await, so bursts sent at once can't
+  // slip under the limit. giveBack returns the slot if nothing was saved.
+  function createLimiter(maxPerHour) {
+    const hits = new Map();
+    return {
+      takeSlot(ref, now = Date.now()) {
+        const recent = (hits.get(ref) ?? []).filter((t) => now - t < 60 * 60 * 1000);
+        hits.set(ref, recent);
+        if (recent.length >= maxPerHour) return null;
+        const slot = { at: now };
+        recent.push(slot.at);
+        return slot;
+      },
+      giveBack(ref, slot) {
+        const recent = hits.get(ref) ?? [];
+        const i = recent.lastIndexOf(slot.at);
+        if (i !== -1) recent.splice(i, 1);
+      },
+    };
   }
-  function giveBack(ref, slot) {
-    const recent = posted.get(ref) ?? [];
-    const i = recent.lastIndexOf(slot.at);
-    if (i !== -1) recent.splice(i, 1);
-  }
+  const postLimiter = createLimiter(POSTS_PER_HOUR);
+  const reportLimiter = createLimiter(REPORTS_PER_HOUR);
 
-  // Signed-in routes find the account here. Only authorRef is kept on req.
+  // Signed-in routes find the account here. Only opaque HMAC refs are kept.
   function signedIn(req, res, next) {
     if (!identity.available) return fail(res, 503, 'reviews not set up');
     const account = sessionOf(req);
     if (!account) return fail(res, 401, 'sign in');
     res.locals.account = account;
     res.locals.ref = identity.ref(account);
+    res.locals.reporterRef = identity.reporterRef(account);
     next();
   }
 
@@ -114,7 +125,7 @@ export function createReviews({ prisma, sessionOf, identity }) {
 
   router.post('/reviews', signedIn, safe(async (req, res) => {
     const ref = res.locals.ref;
-    const slot = takeSlot(ref); // before any await
+    const slot = postLimiter.takeSlot(ref); // before any await
     if (!slot) return fail(res, 429, 'too many reviews');
     let saved = false;
     try {
@@ -139,8 +150,30 @@ export function createReviews({ prisma, sessionOf, identity }) {
       saved = true;
       res.status(201).json({ review }); // CR-9: visible at once (status VISIBLE)
     } finally {
-      if (!saved) giveBack(ref, slot);
+      if (!saved) postLimiter.giveBack(ref, slot);
     }
+  }));
+
+  // Reviews the signed-in visitor currently has an open report on (M12b/D12b).
+  router.get('/reviews/reported', signedIn, safe(async (req, res) => {
+    const rawCourseId = req.query.courseId;
+    let courseId;
+    if (rawCourseId !== undefined && rawCourseId !== '') {
+      courseId = Number(rawCourseId);
+      if (!Number.isInteger(courseId) || courseId <= 0) return fail(res, 400, 'bad course');
+    }
+    const rows = await prisma.report.findMany({
+      where: {
+        reporterRef: res.locals.reporterRef,
+        status: 'OPEN',
+        review: { status: 'HIDDEN', authorDeleted: false, ...(courseId ? { courseId } : {}) },
+      },
+      select: { reviewId: true, review: { select: { lecturerId: true } } },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json({
+      reports: rows.map((r) => ({ reviewId: r.reviewId, lecturerId: r.review.lecturerId })),
+    });
   }));
 
   // My reviews (CR-10): only the signed-in author's, including hidden ones.
@@ -184,19 +217,132 @@ export function createReviews({ prisma, sessionOf, identity }) {
     res.json({ review: updated });
   }));
 
+  // Serialize delete, report, and withdrawal against the same review row.
+  async function lockReview(tx, id) {
+    const rows = await tx.$queryRaw`
+      SELECT "id", "status", "authorDeleted", "authorRef", "source"
+      FROM "Review"
+      WHERE "id" = ${id}
+      FOR UPDATE
+    `;
+    return rows[0] ?? null;
+  }
+
   router.delete('/reviews/:id', signedIn, safe(async (req, res) => {
-    const review = await own(req, res);
-    if (!review) return fail(res, 404, 'not found');
-    if (review.status === 'VISIBLE') {
-      // Not under report: erase it. #16 adds reports, and should also keep a
-      // review that was reported once and restored.
-      await prisma.review.delete({ where: { id: review.id } });
-    } else {
-      // Reported or removed: keep it for the moderators, but the author is
-      // done with it and it never shows again (see schema.prisma).
-      await prisma.review.update({ where: { id: review.id }, data: { authorDeleted: true } });
-    }
+    if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
+    const found = await prisma.$transaction(async (tx) => {
+      const review = await lockReview(tx, req.params.id);
+      if (!review || review.authorRef !== res.locals.ref || review.authorDeleted || review.source !== 'SITE') {
+        return false;
+      }
+      const reportCount = await tx.report.count({ where: { reviewId: review.id } });
+      if (review.status === 'VISIBLE' && reportCount === 0) {
+        // Never reported and still visible: erase it. Any review that has ever
+        // been reported (even if restored) stays hidden from the author for audit.
+        await tx.review.delete({ where: { id: review.id } });
+      } else {
+        // Reported or removed: keep it for the moderators, but the author is
+        // done with it and it never shows again (see schema.prisma).
+        await tx.review.update({ where: { id: review.id }, data: { authorDeleted: true } });
+      }
+      return true;
+    });
+    if (!found) return fail(res, 404, 'not found');
     res.status(204).end();
+  }));
+
+  // --- Reports (#16, MP-1, MP-2)
+
+  router.post('/reviews/:id/report', signedIn, safe(async (req, res) => {
+    if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
+    const reason = req.body?.reason;
+    if (!isReportReason(reason)) return fail(res, 400, 'bad reason');
+    const details = cleanReportDetails(req.body?.details);
+    if (details && details.length > MAX_REPORT_DETAILS) return fail(res, 400, 'details too long');
+
+    const rRef = res.locals.reporterRef;
+    const slot = reportLimiter.takeSlot(rRef);
+    if (!slot) return fail(res, 429, 'too many reports');
+    let saved = false;
+    try {
+      let outcome;
+      try {
+        outcome = await prisma.$transaction(async (tx) => {
+          const review = await lockReview(tx, req.params.id);
+          if (!review || review.authorDeleted || review.status === 'REMOVED') {
+            return { status: 404, error: 'not found' };
+          }
+          if (review.authorRef && review.authorRef === res.locals.ref) {
+            return { status: 400, error: 'own review' };
+          }
+
+          const existing = await tx.report.findFirst({
+            where: { reviewId: review.id, reporterRef: rRef, status: 'OPEN' },
+            select: { id: true },
+          });
+          if (existing) {
+            return { status: 200, reviewId: review.id };
+          }
+
+          await tx.report.create({
+            data: {
+              reviewId: review.id,
+              reporterRef: rRef,
+              reason,
+              details,
+              status: 'OPEN',
+            },
+          });
+          if (review.status !== 'HIDDEN') {
+            await tx.review.update({ where: { id: review.id }, data: { status: 'HIDDEN' } });
+          }
+          return { status: 201, reviewId: review.id };
+        });
+      } catch (err) {
+        if (err?.code === 'P2002') {
+          return res.json({ reported: true, reviewId: req.params.id });
+        }
+        throw err;
+      }
+
+      if (outcome.error) return fail(res, outcome.status, outcome.error);
+      if (outcome.status === 200) return res.json({ reported: true, reviewId: outcome.reviewId });
+
+      saved = true;
+      res.status(201).json({ reported: true, reviewId: outcome.reviewId });
+    } finally {
+      if (!saved) reportLimiter.giveBack(rRef, slot);
+    }
+  }));
+
+  router.delete('/reviews/:id/report', signedIn, safe(async (req, res) => {
+    if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
+    const rRef = res.locals.reporterRef;
+
+    const result = await prisma.$transaction(async (tx) => {
+      const review = await lockReview(tx, req.params.id);
+      if (!review) return { found: false, restored: false };
+
+      const open = await tx.report.findFirst({
+        where: { reviewId: review.id, reporterRef: rRef, status: 'OPEN' },
+        select: { id: true },
+      });
+      if (!open) return { found: false, restored: false };
+
+      await tx.report.delete({ where: { id: open.id } });
+      const remaining = await tx.report.count({
+        where: { reviewId: review.id, status: 'OPEN' },
+      });
+      let restored = false;
+      if (remaining === 0 && review.status === 'HIDDEN' && !review.authorDeleted) {
+        await tx.review.update({ where: { id: review.id }, data: { status: 'VISIBLE' } });
+        restored = true;
+      }
+      return { found: true, restored };
+    });
+
+    if (!result.found) return fail(res, 404, 'not found');
+    res.json({ cancelled: true, restored: result.restored });
   }));
 
   return router;

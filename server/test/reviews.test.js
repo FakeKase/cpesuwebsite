@@ -39,6 +39,7 @@ before(async () => {
     AUTHOR_REF_SECRET: 'r'.repeat(32),
   });
 
+  await prisma.report.deleteMany();
   await prisma.review.deleteMany();
   await prisma.courseLecturer.deleteMany();
   await prisma.course.deleteMany();
@@ -72,8 +73,9 @@ const call = async (method, path, who, body) => {
     body: body && JSON.stringify(body),
   });
   const text = await res.text();
-  // CR-8: no answer ever carries the author fields.
+  // CR-8: no answer ever carries the author or reporter identity fields.
   assert.ok(!/author/i.test(text), `${method} ${path} leaked an author field: ${text}`);
+  assert.ok(!/reporterRef/i.test(text), `${method} ${path} leaked reporterRef: ${text}`);
   return { status: res.status, body: text ? JSON.parse(text) : null };
 };
 const good = () => ({ courseId: course.id, term: now.term, academicYear: now.academicYear, rating: 4, comment: 'งานเยอะ แต่ได้ใช้จริง' });
@@ -222,4 +224,170 @@ test('a refused post does not use up the limit', { skip }, async () => {
     assert.equal((await call('POST', '/api/reviews', 'judy', { ...good(), rating: 9 })).status, 400);
   }
   assert.equal((await call('POST', '/api/reviews', 'judy', good())).status, 201);
+});
+
+test('reporting a review hides it at once, requires sign-in, and validates input', { skip }, async () => {
+  const { body } = await call('POST', '/api/reviews', 'alice', { ...good(), comment: 'รีวิวทดสอบรายงาน' });
+  const reviewId = body.review.id;
+
+  // Sign-in and key setup required.
+  assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, null, { reason: 'อื่น ๆ' })).status, 401);
+  assert.equal((await call('POST', `/off/reviews/${reviewId}/report`, 'bob', { reason: 'อื่น ๆ' })).status, 503);
+  assert.equal((await call('GET', '/api/reviews/reported', null)).status, 401);
+
+  // Bad inputs and own review refused.
+  assert.equal((await call('POST', '/api/reviews/not-a-uuid/report', 'bob', { reason: 'อื่น ๆ' })).status, 404);
+  assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'bob', { reason: 'เหตุผลปลอม' })).status, 400);
+  assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'bob', { reason: 'อื่น ๆ', details: 'ก'.repeat(501) })).status, 400);
+  const own = await call('POST', `/api/reviews/${reviewId}/report`, 'alice', { reason: 'อื่น ๆ' });
+  assert.deepEqual([own.status, own.body.error], [400, 'own review']);
+
+  // Valid report hides the review immediately and stores a separate HMAC reporterRef.
+  const rep = await call('POST', `/api/reviews/${reviewId}/report`, 'bob', {
+    reason: 'ข้อความหยาบคาย หรือโจมตีบุคคล',
+    details: '  มีคำไม่สุภาพ\r\n  ',
+  });
+  assert.equal(rep.status, 201);
+  assert.equal(rep.body.reported, true);
+
+  const row = await prisma.review.findUnique({ where: { id: reviewId }, include: { reports: true } });
+  assert.equal(row.status, 'HIDDEN');
+  assert.equal(row.reports.length, 1);
+  assert.equal(row.reports[0].details, 'มีคำไม่สุภาพ');
+  assert.ok(!row.reports[0].reporterRef.includes('bob'));
+
+  // Hidden review is gone from the course page right away.
+  const page = await call('GET', `/api/courses/${course.id}`, null);
+  assert.ok(!page.body.reviews.some((r) => r.id === reviewId));
+
+  // Reporter sees it in /api/reviews/reported with its lecturerId; other users do not.
+  const bobReported = await call('GET', `/api/reviews/reported?courseId=${course.id}`, 'bob');
+  assert.deepEqual(bobReported.body.reports, [{ reviewId, lecturerId: null }]);
+  const withLecturer = await call('POST', '/api/reviews', 'alice', { ...good(), lecturerId: lecturer.id });
+  assert.equal((await call('POST', `/api/reviews/${withLecturer.body.review.id}/report`, 'bob', { reason: 'อื่น ๆ' })).status, 201);
+  const bobReportedWithLecturer = await call('GET', `/api/reviews/reported?courseId=${course.id}`, 'bob');
+  assert.ok(bobReportedWithLecturer.body.reports.some(
+    (r) => r.reviewId === withLecturer.body.review.id && r.lecturerId === lecturer.id,
+  ));
+  const otherCourseReported = await call('GET', `/api/reviews/reported?courseId=${otherCourse.id}`, 'bob');
+  assert.deepEqual(otherCourseReported.body.reports, []);
+  const carolReported = await call('GET', `/api/reviews/reported?courseId=${course.id}`, 'carol');
+  assert.deepEqual(carolReported.body.reports, []);
+
+  // Reporting twice while still OPEN is idempotent and creates no duplicate row.
+  const dup = await call('POST', `/api/reviews/${reviewId}/report`, 'bob', { reason: 'อื่น ๆ' });
+  assert.equal(dup.status, 200);
+  assert.equal(await prisma.report.count({ where: { reviewId, status: 'OPEN' } }), 1);
+});
+
+test('cancelling a report restores only when no open reports remain', { skip }, async () => {
+  const { body } = await call('POST', '/api/reviews', 'alice', { ...good(), comment: 'รีวิวหลายรายงาน' });
+  const reviewId = body.review.id;
+
+  assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'bob', { reason: 'สแปม หรือโฆษณา' })).status, 201);
+  assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'carol', { reason: 'อื่น ๆ' })).status, 201);
+
+  // Bob cancels while Carol's report is still OPEN -> stays HIDDEN.
+  const cancelBob = await call('DELETE', `/api/reviews/${reviewId}/report`, 'bob');
+  assert.deepEqual([cancelBob.status, cancelBob.body.restored], [200, false]);
+  assert.equal((await prisma.review.findUnique({ where: { id: reviewId } })).status, 'HIDDEN');
+
+  // Bob cannot cancel twice.
+  assert.equal((await call('DELETE', `/api/reviews/${reviewId}/report`, 'bob')).status, 404);
+
+  // Carol cancels -> last OPEN report gone -> restored to VISIBLE.
+  const cancelCarol = await call('DELETE', `/api/reviews/${reviewId}/report`, 'carol');
+  assert.deepEqual([cancelCarol.status, cancelCarol.body.restored], [200, true]);
+  assert.equal((await prisma.review.findUnique({ where: { id: reviewId } })).status, 'VISIBLE');
+});
+
+test('Padlet reviews can be reported, and restored reviews keep authorDeleted on delete', { skip }, async () => {
+  const padlet = await prisma.review.create({
+    data: {
+      courseId: course.id,
+      comment: 'รีวิวจาก Padlet เก่า',
+      source: 'PADLET',
+      postedYear: 2565,
+      importKey: 'test-padlet-report-1',
+      padletCourse: 'CPE100 Computer Programming',
+    },
+  });
+  assert.equal((await call('POST', `/api/reviews/${padlet.id}/report`, 'bob', { reason: 'ข้อมูลไม่เป็นความจริง' })).status, 201);
+  assert.equal((await prisma.review.findUnique({ where: { id: padlet.id } })).status, 'HIDDEN');
+
+  // Author deletes a review that was previously reported and resolved back to VISIBLE.
+  const owned = (await call('POST', '/api/reviews', 'alice', good())).body.review.id;
+  await prisma.report.create({
+    data: { reviewId: owned, reporterRef: 'someone', reason: 'อื่น ๆ', status: 'RESOLVED' },
+  });
+  assert.equal((await call('DELETE', `/api/reviews/${owned}`, 'alice')).status, 204);
+  const kept = await prisma.review.findUnique({ where: { id: owned } });
+  assert.equal(kept.authorDeleted, true);
+});
+
+test('a new report racing the last withdrawal keeps the review hidden', { skip }, async () => {
+  for (let i = 0; i < 5; i++) {
+    const { body } = await call('POST', '/api/reviews', 'race-author-1', { ...good(), comment: `race-withdraw-report-${i}` });
+    const reviewId = body.review.id;
+    assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'race1-bob', { reason: 'อื่น ๆ' })).status, 201);
+
+    const [withdraw, report] = await Promise.all([
+      call('DELETE', `/api/reviews/${reviewId}/report`, 'race1-bob'),
+      call('POST', `/api/reviews/${reviewId}/report`, 'race1-carol', { reason: 'สแปม หรือโฆษณา' }),
+    ]);
+    assert.equal(withdraw.status, 200);
+    assert.equal(report.status, 201);
+
+    const openCount = await prisma.report.count({ where: { reviewId, status: 'OPEN' } });
+    const row = await prisma.review.findUnique({ where: { id: reviewId } });
+    assert.equal(openCount, 1);
+    assert.equal(row.status, 'HIDDEN');
+  }
+});
+
+test('two simultaneous withdrawals restore the review cleanly', { skip }, async () => {
+  for (let i = 0; i < 5; i++) {
+    const { body } = await call('POST', '/api/reviews', 'race-author-2', { ...good(), comment: `race-two-withdrawals-${i}` });
+    const reviewId = body.review.id;
+    assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'race2-bob', { reason: 'อื่น ๆ' })).status, 201);
+    assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'race2-carol', { reason: 'สแปม หรือโฆษณา' })).status, 201);
+
+    const [cancelBob, cancelCarol] = await Promise.all([
+      call('DELETE', `/api/reviews/${reviewId}/report`, 'race2-bob'),
+      call('DELETE', `/api/reviews/${reviewId}/report`, 'race2-carol'),
+    ]);
+    assert.deepEqual([cancelBob.status, cancelCarol.status], [200, 200]);
+    assert.equal([cancelBob.body.restored, cancelCarol.body.restored].filter(Boolean).length, 1);
+
+    const openCount = await prisma.report.count({ where: { reviewId, status: 'OPEN' } });
+    const row = await prisma.review.findUnique({ where: { id: reviewId } });
+    assert.equal(openCount, 0);
+    assert.equal(row.status, 'VISIBLE');
+  }
+});
+
+test('author delete racing a new report never erases an accepted report', { skip }, async () => {
+  for (let i = 0; i < 5; i++) {
+    const { body } = await call('POST', '/api/reviews', 'race-author-3', { ...good(), comment: `race-delete-report-${i}` });
+    const reviewId = body.review.id;
+
+    const [del, rep] = await Promise.all([
+      call('DELETE', `/api/reviews/${reviewId}`, 'race-author-3'),
+      call('POST', `/api/reviews/${reviewId}/report`, 'race3-bob', { reason: 'ข้อมูลไม่เป็นความจริง' }),
+    ]);
+    assert.equal(del.status, 204);
+
+    const row = await prisma.review.findUnique({ where: { id: reviewId } });
+    const reportCount = await prisma.report.count({ where: { reviewId } });
+    if (rep.status === 201) {
+      assert.ok(row);
+      assert.equal(row.authorDeleted, true);
+      assert.equal(row.status, 'HIDDEN');
+      assert.equal(reportCount, 1);
+    } else {
+      assert.equal(rep.status, 404);
+      assert.equal(row, null);
+      assert.equal(reportCount, 0);
+    }
+  }
 });
