@@ -78,6 +78,27 @@ The app applies new database migrations each time it starts.
 
 Open http://localhost:3000 for the site; http://localhost:3000/api/health should return `"db":"ok"`. Stop with `Ctrl+C`; add `-v` to `docker compose down` to wipe the database.
 
+### Sign-in (Microsoft, KMUTT accounts only)
+
+Sign-in is off, and the login button hidden, until these settings are in `.env`. `.env.example` lists them.
+
+1. In the [Microsoft Entra admin centre](https://entra.microsoft.com), open the app registration. It must stay **single tenant** (KMUTT only).
+2. Under **Authentication**, add a **Web** redirect URI: `http://localhost:3000/api/auth/callback`. The real site adds its own `https://` address.
+3. Under **Certificates & secrets**, create a client secret. Copy its **Value** into `MICROSOFT_CLIENT_SECRET`.
+4. From **Overview**, copy the tenant ID and client ID into `.env`.
+5. Set `SESSION_SECRET` to the output of `openssl rand -hex 32`.
+
+Then build the website and start the server, from the repo root:
+
+```bash
+npm --prefix client run build
+node --env-file=.env server/src/index.js
+```
+
+Sign-in works on `localhost` or over HTTPS, not on a plain `http://` network address, so a phone needs the HTTPS site. A sign-in lasts 7 days. A client secret expires: note the date, and renew it before then.
+
+`npm --prefix server test` runs the sign-in against a stand-in for Microsoft.
+
 ### Check that it works
 
 - `http://localhost:3000/api/health` (Docker) returns `{"ok":true,"db":"ok"}`.

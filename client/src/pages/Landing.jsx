@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import logo from '../assets/logo.png';
-import { SHOW_LOGIN } from '../config.js';
+import AuthButton from '../components/AuthButton.jsx';
 
 const icon = (paths) => (
   <svg width="21" height="21" viewBox="0 0 21 21" fill="none" stroke="currentColor"
@@ -47,7 +47,7 @@ export default function Landing() {
     <div className="page">
       <header className="top">
         <img className="logo" src={logo} alt="CPE Student Union" width="84" height="38" />
-        {SHOW_LOGIN && <Link className="login" to="/login">เข้าสู่ระบบ</Link>}
+        <AuthButton />
       </header>
 
       <main className="landing">

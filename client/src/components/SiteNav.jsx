@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import logo from '../assets/logo.png';
 import externalIcon from '../assets/icons/external.svg';
-import { SHOW_LOGIN } from '../config.js';
+import AuthButton from './AuthButton.jsx';
 
 // Desktop navigation on inner pages (D7, D8). Hidden on phones, which use a
 // back bar instead. `current` is the path of the page that is open.
@@ -25,7 +25,7 @@ export default function SiteNav({ current }) {
           ร้านค้า <img src={externalIcon} alt="" width="14" height="14" />
         </a>
         <Link to="/contact" aria-current={here('/contact')}>ติดต่อเรา</Link>
-        {SHOW_LOGIN && <Link className="login" to="/login">เข้าสู่ระบบ</Link>}
+        <AuthButton />
       </nav>
     </header>
   );

@@ -1,0 +1,62 @@
+import { useEffect, useRef } from 'react';
+import { Link } from 'react-router';
+import warningIcon from '../assets/icons/warning-orange.svg';
+
+// Sign-in sheet (phone, M10) and dialog (desktop, D10), over the current page.
+const STATES = {
+  start: {
+    title: 'เข้าสู่ระบบ',
+    text: 'ใช้บัญชี KMUTT ของคุณเพื่อเขียนรีวิว',
+    button: 'เข้าสู่ระบบด้วย Microsoft',
+  },
+  'not-kmutt': { // M10b
+    title: 'ใช้ได้เฉพาะบัญชี KMUTT',
+    error: 'บัญชีที่คุณเลือกไม่ใช่บัญชี @kmutt.ac.th ลองเลือกบัญชีมหาวิทยาลัยอีกครั้ง',
+    button: 'เลือกบัญชีอื่น',
+  },
+  failed: { // M10c
+    title: 'เข้าสู่ระบบไม่สำเร็จ',
+    error: 'มีบางอย่างผิดพลาด หรือคุณยกเลิกการเข้าสู่ระบบ ลองอีกครั้งได้เลย',
+    button: 'ลองอีกครั้ง',
+  },
+};
+
+export default function SignInSheet({ problem, returnTo, onClose }) {
+  const dialog = useRef(null);
+  const state = STATES[problem] ?? STATES.start;
+
+  useEffect(() => {
+    if (!dialog.current.open) dialog.current.showModal();
+  }, []);
+
+  return (
+    <dialog ref={dialog} className="signin" aria-labelledby="signin-title" onClose={onClose}
+      // A click on the dimmed area lands on the dialog itself.
+      onClick={(e) => e.target === dialog.current && dialog.current.close()}>
+      <div className="signin-body">
+        <div className="signin-head">
+          <h2 id="signin-title">{state.title}</h2>
+          <button type="button" className="signin-close" aria-label="ปิด"
+            onClick={() => dialog.current.close()}>✕</button>
+        </div>
+        {state.text && <p className="signin-text">{state.text}</p>}
+        {state.error && (
+          <p className="signin-error">
+            <img src={warningIcon} alt="" width="22" height="22" />
+            {state.error}
+          </p>
+        )}
+        {/* A full page load: the server redirects to Microsoft. */}
+        <a className="signin-microsoft" href={`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`}>
+          <span className="ms-logo" aria-hidden="true"><i /><i /><i /><i /></span>
+          {state.button}
+        </a>
+        {problem === 'failed' ? (
+          <Link className="signin-contact" to="/contact">ยังไม่ได้? ติดต่อเรา</Link>
+        ) : (
+          <p className="signin-hint">เฉพาะบัญชี @kmutt.ac.th</p>
+        )}
+      </div>
+    </dialog>
+  );
+}
