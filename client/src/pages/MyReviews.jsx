@@ -1,16 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import AuthButton from '../components/AuthButton.jsx';
+import { DeleteDialog, OwnActions } from '../components/OwnReview.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import SignInSheet from '../components/SignInSheet.jsx';
 import { Stars } from '../components/Stars.jsx';
 import backIcon from '../assets/icons/back.svg';
-import editIcon from '../assets/icons/edit.svg';
-import trashIcon from '../assets/icons/trash.svg';
 import toastCheckIcon from '../assets/icons/toast-check.svg';
 import warningIcon from '../assets/icons/warning.svg';
 
-// My reviews (CR-10). A basic list for #15, so a student can see, edit and
-// delete what they posted. #22 builds the full page.
+// My reviews (#22, CR-10, MP-5): only the signed-in author's, with edit and
+// delete. Figma: M11, M11b, M11c (phone), D11, D11b, D11c (desktop).
+
+// "16 ธ.ค. 2569". postedOn is a date with no time, so read it as UTC.
+const postedDate = new Intl.DateTimeFormat('th-TH', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
 
 const STATUS = {
   HIDDEN: 'ซ่อนอยู่ระหว่างตรวจสอบ',
@@ -26,7 +31,6 @@ export default function MyReviews() {
   const [toast, setToast] = useState(null);
   const [confirm, setConfirm] = useState(null); // the review being deleted
   const [sheet, setSheet] = useState(false);
-  const dialog = useRef();
   const toastTimer = useRef();
 
   function show(kind, text) {
@@ -56,20 +60,10 @@ export default function MyReviews() {
       .catch(() => setFailed(true));
   }, [me]);
 
-  useEffect(() => {
-    if (confirm && !dialog.current.open) dialog.current.showModal();
-  }, [confirm]);
-
-  async function remove() {
-    const review = confirm;
-    dialog.current.close();
-    const res = await fetch(`/api/reviews/${review.id}`, { method: 'DELETE' }).catch(() => null);
-    if (res?.status === 204) {
-      setReviews((list) => list.filter((r) => r.id !== review.id));
-      show('ok', 'ลบรีวิวแล้ว');
-    } else {
-      show('error', 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง');
-    }
+  function deleted(ok, id) {
+    if (!ok) return show('error', 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง');
+    setReviews((list) => list.filter((r) => r.id !== id));
+    show('ok', 'ลบรีวิวแล้ว');
   }
 
   let body;
@@ -88,9 +82,18 @@ export default function MyReviews() {
     body = <p className="form-error" role="alert">โหลดรีวิวไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p>;
   } else if (reviews.length === 0) {
     body = (
-      <div className="sent">
+      <div className="mine-empty">
+        <span className="mine-empty-icon">
+          <svg width="34" height="34" viewBox="0 0 21 21" fill="none" stroke="currentColor"
+            strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M1.75 3.5H7a3.5 3.5 0 0 1 3.5 3.5v11.375a2.625 2.625 0 0 0-2.625-2.625H1.75Z" />
+            <path d="M19.25 3.5H14A3.5 3.5 0 0 0 10.5 7v11.375a2.625 2.625 0 0 1 2.625-2.625h6.125Z" />
+          </svg>
+        </span>
         <h2>ยังไม่มีรีวิว</h2>
-        <p>รีวิวที่คุณเขียนจะอยู่ที่นี่ แก้ไขหรือลบได้ตลอด</p>
+        <p>รีวิวแรกของคุณช่วยรุ่นน้องได้เยอะ</p>
+        {/* The course picker, until #21 builds the all-courses page. */}
+        <Link className="button" to="/reviews/write">ดูวิชาทั้งหมด</Link>
       </div>
     );
   } else {
@@ -98,23 +101,17 @@ export default function MyReviews() {
       <ul className="my-reviews">
         {reviews.map((r) => (
           <li key={r.id} className="my-review">
-            <p className="review-course"><strong>{r.course.code}</strong> {r.course.name}</p>
+            <p className="review-course">
+              <Link to={`/courses/${r.course.id}`}><strong>{r.course.code}</strong> {r.course.name}</Link>
+            </p>
             <div className="review-meta">
               <Stars rating={r.rating} />
               <span>{[r.lecturer?.name, `${r.term}/${r.academicYear}`].filter(Boolean).join(' · ')}</span>
+              <span>โพสต์ {postedDate.format(new Date(r.postedOn))}</span>
               {STATUS[r.status] && <span className="status-tag">{STATUS[r.status]}</span>}
             </div>
             <p className="review-text">{r.comment}</p>
-            <div className="own-actions">
-              {r.status !== 'REMOVED' && (
-                <Link className="edit" to={`/my-reviews/${r.id}/edit`}>
-                  <img src={editIcon} alt="" width="18" height="18" /> แก้ไข
-                </Link>
-              )}
-              <button type="button" className="delete" onClick={() => setConfirm(r)}>
-                <img src={trashIcon} alt="" width="18" height="18" /> ลบ
-              </button>
-            </div>
+            <OwnActions review={r} onDelete={setConfirm} />
           </li>
         ))}
       </ul>
@@ -123,30 +120,20 @@ export default function MyReviews() {
 
   return (
     <div className="page form-page">
-      <SiteNav current="/my-reviews" />
+      <SiteNav current="/reviews" />
       <main className="write mine">
         <div className="page-top">
           <Link className="back" to="/" aria-label="กลับหน้าแรก">
             <img src={backIcon} alt="" width="14.5833" height="12.75" />
           </Link>
           <h1>รีวิวของฉัน</h1>
+          {/* Phones have no navbar, so the account button sits here (M11). */}
+          <span className="mine-account"><AuthButton reportProblem={false} /></span>
         </div>
         {body}
-        {me?.signedIn && (
-          <div className="fixed-button">
-            <Link className="button" to="/reviews/write">เขียนรีวิว</Link>
-          </div>
-        )}
       </main>
 
-      <dialog ref={dialog} className="confirm" aria-labelledby="confirm-title" onClose={() => setConfirm(null)}>
-        <h2 id="confirm-title">ลบรีวิวนี้?</h2>
-        <p>ลบแล้วกู้คืนไม่ได้</p>
-        <div className="confirm-actions">
-          <button type="button" className="cancel" onClick={() => dialog.current.close()}>ยกเลิก</button>
-          <button type="button" className="danger" onClick={remove}>ลบรีวิว</button>
-        </div>
-      </dialog>
+      <DeleteDialog review={confirm} onClose={() => setConfirm(null)} onDone={deleted} />
 
       <div className="toast-area" role="status" aria-live="polite">
         {toast && (

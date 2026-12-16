@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import warningIcon from '../assets/icons/warning-orange.svg';
 
@@ -29,7 +30,9 @@ export default function SignInSheet({ problem, returnTo, onClose }) {
     if (!dialog.current.open) dialog.current.showModal();
   }, []);
 
-  return (
+  // Rendered on <body>: the button that opens it can sit in a navbar that is
+  // hidden on phones, and a modal inside a hidden parent blocks the page unseen.
+  return createPortal(
     <dialog ref={dialog} className="signin" aria-labelledby="signin-title" onClose={onClose}
       // A click on the dimmed area lands on the dialog itself.
       onClick={(e) => e.target === dialog.current && dialog.current.close()}>
@@ -57,6 +60,7 @@ export default function SignInSheet({ problem, returnTo, onClose }) {
           <p className="signin-hint">เฉพาะบัญชี KMUTT</p>
         )}
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

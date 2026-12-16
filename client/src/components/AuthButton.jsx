@@ -5,11 +5,13 @@ import SignInSheet from './SignInSheet.jsx';
 
 // The orange login button, or the avatar and its menu when signed in (#14).
 // Figma: M1c, M2c, D2c. Shows nothing until the server says sign-in works.
-export default function AuthButton() {
+// A page with two of these sets reportProblem={false} on one, so a failed
+// sign-in opens one pop-up and not two.
+export default function AuthButton({ reportProblem = true }) {
   const [me, setMe] = useState(null);
   const [params, setParams] = useSearchParams();
   // Microsoft sends people back with ?signin=not-kmutt or ?signin=failed.
-  const [problem, setProblem] = useState(() => params.get('signin'));
+  const [problem, setProblem] = useState(() => (reportProblem ? params.get('signin') : null));
   const [sheet, setSheet] = useState(Boolean(problem));
   const [menu, setMenu] = useState(false);
   const account = useRef(null);
