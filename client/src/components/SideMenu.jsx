@@ -2,12 +2,13 @@ import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router';
 import externalIcon from '../assets/icons/external.svg';
+import { closeDialog } from '../motion.js';
 import Footer from './Footer.jsx';
 
 // The phone menu (M2b): a button, and a drawer from the right.
 export default function SideMenu() {
   const dialog = useRef(null);
-  const close = () => dialog.current.close();
+  const close = () => closeDialog(dialog.current); // slides out first
 
   return (
     <>
@@ -20,6 +21,7 @@ export default function SideMenu() {
       </button>
       {createPortal(
         <dialog ref={dialog} className="drawer" aria-label="เมนู"
+          onCancel={(e) => { e.preventDefault(); close(); }} // Escape
           // A click on the dimmed area lands on the dialog itself. A link closes
           // the drawer too, or it would stay open when the page doesn't change.
           onClick={(e) => (e.target === dialog.current || e.target.closest('a')) && close()}>

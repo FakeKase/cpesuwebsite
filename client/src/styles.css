@@ -722,8 +722,7 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
 @media (min-width: 1024px) {
   :root { --side: clamp(32px, 8.33vw, 120px); }
 
-  .top { padding-top: 22px; min-height: 88px; }
-  .logo { width: 98px; height: 44px; }
+  .top { padding-top: 0; min-height: 88px; } /* logo sits where .site-nav has it */
 
   .landing {
     display: grid;
@@ -751,7 +750,8 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
     border-bottom: 1px solid #e4e4e7;
   }
   .site-nav .logo { width: 84px; height: 38px; }
-  .site-nav-links { display: flex; align-items: center; gap: 32px; font-size: 15px; line-height: 24px; color: var(--muted); }
+  .nav-line { position: absolute; left: 0; top: 0; width: 0; height: 2px; border-radius: 2px; background: var(--blue); pointer-events: none; }
+  .site-nav-links { position: relative; display: flex; align-items: center; gap: 32px; font-size: 15px; line-height: 24px; color: var(--muted); }
   .site-nav-links a { display: flex; align-items: center; gap: 4px; }
   .site-nav-links a[aria-current='page'] { color: var(--blue); font-weight: 600; }
   .docs { width: calc(100% - 2 * var(--side)); max-width: 800px; padding: 48px 0 96px; }
@@ -924,4 +924,81 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
   .recent-title { order: 0; }
   .recent-clear { order: 2; }
   .home-all { margin-top: 32px; }
+}
+
+/* A dialog on its way out can't be clicked (#43). */
+.closing { pointer-events: none; }
+
+/* Motion (#43). All of it is off for people who ask for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, .button, .login, .signin-microsoft, .course-fixed-bar a, .course-side-card a, .course-cta-empty) { transition: transform 100ms ease-out; }
+  :is(button, .button, .login, .signin-microsoft, .course-fixed-bar a, .course-side-card a, .course-cta-empty):active:not(:disabled) { transform: scale(0.97); }
+
+  .star-input input:checked + img { animation: star-pick 100ms ease-out; }
+  .account-menu { animation: drop-in 160ms ease-out; }
+  .suggest:not([hidden]) { animation: drop-in 160ms ease-out; } /* the home preview */
+
+  .signin[open] { --rise: 12px; animation: rise-in 160ms ease-out; }
+  .confirm[open] { --rise: 6px; animation: rise-in 160ms ease-out; }
+  .signin[open]::backdrop, .confirm[open]::backdrop { animation: fade-in 160ms ease-out; }
+  .signin[open].closing, .confirm[open].closing { animation: rise-out 120ms ease-in forwards; }
+  .signin[open].closing::backdrop, .confirm[open].closing::backdrop { animation: fade-out 120ms ease-in forwards; }
+
+  .drawer[open] { animation: slide-in 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .drawer[open]::backdrop { animation: fade-in 250ms ease-out; }
+  .drawer[open].closing { animation: slide-out 180ms ease-in forwards; }
+  .drawer[open].closing::backdrop { animation: fade-out 180ms ease-in forwards; }
+
+  .toast { animation: fade-in 160ms ease-out; }
+  .toast.leaving { animation: fade-out 120ms ease-in forwards; }
+
+  /* The page fades in but the navbar holds still, so its line can run across.
+     Dialogs are left out: this rule is stronger than theirs and would replace
+     their open and close animations. */
+  #root > * > :not(.site-nav, dialog) { animation: fade-in 150ms ease-out; }
+  /* Faster than a plain ease-in-out, with softer ends: a quick dash in the middle. */
+  .nav-line.slides { transition: transform 200ms cubic-bezier(0.76, 0, 0.24, 1), width 200ms cubic-bezier(0.76, 0, 0.24, 1); }
+}
+@media (prefers-reduced-motion: no-preference) and (min-width: 1024px) {
+  .signin[open] { --rise: 6px; }
+}
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes slide-in { from { transform: translateX(100%); } }
+@keyframes slide-out { to { transform: translateX(100%); } }
+@keyframes fade-out { to { opacity: 0; } }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes rise-in { from { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes rise-out { to { opacity: 0; transform: translateY(var(--rise)); } }
+@keyframes star-pick { from { transform: scale(0.8); } }
+
+/* Hover (#43), for a mouse on a wide screen, kept calm: cards and buttons lift,
+   links change colour, chips tint. Nothing grows except the stars. Colour and
+   shadow stay when people ask for less motion; only the movement goes. */
+@media (hover: hover) and (min-width: 1024px) {
+  :is(.course-row, .door, .doc, .course-side-card a):hover {
+    box-shadow: 0 14px 30px rgb(65 64 66 / 0.18), 0 2px 6px rgb(65 64 66 / 0.08);
+  }
+  :is(.site-nav-links a, .footer a, .home-all, .text-link, .desk-back, .course-desktop-back, .recent-clear, .account-menu a, .account-menu button, .no-results button, .signin-contact, .signin-close):hover { color: var(--blue); }
+  .own-actions .delete:hover { color: var(--ink); } /* never the colour of a link */
+  .filter:has(select:not(:disabled)):hover, .chip:not([aria-pressed='true']):hover, .recent li button:hover { background-color: #e8ebf7; }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1024px) {
+  :is(.course-row, .door, .doc, .course-side-card a) { transition: transform 150ms ease-in-out, box-shadow 150ms ease-in-out; }
+  :is(.course-row, .door, .doc, .course-side-card a):hover { transform: translateY(-2px); }
+  :is(.button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-cta-empty) { transition: transform 150ms ease-in-out; }
+  :is(.button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-cta-empty):hover:not(:disabled) { transform: translateY(-2px); }
+
+  :is(.site-nav-links a, .footer a, .home-all, .text-link, .desk-back, .course-desktop-back, .recent-clear, .account-menu a, .account-menu button, .no-results button, .signin-contact, .signin-close, .own-actions .delete, .filter, .chip, .recent li button) {
+    transition: color 150ms ease-in-out, background-color 150ms ease-in-out;
+  }
+  .star-choice img { transition: transform 150ms ease-in-out; }
+  .star-choice:hover img { transform: scale(1.12); }
+  .suggest li { transition: background-color 150ms ease-in-out; }
+
+  /* Pressing still dips, and quicker than the hover. */
+  :is(.button, .login, .signin-microsoft, .home-search button, .confirm-actions button, .course-cta-empty, .course-side-card a):active:not(:disabled) {
+    transform: scale(0.97);
+    transition-duration: 100ms;
+  }
 }
