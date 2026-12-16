@@ -1,22 +1,19 @@
-import { useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router';
+import Landing from './pages/Landing.jsx';
+import Placeholder from './pages/Placeholder.jsx';
 
-// "Hello" page for Sprint 1: shows the server and database are reachable.
 export default function App() {
-  const [health, setHealth] = useState(null);
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((r) => r.json())
-      .then(setHealth)
-      .catch(() => setHealth({ ok: false }));
-  }, []);
-
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: 24 }}>
-      <h1>CPE Student Union</h1>
-      <p>Hello from the new site.</p>
-      <p>Server: {health === null ? '…' : health.ok ? 'ok' : 'unreachable'}</p>
-      <p>Database: {health?.db ?? '…'}</p>
-    </main>
+    <Routes>
+      <Route path="/" element={<Landing />} />
+      {/* Each placeholder is replaced by the issue that builds the page. */}
+      <Route path="/reviews" element={<Placeholder title="รีวิววิชา" />} /> {/* #21 */}
+      <Route path="/documents" element={<Placeholder title="เอกสาร" />} /> {/* #12 */}
+      <Route path="/contact" element={<Placeholder title="ติดต่อเรา" />} /> {/* #13 */}
+      <Route path="/rules" element={<Placeholder title="กฎการรีวิว" />} /> {/* #18 */}
+      <Route path="/privacy" element={<Placeholder title="นโยบายความเป็นส่วนตัว" />} /> {/* #18 */}
+      <Route path="/login" element={<Placeholder title="เข้าสู่ระบบ" />} /> {/* #14 */}
+      <Route path="*" element={<Placeholder title="ไม่พบหน้านี้" text="ลิงก์อาจไม่ถูกต้อง" />} />
+    </Routes>
   );
 }
