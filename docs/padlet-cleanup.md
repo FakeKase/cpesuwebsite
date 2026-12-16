@@ -86,3 +86,42 @@ for the course.
   lecturer, so the lecturer filter will miss Padlet reviews unless they are tagged.
 - The new codes in C48 and C190 are used by other courses in this data, so check
   curriculum years before merging courses.
+
+## The import (#8)
+
+`server/prisma/import-padlet.js` loads `reviews.csv` into the database as
+Padlet reviews: no rating, no author, labelled "from Padlet" with `postedYear`.
+
+**Courses.** Most Padlet courses were renumbered in the 2564 curriculum, so
+each review goes to the current course with the same name, not the same code.
+`data/padlet-clean/course-map.json` lists every Padlet course and where its
+reviews go:
+
+- `same name`: the official course has the same English name (39 courses).
+- `close name`: matched by hand, with the reason in `why` (6 courses). Please
+  check these.
+- `skip`: left out. Courses outside the CPE list (CHM, MIC, PRE, STA, CHHD)
+  and three special topics with no current course. That is 60 of 228 reviews.
+
+Each review keeps its Padlet course name in `padletCourse`, such as
+`CPE122 BASIC CIRCUITS AND ELECTRONICS`, so the page can show what it was
+called. The curriculum year is picked per review: HDS sections take the 2566
+course first, everything else the 2564 course.
+
+**Running it.** Import the courses first, then the reviews:
+
+```bash
+cd server
+npm run db:import-courses
+npm run db:import-padlet -- --dry-run   # checks the files, no database
+npm run db:import-padlet
+```
+
+On the server, run the same through `docker compose exec app npm --prefix server run …`.
+
+- Running it again changes nothing: each review's `importKey` is unique, so
+  rows are updated instead of copied. A moderator's `status` is kept.
+- A changed `reviews.csv` or map updates the rows on the next run.
+- A review removed from the CSV, or whose course becomes `skip`, stays until
+  you run with `--prune`.
+- CI runs the dry run, so a course missing from the map fails the build.
