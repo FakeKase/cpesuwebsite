@@ -168,10 +168,12 @@ export function createReviews({ prisma, sessionOf, identity }) {
         status: 'OPEN',
         review: { status: 'HIDDEN', authorDeleted: false, ...(courseId ? { courseId } : {}) },
       },
-      select: { reviewId: true },
+      select: { reviewId: true, review: { select: { lecturerId: true } } },
       orderBy: { createdAt: 'desc' },
     });
-    res.json({ reviewIds: rows.map((r) => r.reviewId) });
+    res.json({
+      reports: rows.map((r) => ({ reviewId: r.reviewId, lecturerId: r.review.lecturerId })),
+    });
   }));
 
   // My reviews (CR-10): only the signed-in author's, including hidden ones.
@@ -215,19 +217,37 @@ export function createReviews({ prisma, sessionOf, identity }) {
     res.json({ review: updated });
   }));
 
+  // Serialize delete, report, and withdrawal against the same review row.
+  async function lockReview(tx, id) {
+    const rows = await tx.$queryRaw`
+      SELECT "id", "status", "authorDeleted", "authorRef", "source"
+      FROM "Review"
+      WHERE "id" = ${id}
+      FOR UPDATE
+    `;
+    return rows[0] ?? null;
+  }
+
   router.delete('/reviews/:id', signedIn, safe(async (req, res) => {
-    const review = await own(req, res);
-    if (!review) return fail(res, 404, 'not found');
-    const reportCount = await prisma.report.count({ where: { reviewId: review.id } });
-    if (review.status === 'VISIBLE' && reportCount === 0) {
-      // Never reported and still visible: erase it. Any review that has ever
-      // been reported (even if restored) stays hidden from the author for audit.
-      await prisma.review.delete({ where: { id: review.id } });
-    } else {
-      // Reported or removed: keep it for the moderators, but the author is
-      // done with it and it never shows again (see schema.prisma).
-      await prisma.review.update({ where: { id: review.id }, data: { authorDeleted: true } });
-    }
+    if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
+    const found = await prisma.$transaction(async (tx) => {
+      const review = await lockReview(tx, req.params.id);
+      if (!review || review.authorRef !== res.locals.ref || review.authorDeleted || review.source !== 'SITE') {
+        return false;
+      }
+      const reportCount = await tx.report.count({ where: { reviewId: review.id } });
+      if (review.status === 'VISIBLE' && reportCount === 0) {
+        // Never reported and still visible: erase it. Any review that has ever
+        // been reported (even if restored) stays hidden from the author for audit.
+        await tx.review.delete({ where: { id: review.id } });
+      } else {
+        // Reported or removed: keep it for the moderators, but the author is
+        // done with it and it never shows again (see schema.prisma).
+        await tx.review.update({ where: { id: review.id }, data: { authorDeleted: true } });
+      }
+      return true;
+    });
+    if (!found) return fail(res, 404, 'not found');
     res.status(204).end();
   }));
 
@@ -245,27 +265,25 @@ export function createReviews({ prisma, sessionOf, identity }) {
     if (!slot) return fail(res, 429, 'too many reports');
     let saved = false;
     try {
-      const review = await prisma.review.findUnique({
-        where: { id: req.params.id },
-        select: { id: true, status: true, authorDeleted: true, authorRef: true },
-      });
-      if (!review || review.authorDeleted || review.status === 'REMOVED') {
-        return fail(res, 404, 'not found');
-      }
-      if (review.authorRef && review.authorRef === res.locals.ref) {
-        return fail(res, 400, 'own review');
-      }
-
-      const existing = await prisma.report.findFirst({
-        where: { reviewId: review.id, reporterRef: rRef, status: 'OPEN' },
-        select: { id: true },
-      });
-      if (existing) {
-        return res.json({ reported: true, reviewId: review.id });
-      }
-
+      let outcome;
       try {
-        await prisma.$transaction(async (tx) => {
+        outcome = await prisma.$transaction(async (tx) => {
+          const review = await lockReview(tx, req.params.id);
+          if (!review || review.authorDeleted || review.status === 'REMOVED') {
+            return { status: 404, error: 'not found' };
+          }
+          if (review.authorRef && review.authorRef === res.locals.ref) {
+            return { status: 400, error: 'own review' };
+          }
+
+          const existing = await tx.report.findFirst({
+            where: { reviewId: review.id, reporterRef: rRef, status: 'OPEN' },
+            select: { id: true },
+          });
+          if (existing) {
+            return { status: 200, reviewId: review.id };
+          }
+
           await tx.report.create({
             data: {
               reviewId: review.id,
@@ -278,16 +296,20 @@ export function createReviews({ prisma, sessionOf, identity }) {
           if (review.status !== 'HIDDEN') {
             await tx.review.update({ where: { id: review.id }, data: { status: 'HIDDEN' } });
           }
+          return { status: 201, reviewId: review.id };
         });
       } catch (err) {
         if (err?.code === 'P2002') {
-          return res.json({ reported: true, reviewId: review.id });
+          return res.json({ reported: true, reviewId: req.params.id });
         }
         throw err;
       }
 
+      if (outcome.error) return fail(res, outcome.status, outcome.error);
+      if (outcome.status === 200) return res.json({ reported: true, reviewId: outcome.reviewId });
+
       saved = true;
-      res.status(201).json({ reported: true, reviewId: review.id });
+      res.status(201).json({ reported: true, reviewId: outcome.reviewId });
     } finally {
       if (!saved) reportLimiter.giveBack(rRef, slot);
     }
@@ -298,26 +320,23 @@ export function createReviews({ prisma, sessionOf, identity }) {
     const rRef = res.locals.reporterRef;
 
     const result = await prisma.$transaction(async (tx) => {
+      const review = await lockReview(tx, req.params.id);
+      if (!review) return { found: false, restored: false };
+
       const open = await tx.report.findFirst({
-        where: { reviewId: req.params.id, reporterRef: rRef, status: 'OPEN' },
+        where: { reviewId: review.id, reporterRef: rRef, status: 'OPEN' },
         select: { id: true },
       });
       if (!open) return { found: false, restored: false };
 
       await tx.report.delete({ where: { id: open.id } });
       const remaining = await tx.report.count({
-        where: { reviewId: req.params.id, status: 'OPEN' },
+        where: { reviewId: review.id, status: 'OPEN' },
       });
       let restored = false;
-      if (remaining === 0) {
-        const review = await tx.review.findUnique({
-          where: { id: req.params.id },
-          select: { status: true, authorDeleted: true },
-        });
-        if (review && review.status === 'HIDDEN' && !review.authorDeleted) {
-          await tx.review.update({ where: { id: req.params.id }, data: { status: 'VISIBLE' } });
-          restored = true;
-        }
+      if (remaining === 0 && review.status === 'HIDDEN' && !review.authorDeleted) {
+        await tx.review.update({ where: { id: review.id }, data: { status: 'VISIBLE' } });
+        restored = true;
       }
       return { found: true, restored };
     });

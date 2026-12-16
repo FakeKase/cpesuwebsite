@@ -39,7 +39,7 @@ function formatTerm(term, academicYear) {
 
 function buildReviewItems(filteredReviews, reportedEntries, activeLecturerId) {
   const relevant = reportedEntries.filter(
-    (entry) => activeLecturerId === null || entry.lecturerId === undefined || entry.lecturerId === activeLecturerId,
+    (entry) => activeLecturerId === null || entry.lecturerId === activeLecturerId,
   );
   const byBefore = new Map();
   const topItems = [];
@@ -171,8 +171,12 @@ export default function Course() {
         if (!pair) return;
         const [mineData, reportedData] = pair;
         if (mineData) setMine(new Set(mineData.reviews.map((r) => r.id)));
-        if (reportedData?.reviewIds?.length) {
-          setReportedEntries(reportedData.reviewIds.map((reviewId) => ({ id: reviewId, top: true })));
+        if (reportedData?.reports?.length) {
+          setReportedEntries(reportedData.reports.map((rep) => ({
+            id: rep.reviewId,
+            lecturerId: rep.lecturerId ?? null,
+            top: true,
+          })));
         }
       })
       .catch(() => {});
@@ -328,10 +332,12 @@ export default function Course() {
   const reviews = data?.reviews ?? [];
   const similarCourses = data?.similarCourses ?? [];
 
+  const reportedIds = new Set(reportedEntries.map((entry) => entry.id));
+  const visibleReviews = reviews.filter((r) => !reportedIds.has(r.id));
   const filteredReviews =
-    lecturerId === null ? reviews : reviews.filter((r) => r.lecturer?.id === lecturerId);
+    lecturerId === null ? visibleReviews : visibleReviews.filter((r) => r.lecturer?.id === lecturerId);
   const visibleReported = reportedEntries.filter(
-    (entry) => lecturerId === null || entry.lecturerId === undefined || entry.lecturerId === lecturerId,
+    (entry) => lecturerId === null || entry.lecturerId === lecturerId,
   );
   const reviewItems = buildReviewItems(filteredReviews, reportedEntries, lecturerId);
   const showReviewSection = course ? course.reviewCount > 0 || visibleReported.length > 0 : false;

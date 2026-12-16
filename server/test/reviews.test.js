@@ -260,13 +260,19 @@ test('reporting a review hides it at once, requires sign-in, and validates input
   const page = await call('GET', `/api/courses/${course.id}`, null);
   assert.ok(!page.body.reviews.some((r) => r.id === reviewId));
 
-  // Reporter sees it in /api/reviews/reported for that course; other users do not.
+  // Reporter sees it in /api/reviews/reported with its lecturerId; other users do not.
   const bobReported = await call('GET', `/api/reviews/reported?courseId=${course.id}`, 'bob');
-  assert.ok(bobReported.body.reviewIds.includes(reviewId));
+  assert.deepEqual(bobReported.body.reports, [{ reviewId, lecturerId: null }]);
+  const withLecturer = await call('POST', '/api/reviews', 'alice', { ...good(), lecturerId: lecturer.id });
+  assert.equal((await call('POST', `/api/reviews/${withLecturer.body.review.id}/report`, 'bob', { reason: 'อื่น ๆ' })).status, 201);
+  const bobReportedWithLecturer = await call('GET', `/api/reviews/reported?courseId=${course.id}`, 'bob');
+  assert.ok(bobReportedWithLecturer.body.reports.some(
+    (r) => r.reviewId === withLecturer.body.review.id && r.lecturerId === lecturer.id,
+  ));
   const otherCourseReported = await call('GET', `/api/reviews/reported?courseId=${otherCourse.id}`, 'bob');
-  assert.ok(!otherCourseReported.body.reviewIds.includes(reviewId));
+  assert.deepEqual(otherCourseReported.body.reports, []);
   const carolReported = await call('GET', `/api/reviews/reported?courseId=${course.id}`, 'carol');
-  assert.ok(!carolReported.body.reviewIds.includes(reviewId));
+  assert.deepEqual(carolReported.body.reports, []);
 
   // Reporting twice while still OPEN is idempotent and creates no duplicate row.
   const dup = await call('POST', `/api/reviews/${reviewId}/report`, 'bob', { reason: 'อื่น ๆ' });
@@ -317,4 +323,71 @@ test('Padlet reviews can be reported, and restored reviews keep authorDeleted on
   assert.equal((await call('DELETE', `/api/reviews/${owned}`, 'alice')).status, 204);
   const kept = await prisma.review.findUnique({ where: { id: owned } });
   assert.equal(kept.authorDeleted, true);
+});
+
+test('a new report racing the last withdrawal keeps the review hidden', { skip }, async () => {
+  for (let i = 0; i < 5; i++) {
+    const { body } = await call('POST', '/api/reviews', 'race-author-1', { ...good(), comment: `race-withdraw-report-${i}` });
+    const reviewId = body.review.id;
+    assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'race1-bob', { reason: 'อื่น ๆ' })).status, 201);
+
+    const [withdraw, report] = await Promise.all([
+      call('DELETE', `/api/reviews/${reviewId}/report`, 'race1-bob'),
+      call('POST', `/api/reviews/${reviewId}/report`, 'race1-carol', { reason: 'สแปม หรือโฆษณา' }),
+    ]);
+    assert.equal(withdraw.status, 200);
+    assert.equal(report.status, 201);
+
+    const openCount = await prisma.report.count({ where: { reviewId, status: 'OPEN' } });
+    const row = await prisma.review.findUnique({ where: { id: reviewId } });
+    assert.equal(openCount, 1);
+    assert.equal(row.status, 'HIDDEN');
+  }
+});
+
+test('two simultaneous withdrawals restore the review cleanly', { skip }, async () => {
+  for (let i = 0; i < 5; i++) {
+    const { body } = await call('POST', '/api/reviews', 'race-author-2', { ...good(), comment: `race-two-withdrawals-${i}` });
+    const reviewId = body.review.id;
+    assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'race2-bob', { reason: 'อื่น ๆ' })).status, 201);
+    assert.equal((await call('POST', `/api/reviews/${reviewId}/report`, 'race2-carol', { reason: 'สแปม หรือโฆษณา' })).status, 201);
+
+    const [cancelBob, cancelCarol] = await Promise.all([
+      call('DELETE', `/api/reviews/${reviewId}/report`, 'race2-bob'),
+      call('DELETE', `/api/reviews/${reviewId}/report`, 'race2-carol'),
+    ]);
+    assert.deepEqual([cancelBob.status, cancelCarol.status], [200, 200]);
+    assert.equal([cancelBob.body.restored, cancelCarol.body.restored].filter(Boolean).length, 1);
+
+    const openCount = await prisma.report.count({ where: { reviewId, status: 'OPEN' } });
+    const row = await prisma.review.findUnique({ where: { id: reviewId } });
+    assert.equal(openCount, 0);
+    assert.equal(row.status, 'VISIBLE');
+  }
+});
+
+test('author delete racing a new report never erases an accepted report', { skip }, async () => {
+  for (let i = 0; i < 5; i++) {
+    const { body } = await call('POST', '/api/reviews', 'race-author-3', { ...good(), comment: `race-delete-report-${i}` });
+    const reviewId = body.review.id;
+
+    const [del, rep] = await Promise.all([
+      call('DELETE', `/api/reviews/${reviewId}`, 'race-author-3'),
+      call('POST', `/api/reviews/${reviewId}/report`, 'race3-bob', { reason: 'ข้อมูลไม่เป็นความจริง' }),
+    ]);
+    assert.equal(del.status, 204);
+
+    const row = await prisma.review.findUnique({ where: { id: reviewId } });
+    const reportCount = await prisma.report.count({ where: { reviewId } });
+    if (rep.status === 201) {
+      assert.ok(row);
+      assert.equal(row.authorDeleted, true);
+      assert.equal(row.status, 'HIDDEN');
+      assert.equal(reportCount, 1);
+    } else {
+      assert.equal(rep.status, 404);
+      assert.equal(row, null);
+      assert.equal(reportCount, 0);
+    }
+  }
 });
