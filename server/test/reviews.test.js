@@ -8,6 +8,9 @@ import { after, before, test } from 'node:test';
 import express from 'express';
 import { createIdentity } from '../src/identity.js';
 import { createReviews } from '../src/reviews.js';
+import { createAdmin } from '../src/admin.js';
+import { createRoles } from '../src/roles.js';
+import { decryptSealed } from '../src/unmask.js';
 import { currentTerm } from '../../shared/review-rules.js';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -38,7 +41,12 @@ before(async () => {
     REVIEW_PUBLIC_KEY: keys.publicKey.export({ type: 'spki', format: 'pem' }),
     AUTHOR_REF_SECRET: 'r'.repeat(32),
   });
+  const roles = createRoles({
+    MODERATOR_OIDS: 'mod-1,mod-2,mod-key',
+    KEY_HOLDER_OIDS: 'key-1,mod-key',
+  });
 
+  await prisma.identityLog.deleteMany();
   await prisma.report.deleteMany();
   await prisma.review.deleteMany();
   await prisma.courseLecturer.deleteMany();
@@ -56,6 +64,7 @@ before(async () => {
   const app = express();
   app.use('/api/courses', courses);
   app.use('/api', createReviews({ prisma, sessionOf, identity }));
+  app.use('/api', createAdmin({ prisma, sessionOf, roles }));
   app.use('/off', createReviews({ prisma, sessionOf, identity: createIdentity({}) }));
   server = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
   base = `http://localhost:${server.address().port}`;
@@ -390,4 +399,122 @@ test('author delete racing a new report never erases an accepted report', { skip
       assert.equal(reportCount, 0);
     }
   }
+});
+
+test('admin routes reject signed-out visitors, ordinary users, and wrong roles', { skip }, async () => {
+  const posted = (await call('POST', '/api/reviews', 'admin-author-1', good())).body.review.id;
+  assert.equal((await call('POST', `/api/reviews/${posted}/report`, 'admin-rep-1', { reason: 'อื่น ๆ' })).status, 201);
+
+  assert.equal((await call('GET', '/api/admin/reports', null)).status, 401);
+  assert.equal((await call('GET', '/api/admin/reports', 'ordinary-student')).status, 403);
+  assert.equal((await call('POST', `/api/admin/reviews/${posted}/restore`, 'ordinary-student')).status, 403);
+  assert.equal((await call('POST', `/api/admin/reviews/${posted}/remove`, 'key-1')).status, 403);
+  assert.equal((await call('POST', `/api/admin/reviews/${posted}/unmask`, 'mod-1', { reason: 'ตรวจ' })).status, 403);
+  assert.equal((await call('GET', '/api/admin/identity-logs', 'mod-1')).status, 403);
+  assert.equal((await call('GET', '/api/admin/reports', 'mod-1')).status, 200);
+  assert.equal((await call('GET', '/api/admin/reports', 'key-1')).status, 200);
+});
+
+test('moderators can restore or remove reported reviews, and concurrent decisions resolve cleanly', { skip }, async () => {
+  const toRestore = (await call('POST', '/api/reviews', 'admin-author-2', { ...good(), comment: 'กู้คืนได้' })).body.review.id;
+  const toRemove = (await call('POST', '/api/reviews', 'admin-author-2', { ...good(), comment: 'ต้องลบออก' })).body.review.id;
+  const authorDeletedReported = (await call('POST', '/api/reviews', 'admin-author-2', { ...good(), comment: 'เจ้าของลบแล้ว' })).body.review.id;
+
+  assert.equal((await call('POST', `/api/reviews/${toRestore}/report`, 'admin-rep-2', { reason: 'สแปม หรือโฆษณา' })).status, 201);
+  assert.equal((await call('POST', `/api/reviews/${toRestore}/report`, 'admin-rep-3', { reason: 'อื่น ๆ', details: 'ซ้ำ' })).status, 201);
+  assert.equal((await call('POST', `/api/reviews/${toRemove}/report`, 'admin-rep-2', { reason: 'ข้อความหยาบคาย หรือโจมตีบุคคล' })).status, 201);
+  assert.equal((await call('POST', `/api/reviews/${authorDeletedReported}/report`, 'admin-rep-2', { reason: 'ข้อมูลไม่เป็นความจริง' })).status, 201);
+  assert.equal((await call('DELETE', `/api/reviews/${authorDeletedReported}`, 'admin-author-2')).status, 204);
+
+  const queue = await call('GET', '/api/admin/reports', 'mod-1');
+  assert.equal(queue.status, 200);
+  const restoredEntry = queue.body.reviews.find((r) => r.id === toRestore);
+  assert.equal(restoredEntry.reportCount, 2);
+  assert.equal(restoredEntry.ownerDeleted, false);
+  assert.equal('postedOn' in restoredEntry, false);
+  const deletedEntry = queue.body.reviews.find((r) => r.id === authorDeletedReported);
+  assert.equal(deletedEntry.ownerDeleted, true);
+
+  // Restore author-deleted review: reports close and status returns to VISIBLE,
+  // but course page still hides it because authorDeleted is true.
+  const resDeleted = await call('POST', `/api/admin/reviews/${authorDeletedReported}/restore`, 'mod-1');
+  assert.deepEqual([resDeleted.status, resDeleted.body.ownerDeleted], [200, true]);
+  const courseAfter = await call('GET', `/api/courses/${course.id}`, null);
+  assert.ok(!courseAfter.body.reviews.some((r) => r.id === authorDeletedReported));
+
+  // Normal restore puts it back on the course page and marks reports RESOLVED.
+  assert.equal((await call('POST', `/api/admin/reviews/${toRestore}/restore`, 'mod-1')).status, 200);
+  const courseWithRestored = await call('GET', `/api/courses/${course.id}`, null);
+  assert.ok(courseWithRestored.body.reviews.some((r) => r.id === toRestore));
+  assert.equal(await prisma.report.count({ where: { reviewId: toRestore, status: 'OPEN' } }), 0);
+
+  // Same reporter cannot re-report or hide a review a moderator already restored.
+  const sameAgain = await call('POST', `/api/reviews/${toRestore}/report`, 'admin-rep-2', { reason: 'อื่น ๆ' });
+  assert.deepEqual([sameAgain.status, sameAgain.body.hidden, sameAgain.body.alreadyHandled], [200, false, true]);
+  assert.equal(await prisma.report.count({ where: { reviewId: toRestore, status: 'OPEN' } }), 0);
+
+  // A new reporter queues an OPEN report without hiding the restored review.
+  const otherNew = await call('POST', `/api/reviews/${toRestore}/report`, 'admin-rep-4', { reason: 'ข้อมูลไม่เป็นความจริง' });
+  assert.deepEqual([otherNew.status, otherNew.body.hidden], [201, false]);
+  const stillPublic = await call('GET', `/api/courses/${course.id}`, null);
+  assert.ok(stillPublic.body.reviews.some((r) => r.id === toRestore));
+  const reopenedQueue = await call('GET', '/api/admin/reports', 'mod-1');
+  const queuedRestored = reopenedQueue.body.reviews.find((r) => r.id === toRestore);
+  assert.deepEqual([queuedRestored?.status, queuedRestored?.reportCount], ['VISIBLE', 1]);
+  assert.equal((await call('POST', `/api/admin/reviews/${toRestore}/remove`, 'mod-1')).status, 200);
+  assert.equal(await prisma.report.count({ where: { reviewId: toRestore, status: 'OPEN' } }), 0);
+
+  // Concurrent restore vs remove on toRemove: exactly one 200 and one 409.
+  const [resA, resB] = await Promise.all([
+    call('POST', `/api/admin/reviews/${toRemove}/restore`, 'mod-1'),
+    call('POST', `/api/admin/reviews/${toRemove}/remove`, 'mod-2'),
+  ]);
+  assert.deepEqual([resA.status, resB.status].sort((a, b) => a - b), [200, 409]);
+  assert.equal(await prisma.report.count({ where: { reviewId: toRemove, status: 'OPEN' } }), 0);
+});
+
+test('key holders can unmask site reviews with a logged reason, and identity logs stay protected', { skip }, async () => {
+  const reviewId = (await call('POST', '/api/reviews', 'secret-student', { ...good(), comment: 'ทดสอบเปิดดูตัวตน' })).body.review.id;
+  const privatePem = privateKey.export({ type: 'pkcs8', format: 'pem' });
+
+  // Validation: reason required and Padlet reviews have no identity.
+  assert.equal((await call('POST', `/api/admin/reviews/${reviewId}/unmask`, 'key-1', { reason: '   ' })).status, 400);
+  const padlet = await prisma.review.create({
+    data: {
+      courseId: course.id,
+      comment: 'Padlet ไม่มีตัวตน',
+      source: 'PADLET',
+      postedYear: 2565,
+      importKey: 'test-padlet-unmask-1',
+      padletCourse: 'CPE100 Computer Programming',
+    },
+  });
+  assert.equal((await call('POST', `/api/admin/reviews/${padlet.id}/unmask`, 'key-1', { reason: 'ตรวจ' })).status, 400);
+
+  // Key holder unmasks and decrypts offline.
+  const unmask = await call('POST', `/api/admin/reviews/${reviewId}/unmask`, 'mod-key', {
+    reason: '  คำร้องเรียนทางการจากภาควิชา\r\n  ',
+  });
+  assert.equal(unmask.status, 200);
+  assert.deepEqual(decryptSealed(privatePem, unmask.body.sealed), {
+    v: 1,
+    tid: 'tenant',
+    oid: 'secret-student',
+  });
+
+  const logs = await call('GET', '/api/admin/identity-logs', 'key-1');
+  assert.equal(logs.status, 200);
+  assert.ok(logs.body.logs.some(
+    (l) => l.reviewId === reviewId && l.actorOid === 'mod-key' && l.reason === 'คำร้องเรียนทางการจากภาควิชา',
+  ));
+
+  // Author deleting a visible review that was unmasked sets authorDeleted instead of erasing the log.
+  assert.equal((await call('DELETE', `/api/reviews/${reviewId}`, 'secret-student')).status, 204);
+  const kept = await prisma.review.findUnique({ where: { id: reviewId } });
+  assert.equal(kept.authorDeleted, true);
+  assert.equal(await prisma.identityLog.count({ where: { reviewId } }), 1);
+
+  // Even a direct database delete cannot cascade away a review that has an identity log.
+  await assert.rejects(() => prisma.review.delete({ where: { id: reviewId } }));
+  assert.equal(await prisma.identityLog.count({ where: { reviewId } }), 1);
 });

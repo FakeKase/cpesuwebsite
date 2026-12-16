@@ -11,6 +11,7 @@ import Rules from './pages/Rules.jsx';
 import Privacy from './pages/Privacy.jsx';
 import Search from './pages/Search.jsx';
 import ReviewsHome from './pages/ReviewsHome.jsx';
+import Admin from './pages/Admin.jsx';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -36,6 +37,7 @@ export default function App() {
       <Route path="/contact" element={<Contact />} />
       <Route path="/rules" element={<Rules />} />
       <Route path="/privacy" element={<Privacy />} />
+      <Route path="/admin" element={<Admin />} />
       <Route path="*" element={<Placeholder title="ไม่พบหน้านี้" text="ลิงก์อาจไม่ถูกต้อง" />} />
     </Routes>
   );

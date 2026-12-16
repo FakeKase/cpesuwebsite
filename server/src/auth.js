@@ -113,9 +113,18 @@ export function createAuth(options) {
 
   router.get('/me', (req, res) => {
     res.set('Cache-Control', 'no-store');
-    const signedIn = Boolean(open(req, SESSION));
+    const session = open(req, SESSION);
+    const signedIn = Boolean(session);
     const email = signedIn ? open(req, EMAIL)?.email : undefined;
-    res.json({ available, signedIn, ...(email && { email }) });
+    const moderator = signedIn && options.roles?.isModerator(session);
+    const keyHolder = signedIn && options.roles?.isKeyHolder(session);
+    res.json({
+      available,
+      signedIn,
+      ...(email && { email }),
+      ...(moderator && { moderator: true }),
+      ...(keyHolder && { keyHolder: true }),
+    });
   });
 
   router.use('/auth', (req, res, next) =>
