@@ -835,3 +835,29 @@ button.login { border: 0; font-family: inherit; cursor: pointer; }
   .info h2 { font-size: 20px; line-height: 30px; }
   .info section p { font-size: 17px; line-height: 26px; }
 }
+
+/* Search results (M3, M3b, D3) */
+.search-page { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
+.results { flex: 1; width: 100%; padding: 0 var(--side) 32px; }
+.results-bar { display: flex; align-items: center; gap: 12px; padding: 16px 0 4px; }
+.results-bar .back { padding: 0; border: 0; background: none; cursor: pointer; }
+.results-bar .search { flex: 1; }
+.filters { display: flex; gap: 8px; overflow-x: auto; margin: 0 calc(-1 * var(--side)); padding: 10px var(--side); scrollbar-width: none; }
+.filter { position: relative; display: flex; flex: none; align-items: center; border-radius: 10px; background: var(--tile); }
+.filter select { appearance: none; max-width: 200px; border: 0; border-radius: inherit; background: transparent; color: var(--ink); font: 500 14px/22px 'Prompt', sans-serif; padding: 7px 28px 7px 12px; cursor: pointer; }
+.filter select:disabled { color: var(--muted); opacity: 0.6; cursor: default; }
+.filter img { position: absolute; right: 10px; pointer-events: none; }
+.filter-on { background: #e8ebf7; }
+.results-count { margin: 4px 0 10px; font-size: 14px; line-height: 22px; color: var(--muted); }
+.course-tag { margin-left: 4px; padding: 0 6px; border-radius: 6px; background: var(--tile); font-size: 12px; line-height: 20px; }
+.no-results { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-top: 24px; }
+.no-results h2 { margin: 0; font-size: 20px; line-height: 30px; }
+.no-results p { margin: 0; color: var(--muted); font-size: 15px; line-height: 24px; }
+.no-results button { padding: 8px 0; border: 0; background: none; color: var(--blue); font: 500 15px/24px 'Prompt', sans-serif; cursor: pointer; }
+
+@media (min-width: 1024px) {
+  .results { max-width: 800px; margin: 0 auto; padding: 32px 0 48px; }
+  .results-bar .back { display: none; }
+  .filters { margin: 0; padding: 12px 0; }
+}
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
