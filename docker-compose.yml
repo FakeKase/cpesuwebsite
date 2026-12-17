@@ -21,7 +21,7 @@ services:
     environment:
       DATABASE_URL: postgres://cpesu:${POSTGRES_PASSWORD}@db:5432/cpesu
       # Contact form (#13): see .env.example. Empty means not set up.
-      CONTACT_TO: ${CONTACT_TO:-studentunion@cpe.kmutt.ac.th}
+      CONTACT_TO: ${CONTACT_TO:-}
       CONTACT_FROM: ${CONTACT_FROM:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-587}
