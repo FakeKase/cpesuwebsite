@@ -243,3 +243,59 @@ If the department's own web server does HTTPS:
   Without it every visitor shares one contact-form limit.
 - Umami listens on `127.0.0.1:3001` only. If their web server is on another
   machine, change that port line in `docker-compose.yml` with them.
+
+## On Coolify
+
+Instead of the steps above, the site can run on [Coolify](https://coolify.io),
+with a staging copy next to production. GitHub builds the image and Coolify runs
+it:
+
+- Every commit to `main` that passes CI is built, pushed to
+  `ghcr.io/fakekase/cpesuwebsite:latest`, and deployed to staging
+  (`.github/workflows/staging.yml`).
+- **Actions → Release → Run workflow** tags that image `production` and deploys
+  production (`.github/workflows/release.yml`).
+
+Coolify uses `docker-compose.coolify.yml`, not `docker-compose.yml`. It has no
+Caddy and no host ports, since Coolify's own proxy does HTTPS.
+
+### Setup
+
+1. **Image access.** The GHCR package is private by default. Either make it
+   public (Package settings on GitHub), or on the Coolify server run
+   `docker login ghcr.io` with a GitHub token that has `read:packages`.
+2. **Two resources**, staging and production. Each one is a Docker Compose
+   resource from this repo, branch `main`, with compose file
+   `/docker-compose.coolify.yml`.
+3. **Environment variables**, in each resource. They are the same as in
+   "Basic settings" and the steps after it, except:
+
+   | Variable | Staging | Production |
+   | --- | --- | --- |
+   | `IMAGE_TAG` | `latest` | `production` |
+   | `COMPOSE_PROFILES` | empty | `stats,backup` |
+   | `BASE_URL` | the staging address | `https://cpesu.com` |
+
+   Leave out `APP_BIND`, `SITE_DOMAIN` and `STATS_DOMAIN`. `TRUST_PROXY` is
+   already 1. Use a separate `POSTGRES_PASSWORD`, `SESSION_SECRET` and Microsoft
+   redirect URI for staging, and send its contact mail to a test inbox.
+4. **Domains.** In production, give the `app` service `https://cpesu.com:3000`
+   and the `umami` service `https://stats.cpesu.com:3000`. The port tells
+   Coolify's proxy which container port to use. Give staging's `app` its own
+   address.
+5. **Deploy webhooks.** In GitHub, under Settings → Secrets and variables →
+   Actions, add:
+   - `COOLIFY_TOKEN`: a Coolify API token with deploy permission.
+   - `COOLIFY_STAGING_WEBHOOK` and `COOLIFY_PRODUCTION_WEBHOOK`: each resource's
+     deploy webhook URL, from its Webhooks page.
+6. **First deploy**, then once in each new database, from the Coolify terminal:
+   - in `db`: `createdb -U cpesu umami` (production only)
+   - in `app`: `npm --prefix server run db:import-courses` and
+     `npm --prefix server run db:import-padlet`
+7. **Backups** (production). In the `backup` terminal, run `rclone config` as in
+   "Backups". The config is saved in the `rclone-config` volume, so it survives
+   redeploys. Then restart `backup` and check that its log says `backup: done`.
+
+Coolify's documentation doesn't say whether it honours `COMPOSE_PROFILES`. After
+the first staging deploy, check that `umami` and `backup` did not start. If they
+did, staging needs its own compose file without them.
