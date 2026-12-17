@@ -62,7 +62,9 @@ services:
     # Cloudflare stops supporting old versions, so take the newest each deploy.
     pull_policy: always
     restart: unless-stopped
-    command: tunnel --no-autoupdate run
+    # HTTP/2 over TCP, not QUIC: the QUIC handshake to the edge fails here
+    # with "tls: no application protocol".
+    command: tunnel --no-autoupdate --protocol http2 run
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?}
     depends_on:
