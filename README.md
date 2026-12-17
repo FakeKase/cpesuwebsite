@@ -78,6 +78,15 @@ The app applies new database migrations each time it starts.
 
 Open http://localhost:3000 for the site; http://localhost:3000/api/health should return `"db":"ok"`. Stop with `Ctrl+C`; add `-v` to `docker compose down` to wipe the database.
 
+A new database has no courses. Load the course list and the Padlet reviews once:
+
+```bash
+docker compose exec app npm --prefix server run db:import-courses
+docker compose exec app npm --prefix server run db:import-padlet
+```
+
+For the real server (HTTPS, visitor counting, backups, rolling back), see [docs/deploy.md](docs/deploy.md).
+
 ### Sign-in (Microsoft, KMUTT accounts only)
 
 Sign-in is off, and the login button hidden, until these settings are in `.env`. `.env.example` lists them.

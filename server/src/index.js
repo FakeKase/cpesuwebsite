@@ -71,10 +71,26 @@ app.use('/api', createAdmin({ prisma, sessionOf: auth.sessionOf, roles }));
 // Unknown API routes answer with JSON, not the React page.
 app.use('/api', (req, res) => res.status(404).json({ error: 'not found' }));
 
+// Visitor counting (#20, WS-3): Umami, which sets no cookies. The script goes
+// into the page only when both settings are set and look right.
+function statsTag(src = process.env.UMAMI_SCRIPT_URL, id = process.env.UMAMI_WEBSITE_ID) {
+  if (!src && !id) return '';
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const url = URL.canParse(src ?? '') ? new URL(src) : null;
+  if (url?.protocol !== 'https:' || !UUID.test(id ?? '')) {
+    console.log('Visitor counting is off. Check: UMAMI_SCRIPT_URL (https://...), UMAMI_WEBSITE_ID');
+    return '';
+  }
+  console.log('Visitor counting is on.');
+  return `<script defer src="${url.href.replaceAll('"', '%22')}" data-website-id="${id}"></script>`;
+}
+
 // Serve the built React app, and send unknown paths to it (client-side routing).
 if (fs.existsSync(dist)) {
-  app.use(express.static(dist));
-  app.use((req, res) => res.sendFile(path.join(dist, 'index.html')));
+  const page = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+    .replace('</head>', `${statsTag()}</head>`);
+  app.use(express.static(dist, { index: false }));
+  app.use((req, res) => res.type('html').send(page));
 }
 
 app.listen(port, () => console.log(`Listening on http://localhost:${port}`));
