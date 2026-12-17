@@ -24,3 +24,6 @@ __pycache__/
 
 # Review keys (#15): the private key must never be committed
 *.pem
+
+# Backup upload settings (#20): rclone.conf holds the Google Drive token
+deploy/rclone/

@@ -58,6 +58,15 @@ jobs:
           npm --prefix server run migrate
           npm --prefix server test
 
+      # The server-only extras (#20): check the settings and build the backup image.
+      - name: Check the deploy services
+        env:
+          POSTGRES_PASSWORD: test
+          COMPOSE_PROFILES: proxy,stats,backup
+        run: |
+          docker compose config --quiet
+          docker compose build backup
+
       # Builds the image, then checks the server starts and reaches its database.
       - name: Start the site with Docker Compose
         env:

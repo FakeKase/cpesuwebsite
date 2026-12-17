@@ -1,6 +1,7 @@
 services:
   db:
     image: postgres:16-alpine
+    restart: unless-stopped
     environment:
       POSTGRES_USER: cpesu
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -9,6 +10,8 @@ services:
       - "127.0.0.1:5432:5432" # this computer only
     volumes:
       - db-data:/var/lib/postgresql/data
+      # Creates Umami's database on a new volume (#20).
+      - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U cpesu"]
       interval: 5s
@@ -16,8 +19,11 @@ services:
 
   app:
     build: .
+    restart: unless-stopped
     ports:
-      - "3000:3000"
+      # Behind the Caddy proxy, set APP_BIND=127.0.0.1 so plain http://...:3000
+      # isn't reachable from outside.
+      - "${APP_BIND:-0.0.0.0}:3000:3000"
     environment:
       DATABASE_URL: postgres://cpesu:${POSTGRES_PASSWORD}@db:5432/cpesu
       # Contact form (#13): see .env.example. Empty means not set up.
@@ -28,6 +34,9 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       TRUST_PROXY: ${TRUST_PROXY:-}
+      # Visitor counting (#20, WS-3): see docs/deploy.md. Empty means off.
+      UMAMI_SCRIPT_URL: ${UMAMI_SCRIPT_URL:-}
+      UMAMI_WEBSITE_ID: ${UMAMI_WEBSITE_ID:-}
       # Reviews (#15): see .env.example.
       REVIEW_PUBLIC_KEY: ${REVIEW_PUBLIC_KEY:-}
       AUTHOR_REF_SECRET: ${AUTHOR_REF_SECRET:-}
@@ -41,5 +50,66 @@ services:
       db:
         condition: service_healthy
 
+  # The services below run only when named in COMPOSE_PROFILES (see
+  # .env.example and docs/deploy.md), so local runs and CI skip them.
+
+  # HTTPS in front of the app and Umami. Leave the "proxy" profile off if the
+  # department's own web server does HTTPS.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [proxy]
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:-}
+      STATS_DOMAIN: ${STATS_DOMAIN:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+
+  # Visitor counting without cookies (WS-3), at STATS_DOMAIN.
+  umami:
+    image: ghcr.io/umami-software/umami:3
+    profiles: [stats]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3001:3000" # this computer only; Caddy reaches it inside Docker
+    environment:
+      DATABASE_URL: postgres://cpesu:${POSTGRES_PASSWORD}@db:5432/umami
+      APP_SECRET: ${UMAMI_APP_SECRET:-}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Nightly encrypted backups, copied off the server (WS-7).
+  backup:
+    build: deploy/backup
+    profiles: [backup]
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: cpesu
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_DATABASES: cpesu umami
+      BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT:-}
+      BACKUP_REMOTE: ${BACKUP_REMOTE:-}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-29}
+      BACKUP_AT: ${BACKUP_AT:-03:00}
+      TZ: Asia/Bangkok
+    volumes:
+      # rclone.conf, made with "rclone config". Never committed.
+      - ./deploy/rclone:/config/rclone
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,19 @@
+# HTTPS in front of the app and Umami (#20). Caddy gets and renews the
+# certificates itself, once DNS for both names points at this server and
+# ports 80 and 443 are open. See docs/deploy.md.
+
+{$SITE_DOMAIN} {
+	# Contact form attachments are up to 10 MB in total.
+	request_body {
+		max_size 11MB
+	}
+	reverse_proxy app:3000
+}
+
+www.{$SITE_DOMAIN} {
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$STATS_DOMAIN} {
+	reverse_proxy umami:3000
+}
