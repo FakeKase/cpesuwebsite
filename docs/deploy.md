@@ -306,6 +306,6 @@ open port, and Cloudflare does HTTPS. The `cpesu.com` DNS must be on Cloudflare.
    "Backups". The config is saved in the `rclone-config` volume, so it survives
    redeploys. Then restart `backup` and check that its log says `backup: done`.
 
-Coolify's documentation doesn't say whether it honours `COMPOSE_PROFILES`. After
-the first staging deploy, check that `umami` and `backup` did not start. If they
-did, staging needs its own compose file without them.
+`COMPOSE_PROFILES` works as on a plain server: Coolify writes it to the `.env`
+file that Compose reads
+([coolify#6395](https://github.com/coollabsio/coolify/issues/6395)).
