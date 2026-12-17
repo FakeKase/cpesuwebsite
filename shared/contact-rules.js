@@ -1,7 +1,8 @@
 // Rules for the Contact form (#13), shared by the page and the server so both
 // check the same way. Plain JavaScript with no imports, so both can load it.
 
-export const TOPICS = ['ทั่วไป', 'รีวิววิชา', 'อื่น ๆ'];
+export const DOCUMENT_TOPIC = 'ส่งเอกสาร';
+export const TOPICS = ['ทั่วไป', DOCUMENT_TOPIC, 'รีวิววิชา', 'อื่น ๆ'];
 export const MAX_MESSAGE = 5000;
 export const MAX_EMAIL = 254;
 

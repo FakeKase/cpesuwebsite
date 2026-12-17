@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import SiteNav from '../components/SiteNav.jsx';
 import backIcon from '../assets/icons/back.svg';
 import downIcon from '../assets/icons/down.svg';
-import { TOPICS, MAX_MESSAGE, isEmail, isKmuttEmail, cleanMessage } from '../../../shared/contact-rules.js';
+import { DOCUMENT_TOPIC, TOPICS, MAX_MESSAGE, isEmail, isKmuttEmail, cleanMessage } from '../../../shared/contact-rules.js';
 
 // Contact us (#13, CO-1 to CO-4). Figma: M8, M8b (phone), D8 (desktop).
 // Sends to /api/contact, which emails the union inbox with Reply set to the student.
@@ -53,6 +53,7 @@ const SERVER_FIELD = {
 
 // Other server answers, shown above the send button.
 const ERRORS = {
+  'attachment required': 'กรุณาแนบไฟล์อย่างน้อย 1 ไฟล์',
   'too many files': `แนบได้สูงสุด ${MAX_FILES} ไฟล์`,
   'files too large': 'ไฟล์รวมกันต้องไม่เกิน 10 MB',
   'bad file type': 'แนบได้เฉพาะไฟล์ PDF, JPG หรือ PNG',
@@ -92,6 +93,7 @@ export default function Contact() {
   // clears as soon as it's fixed but nothing new appears mid-typing.
   const onChange = (field) => (e) => {
     setters[field](e.target.value);
+    if (field === 'topic' && error === ERRORS['attachment required']) setError('');
     if (checks[field]?.error || checks[field]?.warning || field === 'topic') {
       setCheck(field, check(field, e.target.value));
     }
@@ -156,6 +158,10 @@ export default function Contact() {
     const first = FIELDS.find((f) => results[f].error);
     if (first) {
       refs[first].current.focus();
+      return;
+    }
+    if (topic === DOCUMENT_TOPIC && files.length === 0) {
+      setError(ERRORS['attachment required']);
       return;
     }
     const form = new FormData(e.currentTarget);
@@ -244,7 +250,7 @@ export default function Contact() {
             </div>
 
             <div className="field">
-              <span className="label" id="c-files-label">ไฟล์แนบ (ไม่บังคับ)</span>
+              <span className="label" id="c-files-label">ไฟล์แนบ {topic === DOCUMENT_TOPIC ? '(อย่างน้อย 1 ไฟล์)' : '(ไม่บังคับ)'}</span>
               {files.length < MAX_FILES && (
                 <button type="button" className="add-file" aria-describedby="c-files-hint"
                   onClick={() => picker.current.click()}>

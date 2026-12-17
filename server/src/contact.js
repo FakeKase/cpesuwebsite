@@ -5,7 +5,7 @@
 import express from 'express';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
-import { TOPICS, MAX_MESSAGE, isEmail, cleanMessage } from '../../shared/contact-rules.js';
+import { DOCUMENT_TOPIC, TOPICS, MAX_MESSAGE, isEmail, cleanMessage } from '../../shared/contact-rules.js';
 
 const MAX_FILES = 3;
 const MAX_TOTAL = 10 * 1024 * 1024; // 10 MB for all files together
@@ -116,6 +116,7 @@ contact.post('/', (req, res, next) => {
   if (message.length > MAX_MESSAGE) return fail(res, 400, 'message too long');
 
   const files = req.files ?? [];
+  if (topic === DOCUMENT_TOPIC && !files.length) return fail(res, 400, 'attachment required');
   if (files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL) return fail(res, 413, 'files too large');
   const attachments = [];
   for (const f of files) {
