@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
-import { SHOW_LOGIN } from '../config.js';
 import SignInSheet from './SignInSheet.jsx';
 
 // The orange login button, or the avatar and its menu when signed in (#14).
 // Figma: M1c, M2c, D2c. Shows nothing until the server says sign-in works.
 // A page with two of these sets reportProblem={false} on one, so a failed
-// sign-in opens one pop-up and not two.
+// sign-in opens one pop-up and not two. Read-only (#23) hides it, except
+// where `staff` is set: /admin, so moderators can still sign in and out.
 // The last answer from /api/me, so the button doesn't blink on each page.
 let lastMe = null;
 
-export default function AuthButton({ reportProblem = true }) {
+export default function AuthButton({ reportProblem = true, staff = false }) {
   const [me, setMe] = useState(lastMe);
   const [params, setParams] = useSearchParams();
   // Microsoft sends people back with ?signin=not-kmutt or ?signin=failed.
@@ -21,7 +21,6 @@ export default function AuthButton({ reportProblem = true }) {
   const { pathname, search } = useLocation();
 
   useEffect(() => {
-    if (!SHOW_LOGIN) return;
     fetch('/api/me')
       .then((r) => (r.ok ? r.json() : null))
       .then((answer) => { lastMe = answer; setMe(answer); })
@@ -51,7 +50,7 @@ export default function AuthButton({ reportProblem = true }) {
     };
   }, [menu]);
 
-  if (!SHOW_LOGIN || !me?.available) return null;
+  if (!me?.available || (me.readOnly && !staff)) return null;
 
   async function signOut() {
     await fetch('/api/auth/logout', { method: 'POST' });

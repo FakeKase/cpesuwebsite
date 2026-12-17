@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
+import { canWrite } from '../account.js';
 import AuthButton from '../components/AuthButton.jsx';
 import { DeleteDialog, OwnActions } from '../components/OwnReview.jsx';
 import SiteNav from '../components/SiteNav.jsx';
@@ -75,6 +76,8 @@ export default function MyReviews() {
     body = <p className="hint">กำลังโหลด…</p>;
   } else if (!me.available) {
     body = <p className="lead">ระบบรีวิวยังไม่เปิด</p>;
+  } else if (me.readOnly && !me.signedIn) {
+    body = <p className="lead">ระบบเขียนรีวิวปิดชั่วคราว</p>;
   } else if (!me.signedIn) {
     body = (
       <div className="sent">
@@ -115,7 +118,7 @@ export default function MyReviews() {
               {STATUS[r.status] && <span className="status-tag">{STATUS[r.status]}</span>}
             </div>
             <p className="review-text">{r.comment}</p>
-            <OwnActions review={r} onDelete={setConfirm} />
+            <OwnActions review={r} onDelete={setConfirm} canEdit={canWrite(me)} />
           </li>
         ))}
       </ul>
@@ -136,7 +139,7 @@ export default function MyReviews() {
         </div>
         {body}
         {/* Not in M11. This page has no menu on phones, so it is the way on. */}
-        {me?.signedIn && reviews?.length > 0 && (
+        {canWrite(me) && me.signedIn && reviews?.length > 0 && (
           <div className="fixed-button">
             <Link className="button" to="/reviews/write">เขียนรีวิว</Link>
           </div>

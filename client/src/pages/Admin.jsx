@@ -144,7 +144,7 @@ export default function Admin() {
         </Link>
         <span className="admin-tag">ผู้ดูแล</span>
         <div className="admin-spacer" />
-        <AuthButton />
+        <AuthButton staff />
       </header>
 
       <main className="admin-main">

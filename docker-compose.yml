@@ -37,6 +37,11 @@ services:
       MICROSOFT_CLIENT_ID: ${MICROSOFT_CLIENT_ID:-}
       MICROSOFT_CLIENT_SECRET: ${MICROSOFT_CLIENT_SECRET:-}
       SESSION_SECRET: ${SESSION_SECRET:-}
+      # Moderation (#17): see .env.example. Empty means nobody can moderate.
+      MODERATOR_OIDS: ${MODERATOR_OIDS:-}
+      KEY_HOLDER_OIDS: ${KEY_HOLDER_OIDS:-}
+      # Read-only launch (#23): 1 turns posting, editing and reporting off.
+      READ_ONLY: ${READ_ONLY:-}
     depends_on:
       db:
         condition: service_healthy
