@@ -47,15 +47,25 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/documents', documents);
 app.use('/api/contact', contact);
 app.use('/api/courses', courses);
+// Read-only launch (#23): READ_ONLY=1 hides login, writing and reporting, and
+// the server refuses them. Moderators can still sign in at /admin.
+const readOnly = /^(1|true|yes|on)$/i.test(process.env.READ_ONLY ?? '');
+if (readOnly) console.log('Read-only: posting, editing and reporting are off.');
 const signIn = authOptions();
 const missing = problems(signIn);
 console.log(missing.length ? `Sign-in is off. Check: ${missing.join(', ')}` : 'Sign-in is on.');
 const roles = createRoles();
-const auth = createAuth({ ...signIn, roles });
+console.log(`Moderators: ${roles.moderatorCount}, key holders: ${roles.keyHolderCount}.`);
+const auth = createAuth({ ...signIn, roles, readOnly });
 app.use('/api', auth);
 const identity = createIdentity();
 console.log(identity.available ? 'Reviews are on.' : `Posting reviews is off. Check: ${identity.problems.join(', ')}`);
-app.use('/api', createReviews({ prisma, sessionOf: auth.sessionOf, identity }));
+// One report hides a review until a moderator decides (MP-1), so reporting
+// without a moderator would hide reviews for good.
+if (!readOnly && identity.available && !missing.length && !roles.moderatorCount) {
+  console.warn('Warning: no MODERATOR_OIDS. Reported reviews stay hidden until one is set.');
+}
+app.use('/api', createReviews({ prisma, sessionOf: auth.sessionOf, identity, readOnly }));
 app.use('/api', createAdmin({ prisma, sessionOf: auth.sessionOf, roles }));
 
 // Unknown API routes answer with JSON, not the React page.

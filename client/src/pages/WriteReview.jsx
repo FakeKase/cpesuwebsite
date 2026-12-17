@@ -29,6 +29,7 @@ const SERVER = {
 const ERRORS = {
   'too many reviews': 'คุณโพสต์รีวิวบ่อยเกินไป กรุณาลองใหม่ภายหลัง',
   'reviews not set up': 'ระบบเขียนรีวิวยังไม่เปิด',
+  'read only': 'ระบบเขียนรีวิวปิดชั่วคราว',
   removed: 'รีวิวนี้ถูกผู้ดูแลลบแล้ว จึงแก้ไขไม่ได้',
   'bad term': 'กรุณาเลือกเทอมที่เรียน',
   'bad lecturer': 'กรุณาเลือกอาจารย์ใหม่',
@@ -198,6 +199,8 @@ export default function WriteReview({ mode = 'new' }) {
     body = <p className="hint">กำลังโหลด…</p>;
   } else if (!me.available) {
     body = <p className="lead">ระบบเขียนรีวิวยังไม่เปิด</p>;
+  } else if (me.readOnly) {
+    body = <p className="lead">ระบบเขียนรีวิวปิดชั่วคราว</p>;
   } else if (!me.signedIn) {
     body = (
       <div className="sent">

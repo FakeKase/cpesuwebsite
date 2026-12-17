@@ -120,6 +120,7 @@ export function createAuth(options) {
     const keyHolder = signedIn && options.roles?.isKeyHolder(session);
     res.json({
       available,
+      ...(options.readOnly && { readOnly: true }),
       signedIn,
       ...(email && { email }),
       ...(moderator && { moderator: true }),

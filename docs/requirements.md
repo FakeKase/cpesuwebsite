@@ -67,7 +67,7 @@ Version 1 scope, as of 16 December 2026. All items below were confirmed by the p
 
 ## Read-only fallback
 
-If posting or moderation isn't ready on 26 December 2026, version 1 launches with course pages, search, imported reviews, Documents and Contact us. The login button, avatar and report links are hidden. Posting opens once sign-in, reporting and moderation work.
+If posting or moderation isn't ready on 26 December 2026, version 1 launches with course pages, search, imported reviews, Documents and Contact us. The login button, avatar and report links are hidden, except on `/admin`, where moderators can still sign in to clear reports made before the switch. Posting opens once sign-in, reporting and moderation work.
 
 ## Later
 

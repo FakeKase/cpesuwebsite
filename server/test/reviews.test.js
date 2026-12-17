@@ -66,6 +66,7 @@ before(async () => {
   app.use('/api', createReviews({ prisma, sessionOf, identity }));
   app.use('/api', createAdmin({ prisma, sessionOf, roles }));
   app.use('/off', createReviews({ prisma, sessionOf, identity: createIdentity({}) }));
+  app.use('/ro', createReviews({ prisma, sessionOf, identity, readOnly: true }));
   server = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
   base = `http://localhost:${server.address().port}`;
 });
@@ -97,6 +98,27 @@ test('posting needs sign-in, and the keys', { skip }, async () => {
   assert.equal((await call('POST', '/api/reviews', null, good())).status, 401);
   assert.equal((await call('POST', '/off/reviews', 'alice', good())).status, 503);
   assert.equal((await call('GET', '/api/reviews/mine', null)).status, 401);
+});
+
+test('read-only refuses posts, edits and reports, but not deleting or withdrawing', { skip }, async () => {
+  assert.equal((await call('POST', '/ro/reviews', 'ro-alice', good())).status, 503);
+  const own = (await call('POST', '/api/reviews', 'ro-alice', good())).body.review.id;
+  const other = (await call('POST', '/api/reviews', 'ro-bob', good())).body.review.id;
+  const patched = await call('PATCH', `/ro/reviews/${own}`, 'ro-alice', { ...good(), rating: 1 });
+  assert.deepEqual([patched.status, patched.body], [503, { error: 'read only' }]);
+  assert.equal((await call('POST', `/ro/reviews/${other}/report`, 'ro-alice', { reason: 'อื่น ๆ' })).status, 503);
+  assert.equal((await prisma.review.findUnique({ where: { id: other } })).status, 'VISIBLE');
+  assert.equal((await call('GET', '/ro/reviews/mine', 'ro-alice')).status, 200);
+  assert.equal((await call('DELETE', `/ro/reviews/${own}`, 'ro-alice')).status, 204);
+
+  // A report made before read-only can still be withdrawn, and withdrawing the
+  // last open one shows the review again.
+  assert.equal((await call('POST', `/api/reviews/${other}/report`, 'ro-alice', { reason: 'อื่น ๆ' })).status, 201);
+  assert.equal((await prisma.review.findUnique({ where: { id: other } })).status, 'HIDDEN');
+  const withdrawn = await call('DELETE', `/ro/reviews/${other}/report`, 'ro-alice');
+  assert.deepEqual([withdrawn.status, withdrawn.body.restored], [200, true]);
+  assert.equal((await prisma.review.findUnique({ where: { id: other } })).status, 'VISIBLE');
+  await call('DELETE', `/api/reviews/${other}`, 'ro-bob');
 });
 
 test('a posted review is visible at once and its author is sealed', { skip }, async () => {

@@ -67,7 +67,9 @@ async function readReview(prisma, body, courseId) {
 }
 
 // sessionOf(req) gives { tid, oid } or null. identity is from identity.js.
-export function createReviews({ prisma, sessionOf, identity }) {
+// readOnly (#23) refuses new reviews, edits and new reports. Deleting your own
+// review and withdrawing your own report still work.
+export function createReviews({ prisma, sessionOf, identity, readOnly = false }) {
   const router = express.Router();
   router.use(express.json({ limit: '32kb' }));
 
@@ -106,6 +108,11 @@ export function createReviews({ prisma, sessionOf, identity }) {
     next();
   }
 
+  function writable(req, res, next) {
+    if (readOnly) return fail(res, 503, 'read only');
+    next();
+  }
+
   // Async errors: log the code only, never the request.
   const safe = (handler) => async (req, res, next) => {
     try {
@@ -123,7 +130,7 @@ export function createReviews({ prisma, sessionOf, identity }) {
 
   // --- Reviews
 
-  router.post('/reviews', signedIn, safe(async (req, res) => {
+  router.post('/reviews', writable, signedIn, safe(async (req, res) => {
     const ref = res.locals.ref;
     const slot = postLimiter.takeSlot(ref); // before any await
     if (!slot) return fail(res, 429, 'too many reviews');
@@ -205,7 +212,7 @@ export function createReviews({ prisma, sessionOf, identity }) {
     });
   }
 
-  router.patch('/reviews/:id', signedIn, safe(async (req, res) => {
+  router.patch('/reviews/:id', writable, signedIn, safe(async (req, res) => {
     const review = await own(req, res);
     if (!review) return fail(res, 404, 'not found');
     // A moderator removed it: the author can no longer change it.
@@ -256,7 +263,7 @@ export function createReviews({ prisma, sessionOf, identity }) {
 
   // --- Reports (#16, MP-1, MP-2)
 
-  router.post('/reviews/:id/report', signedIn, safe(async (req, res) => {
+  router.post('/reviews/:id/report', writable, signedIn, safe(async (req, res) => {
     if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
     const reason = req.body?.reason;
     if (!isReportReason(reason)) return fail(res, 400, 'bad reason');

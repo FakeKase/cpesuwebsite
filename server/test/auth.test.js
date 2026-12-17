@@ -173,6 +173,15 @@ test('without settings, sign-in is off', async (t) => {
   assert.equal((await get(`${url}/api/auth/login`)).status, 503);
 });
 
+test('read-only shows on /api/me', async (t) => {
+  const app = express();
+  app.use('/api', createAuth({ readOnly: true }));
+  const server = await listen(app);
+  t.after(() => server.close());
+  const url = `http://localhost:${server.address().port}`;
+  assert.deepEqual(await (await get(`${url}/api/me`)).json(), { available: false, readOnly: true, signedIn: false });
+});
+
 test('never returns to another site when Microsoft is unreachable', async (t) => {
   const app = express();
   const server = await listen(app);

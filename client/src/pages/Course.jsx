@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { DeleteDialog, OwnActions } from '../components/OwnReview.jsx';
 import ReportSheet from '../components/ReportSheet.jsx';
+import { canWrite } from '../account.js';
 import SignInSheet from '../components/SignInSheet.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import { CAME_FROM_HERE, takeMessage } from '../history.js';
@@ -352,6 +353,9 @@ export default function Course() {
   );
   const reviewItems = buildReviewItems(filteredReviews, reportedEntries, lecturerId);
   const showReviewSection = course ? course.reviewCount > 0 || visibleReported.length > 0 : false;
+  // Write and report only once /api/me says it's open (#23), so a read-only
+  // site never shows the buttons, not even for a moment.
+  const writable = canWrite(me);
 
   return (
     <div className="page course-page">
@@ -514,7 +518,7 @@ export default function Course() {
                                   )}
                                 </div>
 
-                                {!mine.has(r.id) && (
+                                {writable && !mine.has(r.id) && (
                                   <div className="review-more-wrap" ref={menuFor === r.id ? menuRef : null}>
                                     <button
                                       type="button"
@@ -569,7 +573,7 @@ export default function Course() {
                               </p>
 
                               {mine.has(r.id) && (
-                                <OwnActions review={{ ...r, status: 'VISIBLE' }} onDelete={setConfirm} />
+                                <OwnActions review={{ ...r, status: 'VISIBLE' }} onDelete={setConfirm} canEdit={writable} />
                               )}
                             </div>
                           </li>
@@ -581,15 +585,19 @@ export default function Course() {
               ) : (
                 <section className="course-invite">
                   <h2>ยังไม่มีใครรีวิววิชานี้</h2>
-                  <p>เคยเรียนแล้ว? เขียนสั้น ๆ 2–3 บรรทัด ก็ช่วยรุ่นน้องได้</p>
-                  <Link className="course-cta course-cta-empty" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
-                    เขียนรีวิวแรก
-                  </Link>
+                  {writable && (
+                    <>
+                      <p>เคยเรียนแล้ว? เขียนสั้น ๆ 2–3 บรรทัด ก็ช่วยรุ่นน้องได้</p>
+                      <Link className="course-cta course-cta-empty" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
+                        เขียนรีวิวแรก
+                      </Link>
+                    </>
+                  )}
                 </section>
               )}
             </div>
 
-            {(showReviewSection || similarCourses.length > 0) && (
+            {(showReviewSection ? writable : similarCourses.length > 0) && (
               <aside className="course-col-side">
                 {showReviewSection ? (
                   <div className="course-side-card">
@@ -646,7 +654,7 @@ export default function Course() {
         )}
       </main>
 
-      {status === 'ok' && course && showReviewSection && (
+      {status === 'ok' && course && showReviewSection && writable && (
         <div className="course-fixed-bar">
           <Link className="course-cta" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
             เขียนรีวิว
