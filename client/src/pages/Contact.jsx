@@ -17,9 +17,9 @@ const EXTS = ['pdf', 'jpg', 'jpeg', 'png'];
 // doesn't stop the message from being sent.
 const FIELD_TEXT = {
   emailEmpty: 'กรุณาใส่อีเมลของคุณ',
-  emailBad: 'รูปแบบอีเมลไม่ถูกต้อง เช่น name@mail.kmutt.ac.th',
-  emailNotKmutt: 'อีเมลนี้ไม่ใช่อีเมล KMUTT ยังส่งได้ตามปกติ',
-  topicEmpty: 'กรุณาเลือกเรื่อง',
+  emailBad: 'รูปแบบอีเมลไม่ถูกต้อง เช่น name.sur@mail.kmutt.ac.th',
+  emailNotKmutt: 'อีเมลนี้ไม่ใช่อีเมล KMUTT แต่ยังส่งได้ตามปกติ',
+  topicEmpty: 'กรุณาเลือกหัวข้อ',
   messageEmpty: 'กรุณาพิมพ์ข้อความ',
   messageLong: 'ข้อความยาวเกินไป กรุณาย่อให้ไม่เกิน 5,000 ตัวอักษร',
 };
@@ -117,7 +117,7 @@ export default function Contact() {
   const showCounter = length >= COUNTER_FROM;
 
   useEffect(() => {
-    document.title = 'ติดต่อเรา · CPE Student Union';
+    document.title = 'ติดต่อเรา CPE Student Union';
     return () => {
       document.title = 'CPE Student Union';
     };
