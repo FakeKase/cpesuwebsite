@@ -134,7 +134,13 @@ only the public key, so it can write backups but not read them.
 
 The job backs up once when it starts, then every night at 03:00 Thai time. It
 keeps 29 days of copies, so deleted data leaves backups within 30 days, as the
-privacy page promises.
+privacy page promises. A copy's age comes from the date in its name
+(`cpesu-2026-12-17_0300.dump.age`), not from the time Google Drive reports, and
+only files named that way are deleted. Anything else in the folder is left alone.
+
+If the database can't be reached or the upload fails, the run fails, and the
+`backup` container shows as unhealthy until the next good run. A database that
+doesn't exist yet (`umami`, before visitor counting is set up) is skipped.
 
 ### 8. Start
 
@@ -198,7 +204,7 @@ their own computer, so the private key never touches the server:
 | --- | --- |
 | Update the site | `git pull && docker compose up -d --build`. Migrations run when the app starts. |
 | See what happened | `docker compose logs --tail 100 app` (or `backup`, `caddy`) |
-| Check backups | `docker compose ps`: `backup` turns unhealthy when the last good backup is over 26 hours old. |
+| Check backups | `docker compose ps`: `backup` turns unhealthy when the last run failed, or the last good backup is over 26 hours old. `docker compose logs backup` shows why. |
 | Read-only (#23) | `READ_ONLY=1` in `.env`, then `docker compose up -d app`. Login, writing and reporting are hidden and refused, and moderators can still use `/admin`. Remove it the same way. |
 | Add a moderator | Add their object ID to `MODERATOR_OIDS`, then `docker compose up -d app`. |
 | End every sign-in | Change `SESSION_SECRET`, then `docker compose up -d app`. |
