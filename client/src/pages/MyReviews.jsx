@@ -95,7 +95,7 @@ export default function MyReviews() {
           </svg>
         </span>
         <h2>ยังไม่มีรีวิว</h2>
-        <p>รีวิวแรกของคุณช่วยรุ่นน้องได้เยอะ</p>
+        <p>รีวิวแรกของคุณจะช่วยรุ่นน้องได้เยอะเลย!</p>
         {/* The course picker, until #21 builds the all-courses page. */}
         <Link className="button" to="/reviews/all">ดูวิชาทั้งหมด</Link>
       </div>
