@@ -5,8 +5,8 @@
 # Differences from docker-compose.yml:
 # - app runs the image the GitHub workflows push, by IMAGE_TAG (latest on
 #   staging, production on production), instead of building here.
-# - No host ports and no Caddy: Coolify's proxy does HTTPS and routes each
-#   domain to a service's port.
+# - No host ports and no Caddy: a Cloudflare Tunnel brings visitors in, one
+#   tunnel (and token) per environment.
 # - No bind mounts: rclone's config lives in a named volume.
 
 services:
@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
     environment:
       DATABASE_URL: postgres://cpesu:${POSTGRES_PASSWORD:?}@db:5432/cpesu
-      # Coolify's proxy is in front.
+      # cloudflared is in front.
       TRUST_PROXY: ${TRUST_PROXY:-1}
       CONTACT_TO: ${CONTACT_TO:-}
       CONTACT_FROM: ${CONTACT_FROM:-}
@@ -54,6 +54,19 @@ services:
     depends_on:
       db:
         condition: service_healthy
+
+  # Connects out to Cloudflare, so no port is open on the server. Where each
+  # hostname goes (app:3000, umami:3000) is set on the tunnel in Cloudflare.
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    # Cloudflare stops supporting old versions, so take the newest each deploy.
+    pull_policy: always
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?}
+    depends_on:
+      - app
 
   # Runs only with "stats" in COMPOSE_PROFILES, as in docker-compose.yml.
   umami:

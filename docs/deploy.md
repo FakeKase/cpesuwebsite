@@ -257,7 +257,9 @@ it:
   production (`.github/workflows/release.yml`).
 
 Coolify uses `docker-compose.coolify.yml`, not `docker-compose.yml`. It has no
-Caddy and no host ports, since Coolify's own proxy does HTTPS.
+Caddy and no host ports. Visitors come in through a Cloudflare Tunnel, one per
+environment: `cloudflared` connects out to Cloudflare, so the server needs no
+open port, and Cloudflare does HTTPS. The `cpesu.com` DNS must be on Cloudflare.
 
 ### Setup
 
@@ -277,12 +279,20 @@ Caddy and no host ports, since Coolify's own proxy does HTTPS.
    | `BASE_URL` | the staging address | `https://cpesu.com` |
 
    Leave out `APP_BIND`, `SITE_DOMAIN` and `STATS_DOMAIN`. `TRUST_PROXY` is
-   already 1. Use a separate `POSTGRES_PASSWORD`, `SESSION_SECRET` and Microsoft
-   redirect URI for staging, and send its contact mail to a test inbox.
-4. **Domains.** In production, give the `app` service `https://cpesu.com:3000`
-   and the `umami` service `https://stats.cpesu.com:3000`. The port tells
-   Coolify's proxy which container port to use. Give staging's `app` its own
-   address.
+   already 1, for `cloudflared`. Use a separate `POSTGRES_PASSWORD`,
+   `SESSION_SECRET` and Microsoft redirect URI for staging, and send its contact
+   mail to a test inbox.
+4. **Tunnels.** In Cloudflare Zero Trust, under Networks → Tunnels, make two
+   tunnels of type Cloudflared: `cpesu-staging` and `cpesu-production`. Copy
+   each one's token into its resource as `CLOUDFLARE_TUNNEL_TOKEN`. Then add
+   public hostnames:
+   - production: `cpesu.com` → `http://app:3000` and `stats.cpesu.com` →
+     `http://umami:3000`
+   - staging: its own address → `http://app:3000`
+
+   Caddy used to send `www.cpesu.com` to `cpesu.com`. Do that with a Cloudflare
+   redirect rule now. Don't set domains on the services in Coolify: the tunnel
+   replaces Coolify's proxy.
 5. **Deploy webhooks.** In GitHub, under Settings → Secrets and variables →
    Actions, add:
    - `COOLIFY_TOKEN`: a Coolify API token with deploy permission.
