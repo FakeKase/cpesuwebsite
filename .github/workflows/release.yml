@@ -37,4 +37,4 @@ jobs:
           TOKEN: ${{ secrets.COOLIFY_TOKEN }}
           URL: ${{ secrets.COOLIFY_PRODUCTION_WEBHOOK }}
         run: |
-          curl -fsS -H "Authorization: Bearer $TOKEN" "$URL"
+          curl -fsS -X POST -H "Authorization: Bearer $TOKEN" "$URL"
