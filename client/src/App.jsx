@@ -4,6 +4,7 @@ import Landing from './pages/Landing.jsx';
 import Placeholder from './pages/Placeholder.jsx';
 import Documents from './pages/Documents.jsx';
 import Contact from './pages/Contact.jsx';
+import Follow from './pages/Follow.jsx';
 import WriteReview from './pages/WriteReview.jsx';
 import MyReviews from './pages/MyReviews.jsx';
 import Course from './pages/Course.jsx';
@@ -36,6 +37,7 @@ export default function App() {
       {/* basic list; #22 builds the full page */}
       <Route path="/my-reviews/:id/edit" element={<WriteReview mode="edit" />} />
       <Route path="/contact" element={<Contact />} />
+      <Route path="/follow" element={<Follow />} />
       <Route path="/rules" element={<Rules />} />
       <Route path="/privacy" element={<Privacy />} />
       <Route path="/admin" element={<Admin />} />
