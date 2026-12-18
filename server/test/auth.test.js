@@ -1,6 +1,5 @@
 // Runs the whole sign-in against a pretend Microsoft on this computer.
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import { createAuth } from '../src/auth.js';
