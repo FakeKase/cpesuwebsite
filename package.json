@@ -9,13 +9,15 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
-    "test": "turbo run test"
+    "test": "turbo run test",
+    "lint": "turbo run lint"
   },
   "engines": {
     "node": ">=24"
   },
   "packageManager": "npm@11.21.3",
   "devDependencies": {
+    "oxlint": "^1.98.0",
     "turbo": "^2.11.17"
   }
 }
