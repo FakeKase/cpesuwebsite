@@ -48,3 +48,4 @@ These rules replace the branch naming in `CONTRIBUTING.md`.
 - Commit atomically: one logical change per commit, each leaving the tree working. A task that touches several concerns ends as several commits.
 - Commit messages are Conventional Commits, one line only: `<type>(<area>): <message>`. The area is `client` or `server`; leave it out when the change isn't confined to one of them. Examples: `feat(client): add the phone menu to the course review home`, `docs: explain the read-only switch`.
 - Branches are named `<type>/<branch-name>`, using the type of the work: `feat/course-search`.
+- Merge a feature branch into `main` with a squash merge. The squashed commit's message, usually the pull request title, follows the same format.
