@@ -28,6 +28,7 @@ file's size itself.
    - `file` must match the uploaded PDF's name exactly.
    - `docx` is optional: the Word version's file name. Leave the line out if there
      is no Word version (and then no comma after `file`).
+
 5. Commit to the same branch, then open a pull request. A check called
    **Check the documents list** runs on it. If it fails, open it to see which
    entry to fix: a missing comma, a missing field, a category spelled differently

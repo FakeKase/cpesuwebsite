@@ -61,58 +61,63 @@ export function createAdmin({ prisma, sessionOf, roles }) {
     return rows[0] ?? null;
   }
 
-  router.get('/admin/reports', requireSession, requireStaff, safe(async (req, res) => {
-    const rows = await prisma.review.findMany({
-      where: {
-        status: { in: ['HIDDEN', 'VISIBLE'] },
-        reports: { some: { status: 'OPEN' } },
-      },
-      select: {
-        id: true,
-        status: true,
-        term: true,
-        academicYear: true,
-        rating: true,
-        comment: true,
-        source: true,
-        postedYear: true,
-        padletCourse: true,
-        authorDeleted: true,
-        course: { select: { id: true, code: true, name: true, curriculumYear: true } },
-        lecturer: { select: { id: true, name: true } },
-        reports: {
-          where: { status: 'OPEN' },
-          select: { id: true, reason: true, details: true, createdAt: true },
-          orderBy: { createdAt: 'asc' },
+  router.get(
+    '/admin/reports',
+    requireSession,
+    requireStaff,
+    safe(async (req, res) => {
+      const rows = await prisma.review.findMany({
+        where: {
+          status: { in: ['HIDDEN', 'VISIBLE'] },
+          reports: { some: { status: 'OPEN' } },
         },
-      },
-    });
-
-    const reviews = rows
-      .map((r) => ({
-        id: r.id,
-        status: r.status,
-        term: r.term,
-        academicYear: r.academicYear,
-        rating: r.rating,
-        comment: r.comment,
-        source: r.source,
-        postedYear: r.postedYear,
-        padletCourse: r.padletCourse,
-        ownerDeleted: r.authorDeleted,
-        course: r.course,
-        lecturer: r.lecturer,
-        reportCount: r.reports.length,
-        reports: r.reports,
-      }))
-      .sort((a, b) => {
-        const ta = a.reports[0]?.createdAt?.getTime() ?? 0;
-        const tb = b.reports[0]?.createdAt?.getTime() ?? 0;
-        return ta - tb || a.id.localeCompare(b.id);
+        select: {
+          id: true,
+          status: true,
+          term: true,
+          academicYear: true,
+          rating: true,
+          comment: true,
+          source: true,
+          postedYear: true,
+          padletCourse: true,
+          authorDeleted: true,
+          course: { select: { id: true, code: true, name: true, curriculumYear: true } },
+          lecturer: { select: { id: true, name: true } },
+          reports: {
+            where: { status: 'OPEN' },
+            select: { id: true, reason: true, details: true, createdAt: true },
+            orderBy: { createdAt: 'asc' },
+          },
+        },
       });
 
-    res.json({ reviews });
-  }));
+      const reviews = rows
+        .map((r) => ({
+          id: r.id,
+          status: r.status,
+          term: r.term,
+          academicYear: r.academicYear,
+          rating: r.rating,
+          comment: r.comment,
+          source: r.source,
+          postedYear: r.postedYear,
+          padletCourse: r.padletCourse,
+          ownerDeleted: r.authorDeleted,
+          course: r.course,
+          lecturer: r.lecturer,
+          reportCount: r.reports.length,
+          reports: r.reports,
+        }))
+        .sort((a, b) => {
+          const ta = a.reports[0]?.createdAt?.getTime() ?? 0;
+          const tb = b.reports[0]?.createdAt?.getTime() ?? 0;
+          return ta - tb || a.id.localeCompare(b.id);
+        });
+
+      res.json({ reviews });
+    }),
+  );
 
   async function decide(req, res, targetStatus) {
     if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
@@ -147,65 +152,85 @@ export function createAdmin({ prisma, sessionOf, roles }) {
     res.json(result.body);
   }
 
-  router.post('/admin/reviews/:id/restore', requireSession, requireModerator, safe(async (req, res) => {
-    await decide(req, res, 'VISIBLE');
-  }));
+  router.post(
+    '/admin/reviews/:id/restore',
+    requireSession,
+    requireModerator,
+    safe(async (req, res) => {
+      await decide(req, res, 'VISIBLE');
+    }),
+  );
 
-  router.post('/admin/reviews/:id/remove', requireSession, requireModerator, safe(async (req, res) => {
-    await decide(req, res, 'REMOVED');
-  }));
+  router.post(
+    '/admin/reviews/:id/remove',
+    requireSession,
+    requireModerator,
+    safe(async (req, res) => {
+      await decide(req, res, 'REMOVED');
+    }),
+  );
 
-  router.post('/admin/reviews/:id/unmask', requireSession, requireKeyHolder, safe(async (req, res) => {
-    if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
-    const reason = cleanUnmaskReason(req.body?.reason);
-    if (!reason) return fail(res, 400, 'empty reason');
-    if (reason.length > MAX_UNMASK_REASON) return fail(res, 400, 'reason too long');
+  router.post(
+    '/admin/reviews/:id/unmask',
+    requireSession,
+    requireKeyHolder,
+    safe(async (req, res) => {
+      if (!UUID.test(req.params.id)) return fail(res, 404, 'not found');
+      const reason = cleanUnmaskReason(req.body?.reason);
+      if (!reason) return fail(res, 400, 'empty reason');
+      if (reason.length > MAX_UNMASK_REASON) return fail(res, 400, 'reason too long');
 
-    const result = await prisma.$transaction(async (tx) => {
-      const review = await lockReview(tx, req.params.id);
-      if (!review) return { status: 404, error: 'not found' };
-      if (review.source !== 'SITE' || !review.authorEncrypted) {
-        return { status: 400, error: 'no identity' };
-      }
+      const result = await prisma.$transaction(async (tx) => {
+        const review = await lockReview(tx, req.params.id);
+        if (!review) return { status: 404, error: 'not found' };
+        if (review.source !== 'SITE' || !review.authorEncrypted) {
+          return { status: 400, error: 'no identity' };
+        }
 
-      const log = await tx.identityLog.create({
-        data: {
-          reviewId: review.id,
-          actorOid: res.locals.account.oid,
-          reason,
-        },
-        select: { id: true, createdAt: true },
+        const log = await tx.identityLog.create({
+          data: {
+            reviewId: review.id,
+            actorOid: res.locals.account.oid,
+            reason,
+          },
+          select: { id: true, createdAt: true },
+        });
+        return {
+          status: 200,
+          body: { reviewId: review.id, sealed: review.authorEncrypted, log },
+        };
       });
-      return {
-        status: 200,
-        body: { reviewId: review.id, sealed: review.authorEncrypted, log },
-      };
-    });
 
-    if (result.error) return fail(res, result.status, result.error);
-    res.json(result.body);
-  }));
+      if (result.error) return fail(res, result.status, result.error);
+      res.json(result.body);
+    }),
+  );
 
-  router.get('/admin/identity-logs', requireSession, requireKeyHolder, safe(async (req, res) => {
-    const logs = await prisma.identityLog.findMany({
-      take: 100,
-      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-      select: {
-        id: true,
-        reviewId: true,
-        actorOid: true,
-        reason: true,
-        createdAt: true,
-        review: {
-          select: {
-            status: true,
-            course: { select: { id: true, code: true, name: true, curriculumYear: true } },
+  router.get(
+    '/admin/identity-logs',
+    requireSession,
+    requireKeyHolder,
+    safe(async (req, res) => {
+      const logs = await prisma.identityLog.findMany({
+        take: 100,
+        orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        select: {
+          id: true,
+          reviewId: true,
+          actorOid: true,
+          reason: true,
+          createdAt: true,
+          review: {
+            select: {
+              status: true,
+              course: { select: { id: true, code: true, name: true, curriculumYear: true } },
+            },
           },
         },
-      },
-    });
-    res.json({ logs });
-  }));
+      });
+      res.json({ logs });
+    }),
+  );
 
   return router;
 }

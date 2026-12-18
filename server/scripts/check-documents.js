@@ -8,8 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const folder =
-  process.argv[2] ||
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../documents');
+  process.argv[2] || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../documents');
 const listPath = path.join(folder, 'documents.json');
 const errors = [];
 const fail = (msg) => errors.push(msg);
@@ -28,8 +27,10 @@ const hasSpaces = (v) => v !== v.trim();
 const fileOk = (name, ext, where) => {
   if (!isText(name)) return fail(`${where} is missing or empty.`);
   if (hasSpaces(name)) return fail(`${where} "${name}" has a space at the start or end.`);
-  if (name !== path.basename(name)) return fail(`${where} "${name}" must be a plain file name, with no folder.`);
-  if (path.extname(name).toLowerCase() !== ext) return fail(`${where} "${name}" must end in ${ext}.`);
+  if (name !== path.basename(name))
+    return fail(`${where} "${name}" must be a plain file name, with no folder.`);
+  if (path.extname(name).toLowerCase() !== ext)
+    return fail(`${where} "${name}" must end in ${ext}.`);
   const full = path.join(folder, name);
   if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
     fail(`${where} "${name}" is not in the documents folder. Check the spelling, or upload it.`);
@@ -58,7 +59,8 @@ if (!Array.isArray(documents)) {
       return fail(`${where} must be { ... } with title, category and file.`);
     }
     for (const key of Object.keys(d)) {
-      if (!allowed.has(key)) fail(`${where} has an unknown field "${key}". Allowed: title, category, file, docx.`);
+      if (!allowed.has(key))
+        fail(`${where} has an unknown field "${key}". Allowed: title, category, file, docx.`);
     }
     if (!isText(d.title)) fail(`${where} needs a "title".`);
     else if (hasSpaces(d.title)) fail(`${where}: the title has a space at the start or end.`);
@@ -82,4 +84,6 @@ if (errors.length) {
   for (const e of errors) console.error(`- ${e}`);
   process.exit(1);
 }
-console.log(`documents.json is OK: ${documents.length} documents in ${categories.length} categories.`);
+console.log(
+  `documents.json is OK: ${documents.length} documents in ${categories.length} categories.`,
+);

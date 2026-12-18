@@ -7,13 +7,13 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: cpesu
     ports:
-      - "127.0.0.1:5432:5432" # this computer only
+      - '127.0.0.1:5432:5432' # this computer only
     volumes:
       - db-data:/var/lib/postgresql/data
       # Creates Umami's database on a new volume (#20).
       - ./deploy/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U cpesu"]
+      test: ['CMD-SHELL', 'pg_isready -U cpesu']
       interval: 5s
       retries: 10
 
@@ -23,7 +23,7 @@ services:
     ports:
       # Behind the Caddy proxy, set APP_BIND=127.0.0.1 so plain http://...:3000
       # isn't reachable from outside.
-      - "${APP_BIND:-0.0.0.0}:3000:3000"
+      - '${APP_BIND:-0.0.0.0}:3000:3000'
     environment:
       DATABASE_URL: postgres://cpesu:${POSTGRES_PASSWORD}@db:5432/cpesu
       # Contact form (#13): see .env.example. Empty means not set up.
@@ -65,9 +65,9 @@ services:
     profiles: [proxy]
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - '80:80'
+      - '443:443'
+      - '443:443/udp'
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN:-}
       STATS_DOMAIN: ${STATS_DOMAIN:-}
@@ -84,7 +84,7 @@ services:
     profiles: [stats]
     restart: unless-stopped
     ports:
-      - "127.0.0.1:3001:3000" # this computer only; Caddy reaches it inside Docker
+      - '127.0.0.1:3001:3000' # this computer only; Caddy reaches it inside Docker
     environment:
       DATABASE_URL: postgres://cpesu:${POSTGRES_PASSWORD}@db:5432/umami
       APP_SECRET: ${UMAMI_APP_SECRET:-}

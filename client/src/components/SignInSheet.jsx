@@ -11,12 +11,14 @@ const STATES = {
     text: 'ใช้บัญชี KMUTT ของคุณเพื่อเขียนรีวิว',
     button: 'เข้าสู่ระบบด้วย Microsoft',
   },
-  'not-kmutt': { // M10b
+  'not-kmutt': {
+    // M10b
     title: 'ใช้ได้เฉพาะบัญชี KMUTT',
     error: 'บัญชีที่คุณเลือกไม่ใช่บัญชี KMUTT ลองเลือกบัญชีมหาวิทยาลัยอีกครั้ง',
     button: 'เลือกบัญชีอื่น',
   },
-  failed: { // M10c
+  failed: {
+    // M10c
     title: 'เข้าสู่ระบบไม่สำเร็จ',
     error: 'มีบางอย่างผิดพลาด หรือคุณยกเลิกการเข้าสู่ระบบ ลองอีกครั้งได้เลย',
     button: 'ลองอีกครั้ง',
@@ -35,15 +37,29 @@ export default function SignInSheet({ problem, returnTo, text, onClose }) {
   // Rendered on <body>: the button that opens it can sit in a navbar that is
   // hidden on phones, and a modal inside a hidden parent blocks the page unseen.
   return createPortal(
-    <dialog ref={dialog} className="signin" aria-labelledby="signin-title" onClose={onClose}
-      onCancel={(e) => { e.preventDefault(); closeDialog(dialog.current); }} // Escape
+    <dialog
+      ref={dialog}
+      className="signin"
+      aria-labelledby="signin-title"
+      onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        closeDialog(dialog.current);
+      }} // Escape
       // A click on the dimmed area lands on the dialog itself.
-      onClick={(e) => e.target === dialog.current && closeDialog(dialog.current)}>
+      onClick={(e) => e.target === dialog.current && closeDialog(dialog.current)}
+    >
       <div className="signin-body">
         <div className="signin-head">
           <h2 id="signin-title">{state.title}</h2>
-          <button type="button" className="signin-close" aria-label="ปิด"
-            onClick={() => closeDialog(dialog.current)}>✕</button>
+          <button
+            type="button"
+            className="signin-close"
+            aria-label="ปิด"
+            onClick={() => closeDialog(dialog.current)}
+          >
+            ✕
+          </button>
         </div>
         {bodyText && <p className="signin-text">{bodyText}</p>}
         {state.error && (
@@ -53,12 +69,22 @@ export default function SignInSheet({ problem, returnTo, text, onClose }) {
           </p>
         )}
         {/* A full page load: the server redirects to Microsoft. */}
-        <a className="signin-microsoft" href={`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`}>
-          <span className="ms-logo" aria-hidden="true"><i /><i /><i /><i /></span>
+        <a
+          className="signin-microsoft"
+          href={`/api/auth/login?returnTo=${encodeURIComponent(returnTo)}`}
+        >
+          <span className="ms-logo" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
           {state.button}
         </a>
         {problem === 'failed' ? (
-          <Link className="signin-contact" to="/contact">ยังไม่ได้? ติดต่อเรา</Link>
+          <Link className="signin-contact" to="/contact">
+            ยังไม่ได้? ติดต่อเรา
+          </Link>
         ) : (
           <p className="signin-hint">เฉพาะบัญชี KMUTT</p>
         )}

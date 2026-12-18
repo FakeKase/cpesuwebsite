@@ -97,13 +97,7 @@ function Stars({ score, large = false }) {
       aria-label={`คะแนน ${large ? score.toFixed(1) : score} จาก 5`}
     >
       {[1, 2, 3, 4, 5].map((n) => (
-        <img
-          key={n}
-          src={n <= filled ? filledSrc : emptySrc}
-          alt=""
-          width={size}
-          height={size}
-        />
+        <img key={n} src={n <= filled ? filledSrc : emptySrc} alt="" width={size} height={size} />
       ))}
     </span>
   );
@@ -160,7 +154,8 @@ export default function Course() {
     setReportedEntries([]);
     setMenuFor(null);
     setReportTarget(null);
-    const get = (url) => fetch(url, { signal: controller.signal }).then((r) => (r.ok ? r.json() : null));
+    const get = (url) =>
+      fetch(url, { signal: controller.signal }).then((r) => (r.ok ? r.json() : null));
     get('/api/me')
       .then((account) => {
         if (account) setMe(account);
@@ -175,11 +170,13 @@ export default function Course() {
         const [mineData, reportedData] = pair;
         if (mineData) setMine(new Set(mineData.reviews.map((r) => r.id)));
         if (reportedData?.reports?.length) {
-          setReportedEntries(reportedData.reports.map((rep) => ({
-            id: rep.reviewId,
-            lecturerId: rep.lecturerId ?? null,
-            top: true,
-          })));
+          setReportedEntries(
+            reportedData.reports.map((rep) => ({
+              id: rep.reviewId,
+              lecturerId: rep.lecturerId ?? null,
+              top: true,
+            })),
+          );
         }
       })
       .catch(() => {});
@@ -218,7 +215,9 @@ export default function Course() {
     setMenuFor(null);
     let account = me;
     if (account === null) {
-      account = await fetch('/api/me').then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      account = await fetch('/api/me')
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
       if (account) setMe(account);
     }
     if (account?.signedIn) {
@@ -242,12 +241,16 @@ export default function Course() {
       return;
     }
     const idx = filteredReviews.findIndex((r) => r.id === review.id);
-    const beforeId = idx !== -1 && idx + 1 < filteredReviews.length ? filteredReviews[idx + 1].id : null;
-    setReportedEntries((prev) => (
+    const beforeId =
+      idx !== -1 && idx + 1 < filteredReviews.length ? filteredReviews[idx + 1].id : null;
+    setReportedEntries((prev) =>
       prev.some((entry) => entry.id === review.id)
         ? prev
-        : [...prev, { id: review.id, lecturerId: review.lecturer?.id ?? null, beforeId, top: false }]
-    ));
+        : [
+            ...prev,
+            { id: review.id, lecturerId: review.lecturer?.id ?? null, beforeId, top: false },
+          ],
+    );
     show({ kind: 'ok', text: 'ขอบคุณ เราจะตรวจสอบรีวิวนี้' });
     await refreshCourse();
   }
@@ -347,7 +350,9 @@ export default function Course() {
   const reportedIds = new Set(reportedEntries.map((entry) => entry.id));
   const visibleReviews = reviews.filter((r) => !reportedIds.has(r.id));
   const filteredReviews =
-    lecturerId === null ? visibleReviews : visibleReviews.filter((r) => r.lecturer?.id === lecturerId);
+    lecturerId === null
+      ? visibleReviews
+      : visibleReviews.filter((r) => r.lecturer?.id === lecturerId);
   const visibleReported = reportedEntries.filter(
     (entry) => lecturerId === null || entry.lecturerId === lecturerId,
   );
@@ -435,7 +440,11 @@ export default function Course() {
               {showReviewSection ? (
                 <>
                   {lecturers.length > 0 && (
-                    <div className="chips course-lecturers" role="group" aria-label="กรองตามอาจารย์ผู้สอน">
+                    <div
+                      className="chips course-lecturers"
+                      role="group"
+                      aria-label="กรองตามอาจารย์ผู้สอน"
+                    >
                       <button
                         type="button"
                         className="chip"
@@ -460,9 +469,7 @@ export default function Course() {
 
                   <section className="course-reviews" aria-label="รีวิวรายวิชา">
                     {filteredReviews.length > 0 && (
-                      <p className="course-reviews-count">
-                        {filteredReviews.length} รีวิว · ล่าสุดก่อน
-                      </p>
+                      <p className="course-reviews-count">{filteredReviews.length} รีวิว · ล่าสุดก่อน</p>
                     )}
 
                     <ul className="review-list">
@@ -519,20 +526,29 @@ export default function Course() {
                                 </div>
 
                                 {writable && !mine.has(r.id) && (
-                                  <div className="review-more-wrap" ref={menuFor === r.id ? menuRef : null}>
+                                  <div
+                                    className="review-more-wrap"
+                                    ref={menuFor === r.id ? menuRef : null}
+                                  >
                                     <button
                                       type="button"
                                       className="review-more"
                                       aria-label="ตัวเลือกเพิ่มเติม"
                                       aria-expanded={menuFor === r.id}
                                       aria-haspopup="menu"
-                                      onClick={() => setMenuFor((cur) => (cur === r.id ? null : r.id))}
+                                      onClick={() =>
+                                        setMenuFor((cur) => (cur === r.id ? null : r.id))
+                                      }
                                     >
                                       <img src={moreIcon} alt="" width="20" height="20" />
                                     </button>
                                     {menuFor === r.id && (
                                       <div className="review-menu" role="menu">
-                                        <button type="button" role="menuitem" onClick={() => startReport(r)}>
+                                        <button
+                                          type="button"
+                                          role="menuitem"
+                                          onClick={() => startReport(r)}
+                                        >
                                           <img src={flagIcon} alt="" width="18" height="18" />
                                           รายงานรีวิวนี้
                                         </button>
@@ -573,7 +589,11 @@ export default function Course() {
                               </p>
 
                               {mine.has(r.id) && (
-                                <OwnActions review={{ ...r, status: 'VISIBLE' }} onDelete={setConfirm} canEdit={writable} />
+                                <OwnActions
+                                  review={{ ...r, status: 'VISIBLE' }}
+                                  onDelete={setConfirm}
+                                  canEdit={writable}
+                                />
                               )}
                             </div>
                           </li>
@@ -588,7 +608,11 @@ export default function Course() {
                   {writable && (
                     <>
                       <p>เคยเรียนแล้ว? เขียนสั้น ๆ 2–3 บรรทัด ก็ช่วยรุ่นน้องได้</p>
-                      <Link className="course-cta course-cta-empty" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
+                      <Link
+                        className="course-cta course-cta-empty"
+                        to={`/courses/${course.id}/review`}
+                        state={CAME_FROM_HERE}
+                      >
                         เขียนรีวิวแรก
                       </Link>
                     </>
@@ -602,7 +626,11 @@ export default function Course() {
                 {showReviewSection ? (
                   <div className="course-side-card">
                     <p className="course-side-title">เคยเรียนวิชานี้?</p>
-                    <Link className="course-cta" to={`/courses/${course.id}/review`} state={CAME_FROM_HERE}>
+                    <Link
+                      className="course-cta"
+                      to={`/courses/${course.id}/review`}
+                      state={CAME_FROM_HERE}
+                    >
                       เขียนรีวิว
                     </Link>
                     <p className="course-anon">
@@ -665,11 +693,22 @@ export default function Course() {
       <div className="toast-area course-toast" role="status" aria-live="polite">
         {shownToast && (
           <p ref={toastRef} className={`toast ${shownToast.kind}${toastLeaving ? ' leaving' : ''}`}>
-            <img src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            <img
+              src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon}
+              alt=""
+              width="20"
+              height="20"
+            />
             {shownToast.text}
             {shownToast.link && (
-              <Link className="toast-link" to="/my-reviews" onPointerEnter={hold} onFocus={hold}
-                onPointerLeave={() => hideLater(3500)} onBlur={() => hideLater(3500)}>
+              <Link
+                className="toast-link"
+                to="/my-reviews"
+                onPointerEnter={hold}
+                onFocus={hold}
+                onPointerLeave={() => hideLater(3500)}
+                onBlur={() => hideLater(3500)}
+              >
                 ดูรีวิวของฉัน
               </Link>
             )}
@@ -678,7 +717,11 @@ export default function Course() {
       </div>
 
       <DeleteDialog review={confirm} onClose={() => setConfirm(null)} onDone={deleted} />
-      <ReportSheet review={reportTarget} onClose={() => setReportTarget(null)} onReported={handleReported} />
+      <ReportSheet
+        review={reportTarget}
+        onClose={() => setReportTarget(null)}
+        onReported={handleReported}
+      />
       {signInOpen && (
         <SignInSheet
           text="ใช้บัญชี KMUTT ของคุณเพื่อรายงานรีวิว"

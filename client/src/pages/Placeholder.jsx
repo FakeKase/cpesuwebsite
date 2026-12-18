@@ -4,7 +4,12 @@ import logo from '../assets/logo.png';
 import AuthButton from '../components/AuthButton.jsx';
 import Footer from '../components/Footer.jsx';
 
-export default function Placeholder({ title, text = 'หน้านี้กำลังพัฒนา', signIn = false, footer = false }) {
+export default function Placeholder({
+  title,
+  text = 'หน้านี้กำลังพัฒนา',
+  signIn = false,
+  footer = false,
+}) {
   useEffect(() => {
     document.title = `${title} · CPE Student Union`;
     return () => {

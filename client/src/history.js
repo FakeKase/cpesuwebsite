@@ -8,7 +8,9 @@ export const CAME_FROM_HERE = { back: true };
 // A message for the page we are about to go back to. Going back in history
 // can't carry it in the location state.
 let message = null;
-export const leaveMessage = (next) => { message = next; };
+export const leaveMessage = (next) => {
+  message = next;
+};
 export const takeMessage = () => {
   const taken = message;
   message = null;

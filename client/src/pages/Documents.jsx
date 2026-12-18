@@ -77,7 +77,11 @@ export default function Documents() {
 
   const words = query.trim().toLowerCase();
   const matches = (data?.documents ?? []).filter(
-    (d) => String(d.title ?? '').toLowerCase().includes(words) && (category === ALL || d.category === category),
+    (d) =>
+      String(d.title ?? '')
+        .toLowerCase()
+        .includes(words) &&
+      (category === ALL || d.category === category),
   );
   const shown = (data?.categories ?? []).filter((c) => category === ALL || c === category);
 
@@ -97,15 +101,25 @@ export default function Documents() {
           <span className="search-icon">
             <img src={searchIcon} alt="" width="15.0833" height="15.0833" />
           </span>
-          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
-            placeholder="ค้นหาเอกสาร" aria-label="ค้นหาเอกสารตามชื่อ" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="ค้นหาเอกสาร"
+            aria-label="ค้นหาเอกสารตามชื่อ"
+          />
         </label>
 
         {data && (
           <div className="chips" role="group" aria-label="หมวดเอกสาร">
             {[ALL, ...data.categories].map((c) => (
-              <button key={c} type="button" className="chip" aria-pressed={category === c}
-                onClick={() => setCategory(c)}>
+              <button
+                key={c}
+                type="button"
+                className="chip"
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+              >
                 {c}
               </button>
             ))}
@@ -133,14 +147,20 @@ export default function Documents() {
                     return (
                       <li key={file}>
                         <button type="button" className="doc" onClick={() => download(doc, type)}>
-                          <span className={`doc-tile ${type.kind}`} aria-hidden="true">{type.tile}</span>
+                          <span className={`doc-tile ${type.kind}`} aria-hidden="true">
+                            {type.tile}
+                          </span>
                           <span className="doc-text">
                             <strong>{doc.title}</strong>
                             <span>{`${type.name} · ${size === null ? 'ไม่พบไฟล์' : formatSize(size)}`}</span>
                           </span>
                           <span className="doc-action">
-                            <img src={isDone ? checkIcon : downloadIcon} width="22" height="22"
-                              alt={isDone ? 'ดาวน์โหลดแล้ว' : 'ดาวน์โหลด'} />
+                            <img
+                              src={isDone ? checkIcon : downloadIcon}
+                              width="22"
+                              height="22"
+                              alt={isDone ? 'ดาวน์โหลดแล้ว' : 'ดาวน์โหลด'}
+                            />
                           </span>
                         </button>
                       </li>
@@ -158,7 +178,12 @@ export default function Documents() {
       <div className="toast-area" role="status" aria-live="polite">
         {shownToast && (
           <p ref={toastRef} className={`toast ${shownToast.kind}${toastLeaving ? ' leaving' : ''}`}>
-            <img src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            <img
+              src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon}
+              alt=""
+              width="20"
+              height="20"
+            />
             {shownToast.text}
           </p>
         )}

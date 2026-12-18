@@ -59,7 +59,7 @@ function loadAndValidateData() {
       curriculumYear > MAX_BUDDHIST_YEAR
     ) {
       throw new Error(
-        `courses[${index}].curriculumYear "${curriculumYear}" must be an integer between ${MIN_BUDDHIST_YEAR} and ${MAX_BUDDHIST_YEAR}.`
+        `courses[${index}].curriculumYear "${curriculumYear}" must be an integer between ${MIN_BUDDHIST_YEAR} and ${MAX_BUDDHIST_YEAR}.`,
       );
     }
 
@@ -72,7 +72,9 @@ function loadAndValidateData() {
     } else {
       const key = `${trimmedName}:${curriculumYear}`;
       if (seenUncoded.has(key)) {
-        throw new Error(`Duplicate uncoded course (name, curriculumYear): (${trimmedName}, ${curriculumYear})`);
+        throw new Error(
+          `Duplicate uncoded course (name, curriculumYear): (${trimmedName}, ${curriculumYear})`,
+        );
       }
       seenUncoded.add(key);
     }

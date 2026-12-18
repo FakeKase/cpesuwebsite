@@ -59,7 +59,11 @@ console.log(`Moderators: ${roles.moderatorCount}, key holders: ${roles.keyHolder
 const auth = createAuth({ ...signIn, roles, readOnly });
 app.use('/api', auth);
 const identity = createIdentity();
-console.log(identity.available ? 'Reviews are on.' : `Posting reviews is off. Check: ${identity.problems.join(', ')}`);
+console.log(
+  identity.available
+    ? 'Reviews are on.'
+    : `Posting reviews is off. Check: ${identity.problems.join(', ')}`,
+);
 // One report hides a review until a moderator decides (MP-1), so reporting
 // without a moderator would hide reviews for good.
 if (!readOnly && identity.available && !missing.length && !roles.moderatorCount) {
@@ -87,7 +91,8 @@ function statsTag(src = process.env.UMAMI_SCRIPT_URL, id = process.env.UMAMI_WEB
 
 // Serve the built React app, and send unknown paths to it (client-side routing).
 if (fs.existsSync(dist)) {
-  const page = fs.readFileSync(path.join(dist, 'index.html'), 'utf8')
+  const page = fs
+    .readFileSync(path.join(dist, 'index.html'), 'utf8')
     .replace('</head>', `${statsTag()}</head>`);
   app.use(express.static(dist, { index: false }));
   app.use((req, res) => res.type('html').send(page));

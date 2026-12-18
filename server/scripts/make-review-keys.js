@@ -36,6 +36,6 @@ fs.writeFileSync(file, privateKey, { mode: 0o600, flag: 'wx' });
 
 console.log(`Private key written to ${file}`);
 console.log('Give a copy to the second key holder. Keep it off the server.\n');
-console.log('Add these two lines to the server\'s .env:\n');
+console.log("Add these two lines to the server's .env:\n");
 console.log(`REVIEW_PUBLIC_KEY=${Buffer.from(publicKey).toString('base64')}`);
 console.log(`AUTHOR_REF_SECRET=${crypto.randomBytes(32).toString('hex')}`);

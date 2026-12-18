@@ -170,9 +170,7 @@ export default function Admin() {
           </div>
         )}
 
-        {status === 'error' && (
-          <p className="course-note">โหลดรายการไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p>
-        )}
+        {status === 'error' && <p className="course-note">โหลดรายการไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p>}
 
         {status === 'ok' && (
           <>
@@ -192,9 +190,13 @@ export default function Admin() {
                     r.lecturer?.name,
                     formatTerm(r.term, r.academicYear),
                     r.source === 'PADLET'
-                      ? (r.postedYear ? `จาก Padlet · ${r.postedYear}` : 'จาก Padlet')
+                      ? r.postedYear
+                        ? `จาก Padlet · ${r.postedYear}`
+                        : 'จาก Padlet'
                       : '',
-                  ].filter(Boolean).join(' · ');
+                  ]
+                    .filter(Boolean)
+                    .join(' · ');
 
                   return (
                     <li key={r.id} className="admin-card">
@@ -300,7 +302,12 @@ export default function Admin() {
       <div className="toast-area" role="status" aria-live="polite">
         {shownToast && (
           <p ref={toastRef} className={`toast ${shownToast.kind}${toastLeaving ? ' leaving' : ''}`}>
-            <img src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            <img
+              src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon}
+              alt=""
+              width="20"
+              height="20"
+            />
             {shownToast.text}
           </p>
         )}

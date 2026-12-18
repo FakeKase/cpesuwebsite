@@ -7,13 +7,20 @@ export function filterCourses(courses, { q = '', category, year, lecturer, term,
   const words = q.trim().toLowerCase();
   const code = words.replace(/\s+/g, '');
   return courses
-    .filter((c) => (!words || (c.code ?? '').toLowerCase().includes(code) || c.name.toLowerCase().includes(words))
-      && (!category || c.category === category)
-      && (!year || studyYear(c) === Number(year))
-      && (!lecturer || c.lecturers.includes(lecturer))
-      && (!term || c.terms.includes(term))
-      && (!rating || c.averageRating >= Number(rating)))
-    .sort((a, b) => (a.code ?? '').localeCompare(b.code ?? '') || b.curriculumYear - a.curriculumYear);
+    .filter(
+      (c) =>
+        (!words ||
+          (c.code ?? '').toLowerCase().includes(code) ||
+          c.name.toLowerCase().includes(words)) &&
+        (!category || c.category === category) &&
+        (!year || studyYear(c) === Number(year)) &&
+        (!lecturer || c.lecturers.includes(lecturer)) &&
+        (!term || c.terms.includes(term)) &&
+        (!rating || c.averageRating >= Number(rating)),
+    )
+    .sort(
+      (a, b) => (a.code ?? '').localeCompare(b.code ?? '') || b.curriculumYear - a.curriculumYear,
+    );
 }
 
 // Splits a course code or name around the typed words, to make them stand out.
@@ -40,7 +47,8 @@ export function groupByCategory(courses) {
 // Science, a separate programme, so it is named rather than called old.
 export function curriculumTag(course, all) {
   const same = all.filter((c) => c.code && c.code === course.code && c.id !== course.id);
-  if (course.curriculumYear === 2564 && same.some((c) => c.curriculumYear === 2569)) return 'หลักสูตรเดิม';
+  if (course.curriculumYear === 2564 && same.some((c) => c.curriculumYear === 2569))
+    return 'หลักสูตรเดิม';
   if (course.curriculumYear === 2566 && same.length > 0) return 'หลักสูตร 2566';
   return null;
 }

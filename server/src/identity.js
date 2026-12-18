@@ -16,10 +16,14 @@ const MIN_BITS = 3072;
 // the PEM in base64 on one line, which is easier to put in .env.
 function readKey(value) {
   if (!value) return null;
-  const text = value.includes('BEGIN') ? value.replace(/\\n/g, '\n') : Buffer.from(value, 'base64').toString('utf8');
+  const text = value.includes('BEGIN')
+    ? value.replace(/\\n/g, '\n')
+    : Buffer.from(value, 'base64').toString('utf8');
   try {
     const key = crypto.createPublicKey(text);
-    return key.asymmetricKeyType === 'rsa' && key.asymmetricKeyDetails.modulusLength >= MIN_BITS ? key : null;
+    return key.asymmetricKeyType === 'rsa' && key.asymmetricKeyDetails.modulusLength >= MIN_BITS
+      ? key
+      : null;
   } catch {
     return null;
   }

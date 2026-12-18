@@ -23,7 +23,10 @@ export default function AuthButton({ reportProblem = true, staff = false }) {
   useEffect(() => {
     fetch('/api/me')
       .then((r) => (r.ok ? r.json() : null))
-      .then((answer) => { lastMe = answer; setMe(answer); })
+      .then((answer) => {
+        lastMe = answer;
+        setMe(answer);
+      })
       .catch(() => {});
   }, []);
 
@@ -60,29 +63,59 @@ export default function AuthButton({ reportProblem = true, staff = false }) {
   if (!me.signedIn) {
     return (
       <>
-        <button type="button" className="login" onClick={() => setSheet(true)}>เข้าสู่ระบบ</button>
-        {sheet && <SignInSheet problem={problem} returnTo={pathname + search} onClose={() => { setSheet(false); setProblem(null); }} />}
+        <button type="button" className="login" onClick={() => setSheet(true)}>
+          เข้าสู่ระบบ
+        </button>
+        {sheet && (
+          <SignInSheet
+            problem={problem}
+            returnTo={pathname + search}
+            onClose={() => {
+              setSheet(false);
+              setProblem(null);
+            }}
+          />
+        )}
       </>
     );
   }
 
   return (
     <div className="account" ref={account}>
-      <button type="button" className="avatar" aria-label="บัญชีของฉัน" aria-expanded={menu}
-        onClick={() => setMenu(!menu)}>
-        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor"
-          strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+      <button
+        type="button"
+        className="avatar"
+        aria-label="บัญชีของฉัน"
+        aria-expanded={menu}
+        onClick={() => setMenu(!menu)}
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
           <circle cx="8" cy="5" r="3" />
           <path d="M2.5 14a5.5 5.5 0 0 1 11 0" />
         </svg>
       </button>
       {menu && (
         <div className="account-menu">
-          <Link to="/my-reviews" onClick={() => setMenu(false)}>รีวิวของฉัน</Link>
+          <Link to="/my-reviews" onClick={() => setMenu(false)}>
+            รีวิวของฉัน
+          </Link>
           {(me.moderator || me.keyHolder) && (
-            <Link to="/admin" onClick={() => setMenu(false)}>ผู้ดูแล</Link>
+            <Link to="/admin" onClick={() => setMenu(false)}>
+              ผู้ดูแล
+            </Link>
           )}
-          <button type="button" onClick={signOut}>ออกจากระบบ</button>
+          <button type="button" onClick={signOut}>
+            ออกจากระบบ
+          </button>
         </div>
       )}
     </div>

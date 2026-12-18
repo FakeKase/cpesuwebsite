@@ -1,15 +1,15 @@
 // Runs the whole sign-in against a pretend Microsoft on this computer.
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import { after, before, test } from 'node:test';
 import express from 'express';
 import { createAuth } from '../src/auth.js';
 import { createRoles } from '../src/roles.js';
 
 const tenantId = '11111111-2222-3333-4444-555555555555';
-const listen = (app) => new Promise((resolve) => {
-  const server = app.listen(0, () => resolve(server));
-});
+const listen = (app) =>
+  new Promise((resolve) => {
+    const server = app.listen(0, () => resolve(server));
+  });
 const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 
 let issuer;
@@ -21,13 +21,15 @@ let claims = {}; // what the pretend Microsoft says about the next person
 before(async () => {
   let nonce;
   const fake = express();
-  fake.get('/.well-known/openid-configuration', (req, res) => res.json({
-    issuer,
-    authorization_endpoint: `${issuer}/authorize`,
-    token_endpoint: `${issuer}/token`,
-    response_types_supported: ['code'],
-    id_token_signing_alg_values_supported: ['RS256'],
-  }));
+  fake.get('/.well-known/openid-configuration', (req, res) =>
+    res.json({
+      issuer,
+      authorization_endpoint: `${issuer}/authorize`,
+      token_endpoint: `${issuer}/token`,
+      response_types_supported: ['code'],
+      id_token_signing_alg_values_supported: ['RS256'],
+    }),
+  );
   fake.get('/authorize', (req, res) => {
     nonce = req.query.nonce;
     const url = new URL(req.query.redirect_uri);
@@ -39,8 +41,17 @@ before(async () => {
     const now = Math.floor(Date.now() / 1000);
     const idToken = [
       b64({ alg: 'RS256' }),
-      b64({ iss: issuer, aud: 'client', sub: 's', iat: now, exp: now + 60, nonce,
-        tid: tenantId, oid: 'account-1', ...claims }),
+      b64({
+        iss: issuer,
+        aud: 'client',
+        sub: 's',
+        iat: now,
+        exp: now + 60,
+        nonce,
+        tid: tenantId,
+        oid: 'account-1',
+        ...claims,
+      }),
       'c2ln',
     ].join('.');
     res.json({ access_token: 'x', token_type: 'bearer', id_token: idToken });
@@ -51,10 +62,18 @@ before(async () => {
   const app = express();
   site = await listen(app);
   base = `http://localhost:${site.address().port}`;
-  app.use('/api', createAuth({
-    tenantId, clientId: 'client', clientSecret: 'secret',
-    sessionSecret: 'x'.repeat(32), baseUrl: base, issuer, insecure: true,
-  }));
+  app.use(
+    '/api',
+    createAuth({
+      tenantId,
+      clientId: 'client',
+      clientSecret: 'secret',
+      sessionSecret: 'x'.repeat(32),
+      baseUrl: base,
+      issuer,
+      insecure: true,
+    }),
+  );
 });
 
 after(() => {
@@ -64,7 +83,10 @@ after(() => {
 
 const get = (url, cookie) => fetch(url, { redirect: 'manual', headers: cookie ? { cookie } : {} });
 const cookies = (res) => res.headers.getSetCookie();
-const pick = (res, name) => cookies(res).find((c) => c.startsWith(`${name}=`))?.split(';')[0];
+const pick = (res, name) =>
+  cookies(res)
+    .find((c) => c.startsWith(`${name}=`))
+    ?.split(';')[0];
 const me = async (cookie) => (await get(`${base}/api/me`, cookie)).json();
 
 // Sign in as far as the callback, and return its response.
@@ -91,7 +113,10 @@ test('a KMUTT account signs in, returns to its page, and can sign out', async ()
   assert.equal(res.headers.get('location'), '/reviews?q=1');
   const session = pick(res, 'cpesu_session');
   assert.deepEqual(await me(session), { available: true, signedIn: true });
-  const out = await fetch(`${base}/api/auth/logout`, { method: 'POST', headers: { cookie: session } });
+  const out = await fetch(`${base}/api/auth/logout`, {
+    method: 'POST',
+    headers: { cookie: session },
+  });
   assert.equal(out.status, 204);
   assert.equal(pick(out, 'cpesu_session'), 'cpesu_session=');
 });
@@ -106,12 +131,18 @@ test('the session cookie holds only the tenant and account ids', async () => {
 test('the email is only sent to /api/me, and goes at sign-out', async () => {
   claims = { preferred_username: 'somebody@mail.kmutt.ac.th' };
   const res = await signIn('/');
-  assert.match(cookies(res).find((c) => c.startsWith('cpesu_email=')), /Path=\/api\/me;.*HttpOnly/);
+  assert.match(
+    cookies(res).find((c) => c.startsWith('cpesu_email=')),
+    /Path=\/api\/me;.*HttpOnly/,
+  );
   const session = pick(res, 'cpesu_session');
   const both = `${session}; ${pick(res, 'cpesu_email')}`;
   assert.equal((await me(both)).email, 'somebody@mail.kmutt.ac.th');
   assert.equal((await me(pick(res, 'cpesu_email'))).email, undefined); // signed out
-  const out = await fetch(`${base}/api/auth/logout`, { method: 'POST', headers: { cookie: session } });
+  const out = await fetch(`${base}/api/auth/logout`, {
+    method: 'POST',
+    headers: { cookie: session },
+  });
   assert.equal(pick(out, 'cpesu_email'), 'cpesu_email=');
 
   claims = { email: 'first@kmutt.ac.th', preferred_username: 'other@kmutt.ac.th' };
@@ -150,7 +181,13 @@ test('cancelling, or a changed state, fails', async () => {
 
 test('never returns to another site', async () => {
   claims = {};
-  for (const bad of ['https://evil.example/x', '//evil.example/x', '/\\evil.example', '/.//evil.example', `${base}//evil.example`]) {
+  for (const bad of [
+    'https://evil.example/x',
+    '//evil.example/x',
+    '/\\evil.example',
+    '/.//evil.example',
+    `${base}//evil.example`,
+  ]) {
     assert.equal((await signIn(bad)).headers.get('location'), '/');
   }
 });
@@ -169,7 +206,10 @@ test('without settings, sign-in is off', async (t) => {
   const server = await listen(app);
   t.after(() => server.close());
   const url = `http://localhost:${server.address().port}`;
-  assert.deepEqual(await (await get(`${url}/api/me`)).json(), { available: false, signedIn: false });
+  assert.deepEqual(await (await get(`${url}/api/me`)).json(), {
+    available: false,
+    signedIn: false,
+  });
   assert.equal((await get(`${url}/api/auth/login`)).status, 503);
 });
 
@@ -179,7 +219,11 @@ test('read-only shows on /api/me', async (t) => {
   const server = await listen(app);
   t.after(() => server.close());
   const url = `http://localhost:${server.address().port}`;
-  assert.deepEqual(await (await get(`${url}/api/me`)).json(), { available: false, readOnly: true, signedIn: false });
+  assert.deepEqual(await (await get(`${url}/api/me`)).json(), {
+    available: false,
+    readOnly: true,
+    signedIn: false,
+  });
 });
 
 test('never returns to another site when Microsoft is unreachable', async (t) => {
@@ -187,10 +231,18 @@ test('never returns to another site when Microsoft is unreachable', async (t) =>
   const server = await listen(app);
   t.after(() => server.close());
   const url = `http://localhost:${server.address().port}`;
-  app.use('/api', createAuth({
-    tenantId, clientId: 'client', clientSecret: 'secret',
-    sessionSecret: 'x'.repeat(32), baseUrl: url, issuer: 'http://localhost:1', insecure: true,
-  }));
+  app.use(
+    '/api',
+    createAuth({
+      tenantId,
+      clientId: 'client',
+      clientSecret: 'secret',
+      sessionSecret: 'x'.repeat(32),
+      baseUrl: url,
+      issuer: 'http://localhost:1',
+      insecure: true,
+    }),
+  );
   for (const bad of ['/.//evil.example', `${url}//evil.example`, '//evil.example']) {
     const res = await get(`${url}/api/auth/login?returnTo=${encodeURIComponent(bad)}`);
     assert.equal(res.headers.get('location'), '/?signin=failed');
@@ -203,36 +255,58 @@ test('/api/me exposes moderator and keyHolder flags only to configured oids', as
   const server = await listen(app);
   t.after(() => server.close());
   const url = `http://localhost:${server.address().port}`;
-  app.use('/api', createAuth({
-    tenantId, clientId: 'client', clientSecret: 'secret',
-    sessionSecret: 'x'.repeat(32), baseUrl: url, issuer, insecure: true, roles,
-  }));
+  app.use(
+    '/api',
+    createAuth({
+      tenantId,
+      clientId: 'client',
+      clientSecret: 'secret',
+      sessionSecret: 'x'.repeat(32),
+      baseUrl: url,
+      issuer,
+      insecure: true,
+      roles,
+    }),
+  );
 
   claims = { oid: 'ordinary-user' };
-  const ordinary = pick(await (async () => {
-    const login = await get(`${url}/api/auth/login?returnTo=/`);
-    const atMs = await get(login.headers.get('location'));
-    return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
-  })(), 'cpesu_session');
+  const ordinary = pick(
+    await (async () => {
+      const login = await get(`${url}/api/auth/login?returnTo=/`);
+      const atMs = await get(login.headers.get('location'));
+      return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
+    })(),
+    'cpesu_session',
+  );
   assert.deepEqual(await me(ordinary), { available: true, signedIn: true });
 
   claims = { oid: 'account-1' };
-  const modCookie = pick(await (async () => {
-    const login = await get(`${url}/api/auth/login?returnTo=/`);
-    const atMs = await get(login.headers.get('location'));
-    return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
-  })(), 'cpesu_session');
+  const modCookie = pick(
+    await (async () => {
+      const login = await get(`${url}/api/auth/login?returnTo=/`);
+      const atMs = await get(login.headers.get('location'));
+      return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
+    })(),
+    'cpesu_session',
+  );
   assert.deepEqual(await (await get(`${url}/api/me`, modCookie)).json(), {
-    available: true, signedIn: true, moderator: true,
+    available: true,
+    signedIn: true,
+    moderator: true,
   });
 
   claims = { oid: 'key-2' };
-  const keyCookie = pick(await (async () => {
-    const login = await get(`${url}/api/auth/login?returnTo=/`);
-    const atMs = await get(login.headers.get('location'));
-    return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
-  })(), 'cpesu_session');
+  const keyCookie = pick(
+    await (async () => {
+      const login = await get(`${url}/api/auth/login?returnTo=/`);
+      const atMs = await get(login.headers.get('location'));
+      return get(atMs.headers.get('location'), pick(login, 'cpesu_signin'));
+    })(),
+    'cpesu_session',
+  );
   assert.deepEqual(await (await get(`${url}/api/me`, keyCookie)).json(), {
-    available: true, signedIn: true, keyHolder: true,
+    available: true,
+    signedIn: true,
+    keyHolder: true,
   });
 });

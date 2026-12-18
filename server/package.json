@@ -10,7 +10,8 @@
     "db:seed": "prisma db seed",
     "db:import-courses": "node prisma/import-courses.js",
     "db:import-padlet": "node prisma/import-padlet.js",
-    "test": "node --test --test-timeout=20000"
+    "test": "node --test --test-timeout=20000",
+    "lint": "oxlint"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

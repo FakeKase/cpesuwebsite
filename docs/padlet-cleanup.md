@@ -27,10 +27,10 @@ raw export and the cleaning script stay in `data/raw/`, which git ignores.
 
 ## Result
 
-| | Count |
-| --- | --- |
+|                               | Count                                                 |
+| ----------------------------- | ----------------------------------------------------- |
 | Reviews to import, all `keep` | 228 (from 231 comments; two split reviews are joined) |
-| Left out, each with a reason | 28 |
+| Left out, each with a reason  | 28                                                    |
 
 ## Decisions (16 Dec 2026)
 

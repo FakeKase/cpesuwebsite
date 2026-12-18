@@ -70,7 +70,10 @@ function UnmaskDialog({ review, onClose, onLogged }) {
       className="signin report-sheet"
       aria-labelledby="unmask-title"
       onClose={onClose}
-      onCancel={(e) => { e.preventDefault(); closeDialog(dialog.current); }}
+      onCancel={(e) => {
+        e.preventDefault();
+        closeDialog(dialog.current);
+      }}
       onClick={(e) => e.target === dialog.current && closeDialog(dialog.current)}
     >
       <div className="signin-body report-body">
@@ -120,7 +123,10 @@ function UnmaskDialog({ review, onClose, onLogged }) {
           <div className="unmask-result">
             <p className="unmask-note">
               <img src={lockIcon} alt="" width="14" height="14" />
-              <span>บันทึกประวัติการเปิดดูแล้ว นำข้อมูลที่เข้ารหัสไปถอดรหัสแบบออฟไลน์ในเครื่องด้วยกุญแจส่วนตัว (กุญแจจะไม่ถูกโหลดบนเว็บไซต์)</span>
+              <span>
+                บันทึกประวัติการเปิดดูแล้ว นำข้อมูลที่เข้ารหัสไปถอดรหัสแบบออฟไลน์ในเครื่องด้วยกุญแจส่วนตัว
+                (กุญแจจะไม่ถูกโหลดบนเว็บไซต์)
+              </span>
             </p>
 
             <div className="unmask-cli">

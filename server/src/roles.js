@@ -14,7 +14,8 @@ export function createRoles(env = process.env) {
   const moderators = parseOidList(env.MODERATOR_OIDS);
   const keyHolders = parseOidList(env.KEY_HOLDER_OIDS);
 
-  const oidOf = (account) => (typeof account?.oid === 'string' ? account.oid.trim().toLowerCase() : '');
+  const oidOf = (account) =>
+    typeof account?.oid === 'string' ? account.oid.trim().toLowerCase() : '';
 
   return {
     moderatorCount: moderators.size,

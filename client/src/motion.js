@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 // so that something closing can be seen to close. With "reduce motion" on there
 // are none, and everything closes at once.
 
-const finished = (element) => Promise.allSettled(
-  (element?.getAnimations?.() ?? []).map((animation) => animation.finished),
-);
+const finished = (element) =>
+  Promise.allSettled((element?.getAnimations?.() ?? []).map((animation) => animation.finished));
 
 export async function closeDialog(dialog) {
   if (!dialog?.open || dialog.classList.contains('closing')) return;
@@ -26,8 +25,12 @@ export function useFadeOut(value) {
   useEffect(() => {
     if (!leaving) return undefined;
     let current = true;
-    finished(ref.current).then(() => { if (current) setKept(null); });
-    return () => { current = false; };
+    finished(ref.current).then(() => {
+      if (current) setKept(null);
+    });
+    return () => {
+      current = false;
+    };
   }, [leaving]);
 
   return [value || kept, leaving, ref];

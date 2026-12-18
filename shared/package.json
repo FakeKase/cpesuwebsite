@@ -1,4 +1,8 @@
 {
+  "name": "cpesu-shared",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "lint": "oxlint"
+  }
 }

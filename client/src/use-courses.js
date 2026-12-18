@@ -10,7 +10,10 @@ export function useCourses() {
   useEffect(() => {
     fetch('/api/courses/all')
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((d) => { cache = d.courses; setCourses(cache); })
+      .then((d) => {
+        cache = d.courses;
+        setCourses(cache);
+      })
       .catch(() => setFailed(true));
   }, []);
   return { courses, failed };

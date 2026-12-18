@@ -1,0 +1,28 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["react", "import", "unicorn", "oxc", "node"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "builtin": true,
+    "es2024": true
+  },
+  "rules": {
+    // The existing pages set state in effects and read the clock in render.
+    // Both work, so they are warnings until someone reworks those pages.
+    "react/set-state-in-effect": "warn",
+    "react/purity": "warn"
+  },
+  "ignorePatterns": ["**/dist/**"],
+  "overrides": [
+    {
+      "files": ["client/**"],
+      "env": { "browser": true }
+    },
+    {
+      "files": ["server/**", "shared/**", "deploy/**", "**/*.config.js"],
+      "env": { "node": true }
+    }
+  ]
+}

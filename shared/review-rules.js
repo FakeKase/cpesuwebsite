@@ -11,15 +11,24 @@ export const RATING_LABELS = ['', 'ไม่แนะนำ', 'พอใช้',
 // spaces at the start and end. Null characters are dropped: they can't be
 // seen, and the database refuses them.
 export function cleanComment(value) {
-  return String(value ?? '').replace(/\0/g, '').replace(/\r\n?/g, '\n').trim();
+  return String(value ?? '')
+    .replace(/\0/g, '')
+    .replace(/\r\n?/g, '\n')
+    .trim();
 }
 
 // The semester that is running, in Thai years. KMUTT's term 1 starts in
 // August, term 2 in January and the summer term (3) in June.
 export function currentTerm(now = new Date()) {
   // The date in Thailand, whatever the device's time zone.
-  const [y, m] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: 'numeric' })
-    .formatToParts(now).filter((p) => p.type !== 'literal').map((p) => Number(p.value));
+  const [y, m] = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Bangkok',
+    year: 'numeric',
+    month: 'numeric',
+  })
+    .formatToParts(now)
+    .filter((p) => p.type !== 'literal')
+    .map((p) => Number(p.value));
   const thai = y + 543;
   if (m >= 8) return { term: 1, academicYear: thai };
   if (m >= 6) return { term: 3, academicYear: thai - 1 };

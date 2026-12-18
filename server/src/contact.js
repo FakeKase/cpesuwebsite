@@ -5,7 +5,13 @@
 import express from 'express';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
-import { DOCUMENT_TOPIC, TOPICS, MAX_MESSAGE, isEmail, cleanMessage } from '../../shared/contact-rules.js';
+import {
+  DOCUMENT_TOPIC,
+  TOPICS,
+  MAX_MESSAGE,
+  isEmail,
+  cleanMessage,
+} from '../../shared/contact-rules.js';
 
 const MAX_FILES = 3;
 const MAX_TOTAL = 10 * 1024 * 1024; // 10 MB for all files together
@@ -22,9 +28,7 @@ const TYPES = [
 
 function typeOf(file) {
   const ext = file.originalname.split('.').pop().toLowerCase();
-  return TYPES.find(
-    (t) => t.ext.includes(ext) && t.magic.every((b, i) => file.buffer[i] === b),
-  );
+  return TYPES.find((t) => t.ext.includes(ext) && t.magic.every((b, i) => file.buffer[i] === b));
 }
 
 // Each file may be up to the whole 10 MB. The total is checked after upload.
@@ -80,71 +84,80 @@ const fail = (res, status, error) => res.status(status).json({ error });
 
 export const contact = express.Router();
 
-contact.post('/', (req, res, next) => {
-  const slot = takeSlot(req.ip);
-  if (slot === null) return fail(res, 429, 'too many messages');
-  res.locals.slot = slot;
-  next();
-}, (req, res, next) => {
-  upload(req, res, (err) => {
-    if (!err) return next();
-    if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
-      return fail(res, 400, 'too many files');
-    }
-    if (err.code === 'LIMIT_FILE_SIZE') return fail(res, 413, 'files too large');
-    return fail(res, 400, 'bad form');
-  });
-}, async (req, res) => {
-  const body = req.body ?? {};
-
-  // Spam traps. "website" is a hidden field people never see, so only bots
-  // fill it. "elapsed" is how long the form was open, in milliseconds,
-  // measured by the page on its own clock, so a wrong clock on the student's
-  // device doesn't matter. A bot gets a normal-looking answer, so it learns
-  // nothing.
-  const elapsed = Number(body.elapsed);
-  if (body.website || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) {
-    return res.json({ ok: true });
-  }
-
-  const email = String(body.email ?? '').trim();
-  const topic = String(body.topic ?? '');
-  const message = cleanMessage(String(body.message ?? ''));
-  if (!isEmail(email)) return fail(res, 400, 'bad email');
-  if (!TOPICS.includes(topic)) return fail(res, 400, 'bad topic');
-  if (!message) return fail(res, 400, 'bad message');
-  if (message.length > MAX_MESSAGE) return fail(res, 400, 'message too long');
-
-  const files = req.files ?? [];
-  if (topic === DOCUMENT_TOPIC && !files.length) return fail(res, 400, 'attachment required');
-  if (files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL) return fail(res, 413, 'files too large');
-  const attachments = [];
-  for (const f of files) {
-    const type = typeOf(f);
-    if (!type) return fail(res, 415, 'bad file type');
-    attachments.push({ filename: oneLine(f.originalname).slice(0, 120), content: f.buffer, contentType: type.mime });
-  }
-
-  const transportOrNull = mailer();
-  if (!transportOrNull) {
-    giveBack(req.ip, res.locals.slot);
-    return fail(res, 503, 'email not set up');
-  }
-
-  try {
-    await transportOrNull.sendMail({
-      from: process.env.CONTACT_FROM || process.env.SMTP_USER || process.env.CONTACT_TO,
-      to: process.env.CONTACT_TO,
-      replyTo: email,
-      subject: `[ติดต่อเรา · ${topic}] ${oneLine(message).slice(0, 60)}`,
-      text: `จาก: ${email}\nเรื่อง: ${topic}\n\n${message}\n\n—\nส่งจากหน้า "ติดต่อเรา" บนเว็บไซต์ กด Reply เพื่อตอบผู้ส่ง`,
-      attachments,
+contact.post(
+  '/',
+  (req, res, next) => {
+    const slot = takeSlot(req.ip);
+    if (slot === null) return fail(res, 429, 'too many messages');
+    res.locals.slot = slot;
+    next();
+  },
+  (req, res, next) => {
+    upload(req, res, (err) => {
+      if (!err) return next();
+      if (err.code === 'LIMIT_FILE_COUNT' || err.code === 'LIMIT_UNEXPECTED_FILE') {
+        return fail(res, 400, 'too many files');
+      }
+      if (err.code === 'LIMIT_FILE_SIZE') return fail(res, 413, 'files too large');
+      return fail(res, 400, 'bad form');
     });
-  } catch (err) {
-    // Log the failure, not the message or the sender.
-    console.error(`contact: sending failed (${err.code ?? err.name})`);
-    giveBack(req.ip, res.locals.slot);
-    return fail(res, 502, 'send failed');
-  }
-  res.json({ ok: true });
-});
+  },
+  async (req, res) => {
+    const body = req.body ?? {};
+
+    // Spam traps. "website" is a hidden field people never see, so only bots
+    // fill it. "elapsed" is how long the form was open, in milliseconds,
+    // measured by the page on its own clock, so a wrong clock on the student's
+    // device doesn't matter. A bot gets a normal-looking answer, so it learns
+    // nothing.
+    const elapsed = Number(body.elapsed);
+    if (body.website || !Number.isFinite(elapsed) || elapsed < MIN_FILL_MS) {
+      return res.json({ ok: true });
+    }
+
+    const email = String(body.email ?? '').trim();
+    const topic = String(body.topic ?? '');
+    const message = cleanMessage(String(body.message ?? ''));
+    if (!isEmail(email)) return fail(res, 400, 'bad email');
+    if (!TOPICS.includes(topic)) return fail(res, 400, 'bad topic');
+    if (!message) return fail(res, 400, 'bad message');
+    if (message.length > MAX_MESSAGE) return fail(res, 400, 'message too long');
+
+    const files = req.files ?? [];
+    if (topic === DOCUMENT_TOPIC && !files.length) return fail(res, 400, 'attachment required');
+    if (files.reduce((n, f) => n + f.size, 0) > MAX_TOTAL) return fail(res, 413, 'files too large');
+    const attachments = [];
+    for (const f of files) {
+      const type = typeOf(f);
+      if (!type) return fail(res, 415, 'bad file type');
+      attachments.push({
+        filename: oneLine(f.originalname).slice(0, 120),
+        content: f.buffer,
+        contentType: type.mime,
+      });
+    }
+
+    const transportOrNull = mailer();
+    if (!transportOrNull) {
+      giveBack(req.ip, res.locals.slot);
+      return fail(res, 503, 'email not set up');
+    }
+
+    try {
+      await transportOrNull.sendMail({
+        from: process.env.CONTACT_FROM || process.env.SMTP_USER || process.env.CONTACT_TO,
+        to: process.env.CONTACT_TO,
+        replyTo: email,
+        subject: `[ติดต่อเรา · ${topic}] ${oneLine(message).slice(0, 60)}`,
+        text: `จาก: ${email}\nเรื่อง: ${topic}\n\n${message}\n\n—\nส่งจากหน้า "ติดต่อเรา" บนเว็บไซต์ กด Reply เพื่อตอบผู้ส่ง`,
+        attachments,
+      });
+    } catch (err) {
+      // Log the failure, not the message or the sender.
+      console.error(`contact: sending failed (${err.code ?? err.name})`);
+      giveBack(req.ip, res.locals.slot);
+      return fail(res, 502, 'send failed');
+    }
+    res.json({ ok: true });
+  },
+);

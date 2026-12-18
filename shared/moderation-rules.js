@@ -4,5 +4,8 @@
 export const MAX_UNMASK_REASON = 500;
 
 export function cleanUnmaskReason(value) {
-  return String(value ?? '').replace(/\0/g, '').replace(/\r\n?/g, '\n').trim();
+  return String(value ?? '')
+    .replace(/\0/g, '')
+    .replace(/\r\n?/g, '\n')
+    .trim();
 }

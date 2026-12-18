@@ -1,20 +1,29 @@
 FROM node:24-alpine AS build
 WORKDIR /app
-COPY client/package*.json client/
-RUN npm --prefix client ci
+# npm workspaces: one lockfile in the root, and every workspace's package.json.
+COPY package.json package-lock.json ./
+COPY client/package.json client/
+COPY server/package.json server/
+COPY shared/package.json shared/
+COPY .husky/install.mjs .husky/
+RUN npm ci --workspace client
 # Rules shared by the page and the server, such as the contact form's checks.
 COPY shared shared
 COPY client client
-RUN npm --prefix client run build
+RUN npm --workspace client run build
 
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production
-COPY server/package*.json server/
-RUN npm --prefix server ci --omit=dev
+COPY package.json package-lock.json ./
+COPY client/package.json client/
+COPY server/package.json server/
+COPY shared/package.json shared/
+COPY .husky/install.mjs .husky/
+RUN npm ci --workspace server --omit=dev
 COPY server server
 COPY shared shared
-RUN npm --prefix server run generate
+RUN npm --workspace server run generate
 COPY data/courses.json data/
 # The cleaned Padlet reviews and their course map, for db:import-padlet (#8).
 COPY data/padlet-clean/reviews.csv data/padlet-clean/course-map.json data/padlet-clean/
