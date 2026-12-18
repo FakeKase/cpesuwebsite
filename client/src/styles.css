@@ -707,6 +707,10 @@ button.login {
 .socials {
   color: var(--blue);
 }
+/* Instagram's magenta; its brighter #e4405f is too faint for small text on #fafafa. */
+.socials a[href*='instagram.com'] {
+  color: #c13584;
+}
 /* A taller tap area that doesn't move anything. */
 .footer a {
   padding: 6px 0;
