@@ -34,6 +34,8 @@ The stack is confirmed in [docs/tech-stack.md](docs/tech-stack.md): React + Vite
 
 You need [Node.js](https://nodejs.org) 24 or newer. Docker is only needed for the database and the full setup.
 
+`npm install` also sets up git hooks. Each commit formats and lints its staged files, and its message must be one line of [Conventional Commits](https://www.conventionalcommits.org), such as `fix(server): keep the query string after sign-in`. `npm run format` formats the whole repo, and `npm run lint` lints it.
+
 ### Option 1: develop the code
 
 ```bash

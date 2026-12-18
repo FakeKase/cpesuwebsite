@@ -5,6 +5,7 @@ The CPE Student Union site (cpesu.com): course reviews by CPE students at KMUTT,
 ## Layout
 
 - `client/` is React + Vite, `server/` is Express + Prisma on PostgreSQL. Both are plain JavaScript ES modules.
+- `client`, `server` and `shared` are npm workspaces with one lockfile in the root. Install from the root, and add a dependency to its workspace: `npm install express --workspace server`.
 - `shared/` holds rules both sides import by relative path (`../../shared/review-rules.js`): field limits, search, report and contact rules. A rule the page and the API must agree on lives there, once.
 
 ## Anonymity
@@ -31,8 +32,11 @@ A feature whose settings are missing turns itself off, and the server still star
 
 ## Checks
 
-- `npm --prefix server test` runs the server tests with `node:test`. The review tests skip unless `TEST_DATABASE_URL` is set, and they delete every course and review in that database: point it at a throwaway, migrated database, never the one in `.env`.
-- The client has no tests; `npm --prefix client run build` is its check.
+Run these from the root. Turborepo runs each workspace's script.
+
+- `npm run format` and `npm run lint` (oxfmt and oxlint). The pre-commit hook runs both on staged files, and CI checks the whole repo.
+- `npm test` runs the server tests with `node:test`. The review tests skip unless `TEST_DATABASE_URL` is set, and they delete every course and review in that database: point it at a throwaway, migrated database, never the one in `.env`.
+- The client has no tests; `npm run build` is its check.
 - After editing `documents/documents.json`, run `node server/scripts/check-documents.js`. After editing Padlet import data, run `node server/prisma/import-padlet.js --dry-run`. CI runs both.
 
 ## Writing
@@ -46,6 +50,7 @@ A feature whose settings are missing turns itself off, and the server still star
 These rules replace the branch naming in `CONTRIBUTING.md`.
 
 - Commit atomically: one logical change per commit, each leaving the tree working. A task that touches several concerns ends as several commits.
-- Commit messages are Conventional Commits, one line only: `<type>(<area>): <message>`. The area is `client` or `server`; leave it out when the change isn't confined to one of them. Examples: `feat(client): add the phone menu to the course review home`, `docs: explain the read-only switch`.
+- Commit messages are Conventional Commits, one line only: `<type>(<area>): <message>`. The commit-msg hook checks this with commitlint (`commitlint.config.js`), which also rejects a body or footer. The area is `client` or `server`; leave it out when the change isn't confined to one of them. Examples: `feat(client): add the phone menu to the course review home`, `docs: explain the read-only switch`.
 - Branches are named `<type>/<branch-name>`, using the type of the work: `feat/course-search`.
+- When a hook fails, fix the cause and commit again.
 - Merge a feature branch into `main` with a squash merge. The squashed commit's message, usually the pull request title, follows the same format.
