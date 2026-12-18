@@ -13,7 +13,7 @@
     "lint": "turbo run lint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "prepare": "husky || true"
+    "prepare": "node .husky/install.mjs"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",

@@ -5,6 +5,7 @@ COPY package.json package-lock.json ./
 COPY client/package.json client/
 COPY server/package.json server/
 COPY shared/package.json shared/
+COPY .husky/install.mjs .husky/
 RUN npm ci --workspace client
 # Rules shared by the page and the server, such as the contact form's checks.
 COPY shared shared
@@ -18,6 +19,7 @@ COPY package.json package-lock.json ./
 COPY client/package.json client/
 COPY server/package.json server/
 COPY shared/package.json shared/
+COPY .husky/install.mjs .husky/
 RUN npm ci --workspace server --omit=dev
 COPY server server
 COPY shared shared
