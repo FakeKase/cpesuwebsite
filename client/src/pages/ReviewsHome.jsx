@@ -96,6 +96,9 @@ export default function ReviewsHome() {
 
         <p className="home-note">
           <img src={lockIcon} alt="" width="13" height="13" /> ทุกรีวิวไม่แสดงชื่อผู้เขียน
+          <Link className="text-link" to="/rules">
+            อ่านกฎการรีวิว
+          </Link>
         </p>
         <Link className="home-all" to="/reviews/all">
           ดูวิชาทั้งหมด →

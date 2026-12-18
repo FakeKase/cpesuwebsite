@@ -12,7 +12,6 @@ export default function Footer() {
         </a>
       </div>
       <div className="legal">
-        <Link to="/rules">กฎการรีวิว</Link>
         <Link to="/privacy">นโยบายความเป็นส่วนตัว</Link>
       </div>
       <p>© 2026 องค์กรนักศึกษาวิศวกรรมคอมพิวเตอร์ KMUTT</p>
