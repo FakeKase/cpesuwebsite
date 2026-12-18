@@ -35,6 +35,7 @@ export default function Rules() {
   return (
     <InfoPage
       title="กฎการรีวิว"
+      current="/reviews"
       intro="รีวิวช่วยให้รุ่นน้องเลือกวิชาได้ดีขึ้น กรุณาอ่านกฎนี้ก่อนเขียนรีวิว"
       sections={SECTIONS}
     />

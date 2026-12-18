@@ -56,6 +56,7 @@ export default function Privacy() {
   return (
     <InfoPage
       title="นโยบายความเป็นส่วนตัว"
+      current="/reviews"
       intro="เราเก็บข้อมูลเท่าที่จำเป็นเพื่อให้รีวิวเชื่อถือได้ และปกป้องผู้เขียน"
       sections={SECTIONS}
     />

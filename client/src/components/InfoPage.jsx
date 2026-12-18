@@ -4,8 +4,9 @@ import SiteNav from './SiteNav.jsx';
 import backIcon from '../assets/icons/back.svg';
 
 // A page of text: the rules and the privacy notice (#18).
-// Figma: M13, M14 (phone), D13, D14 (desktop).
-export default function InfoPage({ title, intro, sections }) {
+// Figma: M13, M14 (phone), D13, D14 (desktop). `current` is the part of the
+// site the page belongs to: the navbar marks it and the back arrow goes there.
+export default function InfoPage({ title, intro, sections, current }) {
   useEffect(() => {
     document.title = `${title} · CPE Student Union`;
     window.scrollTo(0, 0); // the links sit at the bottom of other pages
@@ -16,9 +17,9 @@ export default function InfoPage({ title, intro, sections }) {
 
   return (
     <div className="page info-page">
-      <SiteNav current="/reviews" />
+      <SiteNav current={current} />
       <main className="info">
-        <Link className="back" to="/" aria-label="กลับหน้าแรก">
+        <Link className="back" to={current ?? '/'} aria-label={current ? 'กลับ' : 'กลับหน้าแรก'}>
           <img src={backIcon} alt="" width="14.5833" height="12.75" />
         </Link>
         <h1>{title}</h1>
