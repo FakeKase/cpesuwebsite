@@ -30,8 +30,8 @@ export default function Follow() {
           {SOCIALS.map((s) => (
             <li key={s.href}>
               <a className="doc" href={s.href} target="_blank" rel="noopener noreferrer">
-                <span className="doc-tile" aria-hidden="true">
-                  {s.name.slice(0, 2).toUpperCase()}
+                <span className="doc-tile">
+                  <img src={s.logo} alt="" width="28" height="28" />
                 </span>
                 <span className="doc-text">
                   <strong>{s.name}</strong>
