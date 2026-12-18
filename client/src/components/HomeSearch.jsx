@@ -10,7 +10,13 @@ const SHOWN = 4; // the phone keyboard covers half the screen
 
 function Marked({ text, words, isCode }) {
   const [before, match, after] = splitMatch(text, words, isCode);
-  return <>{before}{match && <mark>{match}</mark>}{after}</>;
+  return (
+    <>
+      {before}
+      {match && <mark>{match}</mark>}
+      {after}
+    </>
+  );
 }
 
 // The home search box, with matching courses listed under it while typing.
@@ -30,14 +36,20 @@ export default function HomeSearch() {
 
   function search(words) {
     const text = words.trim();
-    if (!text) { navigate('/reviews/all'); return; }
+    if (!text) {
+      navigate('/reviews/all');
+      return;
+    }
     saveSearch(browserStorage(), text);
     navigate(`/reviews/all?q=${encodeURIComponent(text)}`);
   }
 
   function pick(index) {
     const course = rows[index];
-    if (!course) { search(q); return; }
+    if (!course) {
+      search(q);
+      return;
+    }
     saveSearch(browserStorage(), q);
     navigate(`/courses/${course.id}`);
   }
@@ -65,42 +77,74 @@ export default function HomeSearch() {
 
   return (
     <div className="home-combo">
-      <form className="home-search" role="search" onSubmit={(e) => {
-        e.preventDefault();
-        if (shown && active >= 0) pick(active);
-        else search(q);
-      }}>
-        <input type="search" value={q} maxLength={60} autoComplete="off"
-          role="combobox" aria-expanded={shown && count > 0} aria-controls="home-options"
-          aria-autocomplete="list" aria-activedescendant={shown && active >= 0 ? `home-option-${active}` : undefined}
-          placeholder="รหัสหรือชื่อวิชา" aria-label="ค้นหาวิชา"
-          onChange={(e) => { setQ(e.target.value); setOpen(true); setActive(-1); }}
+      <form
+        className="home-search"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (shown && active >= 0) pick(active);
+          else search(q);
+        }}
+      >
+        <input
+          type="search"
+          value={q}
+          maxLength={60}
+          autoComplete="off"
+          role="combobox"
+          aria-expanded={shown && count > 0}
+          aria-controls="home-options"
+          aria-autocomplete="list"
+          aria-activedescendant={shown && active >= 0 ? `home-option-${active}` : undefined}
+          placeholder="รหัสหรือชื่อวิชา"
+          aria-label="ค้นหาวิชา"
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
           onFocus={() => setOpen(true)}
-          onBlur={() => { setOpen(false); setActive(-1); }}
-          onKeyDown={onKeyDown} />
-        <button type="submit" aria-label="ค้นหา"><img src={searchIcon} alt="" width="18" height="18" /></button>
+          onBlur={() => {
+            setOpen(false);
+            setActive(-1);
+          }}
+          onKeyDown={onKeyDown}
+        />
+        <button type="submit" aria-label="ค้นหา">
+          <img src={searchIcon} alt="" width="18" height="18" />
+        </button>
       </form>
 
-      <p className="visually-hidden" role="status">{shown ? `พบ ${found.length} วิชา` : ''}</p>
+      <p className="visually-hidden" role="status">
+        {shown ? `พบ ${found.length} วิชา` : ''}
+      </p>
       {/* Pressing inside the list must not blur the box and close it first. */}
       <div className="suggest" hidden={!shown} onMouseDown={(e) => e.preventDefault()}>
         {shown && count === 0 && <p className="suggest-none">ไม่พบวิชา “{q.trim()}”</p>}
         <ul id="home-options" role="listbox" aria-label="วิชาที่ตรงกัน">
-          {shown && rows.map((c, i) => {
-            const tag = curriculumTag(c, courses);
-            return (
-              <li key={c.id} {...option(i)}>
-                <span className="course-row-title">
-                  <strong><Marked text={c.code ?? ''} words={q} isCode /></strong> <Marked text={c.name} words={q} />
-                </span>
-                <span className="course-row-meta">
-                  {c.reviewCount > 0 ? `${c.reviewCount} รีวิว` : 'ยังไม่มีรีวิว'}
-                  {tag && <span className="course-tag">{tag}</span>}
-                </span>
-              </li>
-            );
-          })}
-          {shown && count > 0 && <li className="suggest-all" {...option(rows.length)}>ดูผลทั้งหมด {found.length} วิชา →</li>}
+          {shown &&
+            rows.map((c, i) => {
+              const tag = curriculumTag(c, courses);
+              return (
+                <li key={c.id} {...option(i)}>
+                  <span className="course-row-title">
+                    <strong>
+                      <Marked text={c.code ?? ''} words={q} isCode />
+                    </strong>{' '}
+                    <Marked text={c.name} words={q} />
+                  </span>
+                  <span className="course-row-meta">
+                    {c.reviewCount > 0 ? `${c.reviewCount} รีวิว` : 'ยังไม่มีรีวิว'}
+                    {tag && <span className="course-tag">{tag}</span>}
+                  </span>
+                </li>
+              );
+            })}
+          {shown && count > 0 && (
+            <li className="suggest-all" {...option(rows.length)}>
+              ดูผลทั้งหมด {found.length} วิชา →
+            </li>
+          )}
         </ul>
       </div>
     </div>

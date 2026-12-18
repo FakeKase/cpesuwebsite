@@ -45,13 +45,25 @@ export function DeleteDialog({ review, onClose, onDone }) {
   }
 
   return (
-    <dialog ref={dialog} className="confirm" aria-labelledby="confirm-title" onClose={onClose}
-      onCancel={(e) => { e.preventDefault(); closeDialog(dialog.current); }}>
+    <dialog
+      ref={dialog}
+      className="confirm"
+      aria-labelledby="confirm-title"
+      onClose={onClose}
+      onCancel={(e) => {
+        e.preventDefault();
+        closeDialog(dialog.current);
+      }}
+    >
       <h2 id="confirm-title">ลบรีวิวนี้?</h2>
       <p>ลบแล้วกู้คืนไม่ได้ รีวิวจะหายจากหน้าวิชาทันที</p>
       <div className="confirm-actions">
-        <button type="button" className="cancel" onClick={() => closeDialog(dialog.current)}>ยกเลิก</button>
-        <button type="button" className="danger" onClick={remove}>ลบรีวิว</button>
+        <button type="button" className="cancel" onClick={() => closeDialog(dialog.current)}>
+          ยกเลิก
+        </button>
+        <button type="button" className="danger" onClick={remove}>
+          ลบรีวิว
+        </button>
       </div>
     </dialog>
   );

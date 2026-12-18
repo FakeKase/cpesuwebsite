@@ -4,15 +4,15 @@
 
 ## The stack
 
-| Part | Choice | Why |
-| --- | --- | --- |
-| Frontend | React + Vite | Already used on an earlier project, so no learning time |
-| Backend | Express, which also serves the built React app | One thing to deploy |
-| Database | PostgreSQL + Prisma | Already used on an earlier project |
-| Hosting | The server the union already has access to, run with Docker Compose | Always awake, and one command to start |
-| Sign-in | Microsoft, KMUTT accounts only. Email codes as the backup | CR-7 |
-| Moderation | A small admin page. A Discord alert for each report comes later | Easy to hand over |
-| Backups | Nightly, encrypted, copied off the server, deleted after 30 days (the privacy notice says so) | A disk failure can't lose every review |
+| Part       | Choice                                                                                        | Why                                                     |
+| ---------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Frontend   | React + Vite                                                                                  | Already used on an earlier project, so no learning time |
+| Backend    | Express, which also serves the built React app                                                | One thing to deploy                                     |
+| Database   | PostgreSQL + Prisma                                                                           | Already used on an earlier project                      |
+| Hosting    | The server the union already has access to, run with Docker Compose                           | Always awake, and one command to start                  |
+| Sign-in    | Microsoft, KMUTT accounts only. Email codes as the backup                                     | CR-7                                                    |
+| Moderation | A small admin page. A Discord alert for each report comes later                               | Easy to hand over                                       |
+| Backups    | Nightly, encrypted, copied off the server, deleted after 30 days (the privacy notice says so) | A disk failure can't lose every review                  |
 
 ## How anonymity works
 
@@ -61,13 +61,13 @@ Watch out for:
 
 ## What we looked at
 
-| Option | Why not |
-| --- | --- |
-| Next.js | Better link previews and search, but nobody has confirmed they know it. Express can add basic previews for course pages |
-| Render free | The web service sleeps after 15 idle minutes, and free databases expire after 30 days |
-| Vercel free | Personal, non-commercial sites only |
-| Supabase free | The project pauses after a week of low activity |
-| Cloudflare Workers free | 10 ms of processing time per request, and Next.js needs an adapter |
+| Option                  | Why not                                                                                                                 |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Next.js                 | Better link previews and search, but nobody has confirmed they know it. Express can add basic previews for course pages |
+| Render free             | The web service sleeps after 15 idle minutes, and free databases expire after 30 days                                   |
+| Vercel free             | Personal, non-commercial sites only                                                                                     |
+| Supabase free           | The project pauses after a week of low activity                                                                         |
+| Cloudflare Workers free | 10 ms of processing time per request, and Next.js needs an adapter                                                      |
 
 Free-plan limits were checked on 15 December 2026 and can change.
 

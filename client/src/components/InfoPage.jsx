@@ -25,9 +25,17 @@ export default function InfoPage({ title, intro, sections }) {
         <p className="info-intro">{intro}</p>
         {sections.map((section, i) => (
           <section key={section.title}>
-            <h2>{i + 1}. {section.title}</h2>
-            {section.text.map((t) => <p key={t}>{t}</p>)}
-            {section.link && <Link className="text-link" to="/contact">{section.link}</Link>}
+            <h2>
+              {i + 1}. {section.title}
+            </h2>
+            {section.text.map((t) => (
+              <p key={t}>{t}</p>
+            ))}
+            {section.link && (
+              <Link className="text-link" to="/contact">
+                {section.link}
+              </Link>
+            )}
           </section>
         ))}
       </main>

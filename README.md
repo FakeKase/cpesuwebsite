@@ -19,12 +19,12 @@ Full list: [docs/requirements.md](docs/requirements.md)
 
 ## Sprints
 
-| Sprint | Dates (2026) | Goal |
-| --- | --- | --- |
-| 1. Setup | 15–17 Dec | Team, stack, hosting and sign-in test are settled |
-| 2. Read-only site | 18–22 Dec | Students can find and read reviews. Could launch on its own |
-| 3. Posting and moderation | 23–26 Dec | Students can post and report. Go/no-go check on 26 Dec |
-| 4. Test and launch | 27–31 Dec | Tested on real phones, fixed and live |
+| Sprint                    | Dates (2026) | Goal                                                        |
+| ------------------------- | ------------ | ----------------------------------------------------------- |
+| 1. Setup                  | 15–17 Dec    | Team, stack, hosting and sign-in test are settled           |
+| 2. Read-only site         | 18–22 Dec    | Students can find and read reviews. Could launch on its own |
+| 3. Posting and moderation | 23–26 Dec    | Students can post and report. Go/no-go check on 26 Dec      |
+| 4. Test and launch        | 27–31 Dec    | Tested on real phones, fixed and live                       |
 
 If posting or moderation isn't ready on 26 December, we launch read-only and open posting later.
 
@@ -127,11 +127,11 @@ TEST_DATABASE_URL=postgres://... npm test
 
 ### Folders
 
-| Folder | What is in it |
-|---|---|
-| `client/` | The website (React + Vite) |
-| `server/` | The API and file downloads (Express) |
-| `docs/` | Requirements and tech stack |
+| Folder      | What is in it                                      |
+| ----------- | -------------------------------------------------- |
+| `client/`   | The website (React + Vite)                         |
+| `server/`   | The API and file downloads (Express)               |
+| `docs/`     | Requirements and tech stack                        |
 | `data/raw/` | Raw Padlet export. Git ignores it. Never commit it |
 
 Never commit `.env`. See [CONTRIBUTING.md](CONTRIBUTING.md) for what must stay out of git.

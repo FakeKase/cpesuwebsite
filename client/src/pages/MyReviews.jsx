@@ -17,7 +17,10 @@ import { useFadeOut } from '../motion.js';
 
 // "16 ธ.ค. 2569". postedOn is a date with no time, so read it as UTC.
 const postedDate = new Intl.DateTimeFormat('th-TH', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
 });
 
 const STATUS = {
@@ -45,8 +48,14 @@ export default function MyReviews() {
 
   useEffect(() => {
     document.title = 'รีวิวของฉัน · CPE Student Union';
-    fetch('/api/me').then((r) => r.json()).then(setMe).catch(() => setMe({ available: false }));
-    return () => { document.title = 'CPE Student Union'; clearTimeout(toastTimer.current); };
+    fetch('/api/me')
+      .then((r) => r.json())
+      .then(setMe)
+      .catch(() => setMe({ available: false }));
+    return () => {
+      document.title = 'CPE Student Union';
+      clearTimeout(toastTimer.current);
+    };
   }, []);
 
   // A toast from the edit page ("saved"), shown once.
@@ -82,17 +91,32 @@ export default function MyReviews() {
     body = (
       <div className="sent">
         <h2>เข้าสู่ระบบเพื่อดูรีวิวของคุณ</h2>
-        <button type="button" className="button" onClick={() => setSheet(true)}>เข้าสู่ระบบ</button>
+        <button type="button" className="button" onClick={() => setSheet(true)}>
+          เข้าสู่ระบบ
+        </button>
       </div>
     );
   } else if (failed) {
-    body = <p className="form-error" role="alert">โหลดรีวิวไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง</p>;
+    body = (
+      <p className="form-error" role="alert">
+        โหลดรีวิวไม่สำเร็จ ลองรีเฟรชหน้านี้อีกครั้ง
+      </p>
+    );
   } else if (reviews.length === 0) {
     body = (
       <div className="mine-empty">
         <span className="mine-empty-icon">
-          <svg width="34" height="34" viewBox="0 0 21 21" fill="none" stroke="currentColor"
-            strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            width="34"
+            height="34"
+            viewBox="0 0 21 21"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d="M1.75 3.5H7a3.5 3.5 0 0 1 3.5 3.5v11.375a2.625 2.625 0 0 0-2.625-2.625H1.75Z" />
             <path d="M19.25 3.5H14A3.5 3.5 0 0 0 10.5 7v11.375a2.625 2.625 0 0 1 2.625-2.625h6.125Z" />
           </svg>
@@ -100,7 +124,9 @@ export default function MyReviews() {
         <h2>ยังไม่มีรีวิว</h2>
         <p>รีวิวแรกของคุณจะช่วยรุ่นน้องได้เยอะเลย!</p>
         {/* The course picker, until #21 builds the all-courses page. */}
-        <Link className="button" to="/reviews/all">ดูวิชาทั้งหมด</Link>
+        <Link className="button" to="/reviews/all">
+          ดูวิชาทั้งหมด
+        </Link>
       </div>
     );
   } else {
@@ -109,11 +135,15 @@ export default function MyReviews() {
         {reviews.map((r) => (
           <li key={r.id} className="my-review">
             <p className="review-course">
-              <Link to={`/courses/${r.course.id}`}><strong>{r.course.code}</strong> {r.course.name}</Link>
+              <Link to={`/courses/${r.course.id}`}>
+                <strong>{r.course.code}</strong> {r.course.name}
+              </Link>
             </p>
             <div className="review-meta">
               <Stars rating={r.rating} />
-              <span>{[r.lecturer?.name, `${r.term}/${r.academicYear}`].filter(Boolean).join(' · ')}</span>
+              <span>
+                {[r.lecturer?.name, `${r.term}/${r.academicYear}`].filter(Boolean).join(' · ')}
+              </span>
               <span>โพสต์ {postedDate.format(new Date(r.postedOn))}</span>
               {STATUS[r.status] && <span className="status-tag">{STATUS[r.status]}</span>}
             </div>
@@ -135,13 +165,17 @@ export default function MyReviews() {
           </Link>
           <h1>รีวิวของฉัน</h1>
           {/* Phones have no navbar, so the account button sits here (M11). */}
-          <span className="mine-account"><AuthButton reportProblem={false} /></span>
+          <span className="mine-account">
+            <AuthButton reportProblem={false} />
+          </span>
         </div>
         {body}
         {/* Not in M11. This page has no menu on phones, so it is the way on. */}
         {canWrite(me) && me.signedIn && reviews?.length > 0 && (
           <div className="fixed-button">
-            <Link className="button" to="/reviews/write">เขียนรีวิว</Link>
+            <Link className="button" to="/reviews/write">
+              เขียนรีวิว
+            </Link>
           </div>
         )}
       </main>
@@ -151,7 +185,12 @@ export default function MyReviews() {
       <div className="toast-area" role="status" aria-live="polite">
         {shownToast && (
           <p ref={toastRef} className={`toast ${shownToast.kind}${toastLeaving ? ' leaving' : ''}`}>
-            <img src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon} alt="" width="20" height="20" />
+            <img
+              src={shownToast.kind === 'ok' ? toastCheckIcon : warningIcon}
+              alt=""
+              width="20"
+              height="20"
+            />
             {shownToast.text}
           </p>
         )}

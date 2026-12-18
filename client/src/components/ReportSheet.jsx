@@ -54,7 +54,10 @@ function ReportDialog({ review, onClose, onReported }) {
       className="signin report-sheet"
       aria-labelledby="report-title"
       onClose={onClose}
-      onCancel={(e) => { e.preventDefault(); closeDialog(dialog.current); }}
+      onCancel={(e) => {
+        e.preventDefault();
+        closeDialog(dialog.current);
+      }}
       onClick={(e) => e.target === dialog.current && closeDialog(dialog.current)}
     >
       <form className="signin-body report-body" onSubmit={submit}>

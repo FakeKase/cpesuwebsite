@@ -23,11 +23,15 @@ export function readSearches(storage) {
 export function saveSearch(storage, query) {
   try {
     storage.setItem(KEY, JSON.stringify(addSearch(readSearches(storage), query)));
-  } catch { /* not remembered, that's all */ }
+  } catch {
+    /* not remembered, that's all */
+  }
 }
 
 export function clearSearches(storage) {
   try {
     storage.removeItem(KEY);
-  } catch { /* nothing to do */ }
+  } catch {
+    /* nothing to do */
+  }
 }

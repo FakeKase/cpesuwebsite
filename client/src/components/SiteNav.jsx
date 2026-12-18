@@ -29,7 +29,11 @@ export default function SiteNav({ current }) {
     const measure = () => {
       const link = nav.current.querySelector('a[aria-current="page"]');
       return link?.offsetWidth
-        ? { left: link.offsetLeft, top: link.offsetTop + link.offsetHeight + 4, width: link.offsetWidth }
+        ? {
+            left: link.offsetLeft,
+            top: link.offsetTop + link.offsetHeight + 4,
+            width: link.offsetWidth,
+          }
         : null;
     };
     const move = () => {
@@ -62,12 +66,16 @@ export default function SiteNav({ current }) {
       </Link>
       <nav ref={nav} className="site-nav-links" aria-label="เมนูหลัก">
         {LINKS.map((l) => (
-          <Link key={l.to} to={l.to} aria-current={here(l.to)}>{l.label}</Link>
+          <Link key={l.to} to={l.to} aria-current={here(l.to)}>
+            {l.label}
+          </Link>
         ))}
         <a href="https://shop.cpesu.com" target="_blank" rel="noopener noreferrer">
           ร้านค้า <img src={externalIcon} alt="" width="14" height="14" />
         </a>
-        <Link to="/contact" aria-current={here('/contact')}>ติดต่อเรา</Link>
+        <Link to="/contact" aria-current={here('/contact')}>
+          ติดต่อเรา
+        </Link>
         <AuthButton />
         <span ref={line} className="nav-line" aria-hidden="true" />
       </nav>

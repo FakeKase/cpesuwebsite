@@ -2,16 +2,32 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { toSearchRow } from '../src/courses.js';
-import { curriculumTag, filterCourses, groupByCategory, splitMatch } from '../../shared/course-search.js';
+import {
+  curriculumTag,
+  filterCourses,
+  groupByCategory,
+  splitMatch,
+} from '../../shared/course-search.js';
 import { addSearch, readSearches, saveSearch } from '../../shared/recent-searches.js';
 
 const row = (id, code, name, curriculumYear, extra = {}) => ({
-  id, code, name, curriculumYear,
-  category: 'วิชาเลือก', reviewCount: 0, averageRating: null, lecturers: [], terms: [],
+  id,
+  code,
+  name,
+  curriculumYear,
+  category: 'วิชาเลือก',
+  reviewCount: 0,
+  averageRating: null,
+  lecturers: [],
+  terms: [],
   ...extra,
 });
 const all = [
-  row(1, 'CPE342', 'Machine Learning', 2564, { averageRating: 4.2, lecturers: ['อ.ก'], terms: ['1/2569'] }),
+  row(1, 'CPE342', 'Machine Learning', 2564, {
+    averageRating: 4.2,
+    lecturers: ['อ.ก'],
+    terms: ['1/2569'],
+  }),
   row(2, 'CPE342', 'Computer Networks', 2569, { category: 'วิชาบังคับ', averageRating: 3.7 }),
   row(3, 'CPE100', 'Computer Programming for Engineers', 2564),
   row(4, 'CPE112', 'Programming with Data Structures', 2566),
@@ -40,7 +56,11 @@ test('each filter narrows the list, and filters combine', () => {
 });
 
 test('reused codes are told apart', () => {
-  const tag = (id) => curriculumTag(all.find((c) => c.id === id), all);
+  const tag = (id) =>
+    curriculumTag(
+      all.find((c) => c.id === id),
+      all,
+    );
   assert.equal(tag(1), 'หลักสูตรเดิม');
   assert.equal(tag(2), null);
   assert.equal(tag(4), 'หลักสูตร 2566');
@@ -49,7 +69,10 @@ test('reused codes are told apart', () => {
 
 test('a course row carries totals only', () => {
   const result = toSearchRow({
-    id: 1, code: 'CPE342', name: 'Machine Learning', curriculumYear: 2564,
+    id: 1,
+    code: 'CPE342',
+    name: 'Machine Learning',
+    curriculumYear: 2564,
     category: { name: 'วิชาเลือก', sortOrder: 2 },
     lecturers: [{ lecturer: { name: 'อ.ก' } }],
     reviews: [
@@ -59,8 +82,16 @@ test('a course row carries totals only', () => {
     ],
   });
   assert.deepEqual(result, {
-    id: 1, code: 'CPE342', name: 'Machine Learning', curriculumYear: 2564,
-    category: 'วิชาเลือก', categoryOrder: 2, reviewCount: 3, averageRating: 4.5, lecturers: ['อ.ก'], terms: ['1/2569'],
+    id: 1,
+    code: 'CPE342',
+    name: 'Machine Learning',
+    curriculumYear: 2564,
+    category: 'วิชาเลือก',
+    categoryOrder: 2,
+    reviewCount: 3,
+    averageRating: 4.5,
+    lecturers: ['อ.ก'],
+    terms: ['1/2569'],
   });
 });
 
@@ -70,7 +101,13 @@ test('all courses are grouped in the set category order, keeping code order', ()
     row(2, 'CPE101', 'b', 2569, { category: 'ข', categoryOrder: 1 }),
     row(3, 'CPE102', 'c', 2569, { category: 'ก', categoryOrder: 2 }),
   ];
-  assert.deepEqual(groupByCategory(list).map(([name, c]) => [name, c.map((x) => x.id)]), [['ข', [2]], ['ก', [1, 3]]]);
+  assert.deepEqual(
+    groupByCategory(list).map(([name, c]) => [name, c.map((x) => x.id)]),
+    [
+      ['ข', [2]],
+      ['ก', [1, 3]],
+    ],
+  );
 });
 
 test('recent searches keep the last five, newest first, without repeats', () => {
@@ -80,8 +117,14 @@ test('recent searches keep the last five, newest first, without repeats', () => 
 });
 
 test('broken or blocked storage gives an empty list and never throws', () => {
-  const stored = (value) => ({ getItem: () => value, setItem: () => { throw new Error('full'); } });
-  for (const value of [null, 'not json', '{"a":1}']) assert.deepEqual(readSearches(stored(value)), []);
+  const stored = (value) => ({
+    getItem: () => value,
+    setItem: () => {
+      throw new Error('full');
+    },
+  });
+  for (const value of [null, 'not json', '{"a":1}'])
+    assert.deepEqual(readSearches(stored(value)), []);
   assert.deepEqual(readSearches(stored('["ok",1,null]')), ['ok']);
   assert.deepEqual(readSearches(null), []);
   assert.doesNotThrow(() => saveSearch(stored('[]'), 'x'));

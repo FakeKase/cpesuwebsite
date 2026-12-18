@@ -18,7 +18,9 @@ export default function ReviewsHome() {
 
   useEffect(() => {
     document.title = 'รีวิววิชา · CPE Student Union';
-    return () => { document.title = 'CPE Student Union'; };
+    return () => {
+      document.title = 'CPE Student Union';
+    };
   }, []);
 
   function search(words) {
@@ -35,7 +37,9 @@ export default function ReviewsHome() {
     <div className="home">
       <SiteNav current="/reviews" />
       <header className="top home-top">
-        <Link to="/"><img className="logo" src={logo} alt="กลับหน้าแรก" width="84" height="38" /></Link>
+        <Link to="/">
+          <img className="logo" src={logo} alt="กลับหน้าแรก" width="84" height="38" />
+        </Link>
         <div className="home-actions">
           {/* The navbar's button reports sign-in problems. */}
           <AuthButton reportProblem={false} />
@@ -51,26 +55,51 @@ export default function ReviewsHome() {
           <div className="recent">
             <div className="recent-head">
               <span className="recent-title">
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor"
-                  strokeWidth="1.25" strokeLinecap="round" aria-hidden="true">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 14 14"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
                   <circle cx="7" cy="7" r="5.5" />
                   <path d="M7 4v3l2 1.5" />
                 </svg>
                 ค้นหาล่าสุด
               </span>
-              <button type="button" className="recent-clear" aria-label="ล้างการค้นหาล่าสุด"
-                onClick={() => { clearSearches(browserStorage()); setRecent([]); }}>✕</button>
+              <button
+                type="button"
+                className="recent-clear"
+                aria-label="ล้างการค้นหาล่าสุด"
+                onClick={() => {
+                  clearSearches(browserStorage());
+                  setRecent([]);
+                }}
+              >
+                ✕
+              </button>
             </div>
             <ul>
               {recent.map((words) => (
-                <li key={words}><button type="button" onClick={() => search(words)}>{words}</button></li>
+                <li key={words}>
+                  <button type="button" onClick={() => search(words)}>
+                    {words}
+                  </button>
+                </li>
               ))}
             </ul>
           </div>
         )}
 
-        <p className="home-note"><img src={lockIcon} alt="" width="13" height="13" /> ทุกรีวิวไม่แสดงชื่อผู้เขียน</p>
-        <Link className="home-all" to="/reviews/all">ดูวิชาทั้งหมด →</Link>
+        <p className="home-note">
+          <img src={lockIcon} alt="" width="13" height="13" /> ทุกรีวิวไม่แสดงชื่อผู้เขียน
+        </p>
+        <Link className="home-all" to="/reviews/all">
+          ดูวิชาทั้งหมด →
+        </Link>
       </main>
       <Footer />
     </div>

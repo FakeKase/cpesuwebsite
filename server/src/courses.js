@@ -44,8 +44,13 @@ function extractLecturers(reviews) {
 
 export function toSearchRow({ category, lecturers, reviews, ...course }) {
   const { reviewCount, averageRating } = summarizeRatings(reviews);
-  const names = [...lecturers.map((l) => l.lecturer.name), ...reviews.flatMap((r) => r.lecturer?.name ?? [])];
-  const terms = reviews.flatMap((r) => (r.term && r.academicYear ? `${r.term}/${r.academicYear}` : []));
+  const names = [
+    ...lecturers.map((l) => l.lecturer.name),
+    ...reviews.flatMap((r) => r.lecturer?.name ?? []),
+  ];
+  const terms = reviews.flatMap((r) =>
+    r.term && r.academicYear ? `${r.term}/${r.academicYear}` : [],
+  );
   return {
     ...course,
     category: category.name,
@@ -64,7 +69,9 @@ courses.get('/', async (req, res) => {
   if (!process.env.DATABASE_URL) {
     return res.status(503).json({ error: 'database not configured' });
   }
-  const q = String(req.query.q ?? '').trim().slice(0, 60);
+  const q = String(req.query.q ?? '')
+    .trim()
+    .slice(0, 60);
   if (!q) return res.json({ courses: [] });
   try {
     const prisma = await getPrisma();
@@ -219,9 +226,7 @@ courses.get('/:id', async (req, res) => {
         })
         .sort(
           (a, b) =>
-            b.score - a.score ||
-            b.item.reviewCount - a.item.reviewCount ||
-            a.item.id - b.item.id,
+            b.score - a.score || b.item.reviewCount - a.item.reviewCount || a.item.id - b.item.id,
         )
         .slice(0, 3)
         .map((entry) => entry.item);

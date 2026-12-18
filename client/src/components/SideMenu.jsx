@@ -12,21 +12,42 @@ export default function SideMenu() {
 
   return (
     <>
-      <button type="button" className="menu-button" aria-label="เมนู" aria-haspopup="dialog"
-        onClick={() => dialog.current.showModal()}>
-        <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" strokeWidth="1.75"
-          strokeLinecap="round" aria-hidden="true">
+      <button
+        type="button"
+        className="menu-button"
+        aria-label="เมนู"
+        aria-haspopup="dialog"
+        onClick={() => dialog.current.showModal()}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          aria-hidden="true"
+        >
           <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h13" />
         </svg>
       </button>
       {createPortal(
-        <dialog ref={dialog} className="drawer" aria-label="เมนู"
-          onCancel={(e) => { e.preventDefault(); close(); }} // Escape
+        <dialog
+          ref={dialog}
+          className="drawer"
+          aria-label="เมนู"
+          onCancel={(e) => {
+            e.preventDefault();
+            close();
+          }} // Escape
           // A click on the dimmed area lands on the dialog itself. A link closes
           // the drawer too, or it would stay open when the page doesn't change.
-          onClick={(e) => (e.target === dialog.current || e.target.closest('a')) && close()}>
+          onClick={(e) => (e.target === dialog.current || e.target.closest('a')) && close()}
+        >
           <div className="drawer-body">
-            <button type="button" className="drawer-close" aria-label="ปิดเมนู" onClick={close}>✕</button>
+            <button type="button" className="drawer-close" aria-label="ปิดเมนู" onClick={close}>
+              ✕
+            </button>
             <nav aria-label="เมนูหลัก">
               <Link to="/reviews">รีวิววิชา</Link>
               <Link to="/documents">เอกสาร</Link>

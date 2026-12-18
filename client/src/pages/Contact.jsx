@@ -3,7 +3,14 @@ import { Link } from 'react-router';
 import SiteNav from '../components/SiteNav.jsx';
 import backIcon from '../assets/icons/back.svg';
 import downIcon from '../assets/icons/down.svg';
-import { DOCUMENT_TOPIC, TOPICS, MAX_MESSAGE, isEmail, isKmuttEmail, cleanMessage } from '../../../shared/contact-rules.js';
+import {
+  DOCUMENT_TOPIC,
+  TOPICS,
+  MAX_MESSAGE,
+  isEmail,
+  isKmuttEmail,
+  cleanMessage,
+} from '../../../shared/contact-rules.js';
 
 // Contact us (#13, CO-1 to CO-4). Figma: M8, M8b (phone), D8 (desktop).
 // Sends to /api/contact, which emails the union inbox with Reply set to the student.
@@ -102,7 +109,11 @@ export default function Contact() {
   // Props that link a field to its message for screen readers.
   const describe = (field, hintId) => {
     const c = checks[field] ?? {};
-    const ids = [hintId, (c.error || c.warning) && `c-${field}-msg`, field === 'message' && showCounter && 'c-message-count'];
+    const ids = [
+      hintId,
+      (c.error || c.warning) && `c-${field}-msg`,
+      field === 'message' && showCounter && 'c-message-count',
+    ];
     return {
       'aria-invalid': c.error ? true : undefined,
       'aria-describedby': ids.filter(Boolean).join(' ') || undefined,
@@ -110,8 +121,18 @@ export default function Contact() {
   };
   const fieldMessage = (field) => {
     const c = checks[field] ?? {};
-    if (c.error) return <p id={`c-${field}-msg`} className="field-error">{c.error}</p>;
-    if (c.warning) return <p id={`c-${field}-msg`} className="field-warning">{c.warning}</p>;
+    if (c.error)
+      return (
+        <p id={`c-${field}-msg`} className="field-error">
+          {c.error}
+        </p>
+      );
+    if (c.warning)
+      return (
+        <p id={`c-${field}-msg`} className="field-warning">
+          {c.warning}
+        </p>
+      );
     return null;
   };
 
@@ -206,7 +227,9 @@ export default function Contact() {
               <h2>ส่งข้อความแล้ว</h2>
               <p>เราจะตอบกลับที่ {sentTo}</p>
             </div>
-            <Link className="text-link" to="/">กลับหน้าแรก →</Link>
+            <Link className="text-link" to="/">
+              กลับหน้าแรก →
+            </Link>
           </>
         ) : (
           <form className="contact-form" onSubmit={send} noValidate>
@@ -214,21 +237,47 @@ export default function Contact() {
 
             <div className="field">
               <label htmlFor="c-email">อีเมลของคุณ</label>
-              <input ref={refs.email} id="c-email" name="email" type="email" required autoComplete="email"
-                placeholder="name@mail.kmutt.ac.th" {...describe('email', 'c-email-hint')}
-                value={email} onChange={onChange('email')} onBlur={onBlur('email')} />
+              <input
+                ref={refs.email}
+                id="c-email"
+                name="email"
+                type="email"
+                required
+                autoComplete="email"
+                placeholder="name@mail.kmutt.ac.th"
+                {...describe('email', 'c-email-hint')}
+                value={email}
+                onChange={onChange('email')}
+                onBlur={onBlur('email')}
+              />
               {fieldMessage('email')}
-              <p id="c-email-hint" className="hint">เราจะตอบกลับที่อีเมลนี้</p>
+              <p id="c-email-hint" className="hint">
+                เราจะตอบกลับที่อีเมลนี้
+              </p>
             </div>
 
             <div className="field">
               <label htmlFor="c-topic">เรื่อง</label>
               <div className="select">
-                <select ref={refs.topic} id="c-topic" name="topic" required value={topic}
-                  {...describe('topic')} data-empty={topic === '' || undefined}
-                  onChange={onChange('topic')} onBlur={onBlur('topic')}>
-                  <option value="" disabled>เลือกเรื่อง</option>
-                  {TOPICS.map((t) => <option key={t} value={t}>{t}</option>)}
+                <select
+                  ref={refs.topic}
+                  id="c-topic"
+                  name="topic"
+                  required
+                  value={topic}
+                  {...describe('topic')}
+                  data-empty={topic === '' || undefined}
+                  onChange={onChange('topic')}
+                  onBlur={onBlur('topic')}
+                >
+                  <option value="" disabled>
+                    เลือกเรื่อง
+                  </option>
+                  {TOPICS.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
                 </select>
                 <img src={downIcon} alt="" width="18" height="18" />
               </div>
@@ -238,9 +287,17 @@ export default function Contact() {
             <div className="field">
               <label htmlFor="c-message">ข้อความ</label>
               {/* No maxLength: a long paste is shown in full, with a counter, not cut. */}
-              <textarea ref={refs.message} id="c-message" name="message" required
-                placeholder="พิมพ์ข้อความ" {...describe('message')}
-                value={message} onChange={onChange('message')} onBlur={onBlur('message')} />
+              <textarea
+                ref={refs.message}
+                id="c-message"
+                name="message"
+                required
+                placeholder="พิมพ์ข้อความ"
+                {...describe('message')}
+                value={message}
+                onChange={onChange('message')}
+                onBlur={onBlur('message')}
+              />
               {fieldMessage('message')}
               {showCounter && (
                 <p id="c-message-count" className={`counter${length > MAX_MESSAGE ? ' over' : ''}`}>
@@ -250,36 +307,63 @@ export default function Contact() {
             </div>
 
             <div className="field">
-              <span className="label" id="c-files-label">ไฟล์แนบ {topic === DOCUMENT_TOPIC ? '(อย่างน้อย 1 ไฟล์)' : '(ไม่บังคับ)'}</span>
+              <span className="label" id="c-files-label">
+                ไฟล์แนบ {topic === DOCUMENT_TOPIC ? '(อย่างน้อย 1 ไฟล์)' : '(ไม่บังคับ)'}
+              </span>
               {files.length < MAX_FILES && (
-                <button type="button" className="add-file" aria-describedby="c-files-hint"
-                  onClick={() => picker.current.click()}>
+                <button
+                  type="button"
+                  className="add-file"
+                  aria-describedby="c-files-hint"
+                  onClick={() => picker.current.click()}
+                >
                   + แนบไฟล์
                 </button>
               )}
-              <input ref={picker} type="file" name="files" multiple hidden
+              <input
+                ref={picker}
+                type="file"
+                name="files"
+                multiple
+                hidden
                 accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
-                onChange={(e) => addFiles(e.target.files)} />
+                onChange={(e) => addFiles(e.target.files)}
+              />
               {files.length > 0 && (
                 <ul className="files" aria-labelledby="c-files-label">
                   {files.map((f, i) => (
                     <li key={`${f.name}-${i}`}>
-                      <span>{f.name} · {formatSize(f.size)}</span>
-                      <button type="button" aria-label={`เอา ${f.name} ออก`}
-                        onClick={() => setFiles(files.filter((_, j) => j !== i))}>✕</button>
+                      <span>
+                        {f.name} · {formatSize(f.size)}
+                      </span>
+                      <button
+                        type="button"
+                        aria-label={`เอา ${f.name} ออก`}
+                        onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                      >
+                        ✕
+                      </button>
                     </li>
                   ))}
                 </ul>
               )}
-              <p id="c-files-hint" className="hint">PDF, JPG หรือ PNG · สูงสุด 3 ไฟล์ รวมไม่เกิน 10 MB</p>
+              <p id="c-files-hint" className="hint">
+                PDF, JPG หรือ PNG · สูงสุด 3 ไฟล์ รวมไม่เกิน 10 MB
+              </p>
             </div>
 
             {/* Spam trap: hidden from people, so only bots fill it in. */}
             <div className="trap" aria-hidden="true">
-              <label>เว็บไซต์ <input name="website" tabIndex={-1} autoComplete="off" /></label>
+              <label>
+                เว็บไซต์ <input name="website" tabIndex={-1} autoComplete="off" />
+              </label>
             </div>
 
-            {error && <p className="form-error" role="alert">{error}</p>}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
 
             <button type="submit" className="button" disabled={sending}>
               {sending ? 'กำลังส่ง…' : 'ส่งข้อความ'}

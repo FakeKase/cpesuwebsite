@@ -4,8 +4,17 @@ import AuthButton from '../components/AuthButton.jsx';
 import Footer from '../components/Footer.jsx';
 
 const icon = (paths) => (
-  <svg width="21" height="21" viewBox="0 0 21 21" fill="none" stroke="currentColor"
-    strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg
+    width="21"
+    height="21"
+    viewBox="0 0 21 21"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="1.7"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
     {paths}
   </svg>
 );
@@ -64,9 +73,18 @@ export default function Landing() {
                 <strong>{door.title}</strong>
                 <span>{door.text}</span>
               </span>
-              <svg className="chevron" width="20" height="20" viewBox="0 0 20 20" fill="none"
-                stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"
-                strokeLinejoin="round" aria-hidden="true">
+              <svg
+                className="chevron"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
                 <path d="m7.5 5 5 5-5 5" />
               </svg>
             </Link>

@@ -8,13 +8,13 @@ next committee: follow it top to bottom for a new server, or jump to
 
 Everything runs with Docker Compose from this repo on one server.
 
-| Service | What it does | Runs when |
-| --- | --- | --- |
-| `db` | PostgreSQL 16: the site's database and Umami's | always |
-| `app` | The website and its API, on port 3000 | always |
-| `caddy` | HTTPS for cpesu.com and stats.cpesu.com, certificates renewed by itself | `proxy` profile |
-| `umami` | Visitor counting without cookies (WS-3), at stats.cpesu.com | `stats` profile |
-| `backup` | Nightly encrypted backups, copied to the union's Google Drive (WS-7) | `backup` profile |
+| Service  | What it does                                                            | Runs when        |
+| -------- | ----------------------------------------------------------------------- | ---------------- |
+| `db`     | PostgreSQL 16: the site's database and Umami's                          | always           |
+| `app`    | The website and its API, on port 3000                                   | always           |
+| `caddy`  | HTTPS for cpesu.com and stats.cpesu.com, certificates renewed by itself | `proxy` profile  |
+| `umami`  | Visitor counting without cookies (WS-3), at stats.cpesu.com             | `stats` profile  |
+| `backup` | Nightly encrypted backups, copied to the union's Google Drive (WS-7)    | `backup` profile |
 
 `COMPOSE_PROFILES` in `.env` picks the extras. On the server it is
 `proxy,stats,backup`. Locally and in CI it is empty, so only `db` and `app` run.
@@ -200,14 +200,14 @@ their own computer, so the private key never touches the server:
 
 ## Day to day
 
-| Task | How |
-| --- | --- |
-| Update the site | `git pull && docker compose up -d --build`. Migrations run when the app starts. |
-| See what happened | `docker compose logs --tail 100 app` (or `backup`, `caddy`) |
-| Check backups | `docker compose ps`: `backup` turns unhealthy when the last run failed, or the last good backup is over 26 hours old. `docker compose logs backup` shows why. |
-| Read-only (#23) | `READ_ONLY=1` in `.env`, then `docker compose up -d app`. Login, writing and reporting are hidden and refused, and moderators can still use `/admin`. Remove it the same way. |
-| Add a moderator | Add their object ID to `MODERATOR_OIDS`, then `docker compose up -d app`. |
-| End every sign-in | Change `SESSION_SECRET`, then `docker compose up -d app`. |
+| Task              | How                                                                                                                                                                           |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Update the site   | `git pull && docker compose up -d --build`. Migrations run when the app starts.                                                                                               |
+| See what happened | `docker compose logs --tail 100 app` (or `backup`, `caddy`)                                                                                                                   |
+| Check backups     | `docker compose ps`: `backup` turns unhealthy when the last run failed, or the last good backup is over 26 hours old. `docker compose logs backup` shows why.                 |
+| Read-only (#23)   | `READ_ONLY=1` in `.env`, then `docker compose up -d app`. Login, writing and reporting are hidden and refused, and moderators can still use `/admin`. Remove it the same way. |
+| Add a moderator   | Add their object ID to `MODERATOR_OIDS`, then `docker compose up -d app`.                                                                                                     |
+| End every sign-in | Change `SESSION_SECRET`, then `docker compose up -d app`.                                                                                                                     |
 
 Renew before they expire: the Microsoft client secret, and the cpesu.com domain.
 HTTPS certificates renew by themselves.
@@ -272,16 +272,17 @@ open port, and Cloudflare does HTTPS. The `cpesu.com` DNS must be on Cloudflare.
 3. **Environment variables**, in each resource. They are the same as in
    "Basic settings" and the steps after it, except:
 
-   | Variable | Staging | Production |
-   | --- | --- | --- |
-   | `IMAGE_TAG` | `latest` | `production` |
-   | `COMPOSE_PROFILES` | empty | `stats,backup` |
-   | `BASE_URL` | the staging address | `https://cpesu.com` |
+   | Variable           | Staging             | Production          |
+   | ------------------ | ------------------- | ------------------- |
+   | `IMAGE_TAG`        | `latest`            | `production`        |
+   | `COMPOSE_PROFILES` | empty               | `stats,backup`      |
+   | `BASE_URL`         | the staging address | `https://cpesu.com` |
 
    Leave out `APP_BIND`, `SITE_DOMAIN` and `STATS_DOMAIN`. `TRUST_PROXY` is
    already 1, for `cloudflared`. Use a separate `POSTGRES_PASSWORD`,
    `SESSION_SECRET` and Microsoft redirect URI for staging, and send its contact
    mail to a test inbox.
+
 4. **Tunnels.** In Cloudflare Zero Trust, under Networks → Tunnels, make two
    tunnels of type Cloudflared: `cpesu-staging` and `cpesu-production`. Copy
    each one's token into its resource as `CLOUDFLARE_TUNNEL_TOKEN`. Then add
@@ -293,6 +294,7 @@ open port, and Cloudflare does HTTPS. The `cpesu.com` DNS must be on Cloudflare.
    Caddy used to send `www.cpesu.com` to `cpesu.com`. Do that with a Cloudflare
    redirect rule now. Don't set domains on the services in Coolify: the tunnel
    replaces Coolify's proxy.
+
 5. **Deploy webhooks.** In GitHub, under Settings → Secrets and variables →
    Actions, add:
    - `COOLIFY_TOKEN`: a Coolify API token with deploy permission.

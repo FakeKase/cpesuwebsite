@@ -32,7 +32,8 @@ export default function App() {
       <Route path="/courses/:id/review" element={<WriteReview />} />
       <Route path="/documents" element={<Documents />} />
       <Route path="/reviews/write" element={<WriteReview />} />
-      <Route path="/my-reviews" element={<MyReviews />} /> {/* basic list; #22 builds the full page */}
+      <Route path="/my-reviews" element={<MyReviews />} />{' '}
+      {/* basic list; #22 builds the full page */}
       <Route path="/my-reviews/:id/edit" element={<WriteReview mode="edit" />} />
       <Route path="/contact" element={<Contact />} />
       <Route path="/rules" element={<Rules />} />

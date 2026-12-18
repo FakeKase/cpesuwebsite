@@ -18,6 +18,9 @@ export function isReportReason(value) {
 // Drop null characters, count line breaks as one character, and trim spaces.
 // Empty details become null so optional notes aren't saved as blanks.
 export function cleanReportDetails(value) {
-  const cleaned = String(value ?? '').replace(/\0/g, '').replace(/\r\n?/g, '\n').trim();
+  const cleaned = String(value ?? '')
+    .replace(/\0/g, '')
+    .replace(/\r\n?/g, '\n')
+    .trim();
   return cleaned || null;
 }

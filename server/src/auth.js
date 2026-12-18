@@ -50,7 +50,9 @@ export function createAuth(options) {
     crypto.createHmac('sha256', sessionSecret).update(`${purpose}.${body}`).digest('base64url');
 
   function seal(purpose, data, ms) {
-    const body = Buffer.from(JSON.stringify({ ...data, exp: Date.now() + ms })).toString('base64url');
+    const body = Buffer.from(JSON.stringify({ ...data, exp: Date.now() + ms })).toString(
+      'base64url',
+    );
     return `${body}.${sign(purpose, body)}`;
   }
 
@@ -59,8 +61,11 @@ export function createAuth(options) {
     if (!available || !found) return null;
     const [body, mac] = found.slice(name.length + 1).split('.');
     const expected = sign(name, body);
-    if (mac?.length !== expected.length
-      || !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))) return null;
+    if (
+      mac?.length !== expected.length ||
+      !crypto.timingSafeEqual(Buffer.from(mac), Buffer.from(expected))
+    )
+      return null;
     const data = JSON.parse(Buffer.from(body, 'base64url'));
     return data.exp > Date.now() ? data : null;
   }
@@ -129,7 +134,8 @@ export function createAuth(options) {
   });
 
   router.use('/auth', (req, res, next) =>
-    available ? next() : res.status(503).json({ error: 'sign-in is not set up' }));
+    available ? next() : res.status(503).json({ error: 'sign-in is not set up' }),
+  );
 
   router.get('/auth/login', async (req, res) => {
     const returnTo = localPath(req.query.returnTo);
@@ -178,18 +184,27 @@ export function createAuth(options) {
       const { tid, oid, iss, idp } = claims;
       // A guest invited into KMUTT's tenant has our tid, but signs in through
       // another provider (idp). Only KMUTT's own accounts may post.
-      const refused = (tid?.toLowerCase() !== tenantId && 'tid')
-        || (!oid && 'oid') || (idp && idp !== iss && 'idp');
+      const refused =
+        (tid?.toLowerCase() !== tenantId && 'tid') ||
+        (!oid && 'oid') ||
+        (idp && idp !== iss && 'idp');
       if (refused) {
         console.error('Sign-in refused by the check on:', refused); // the claim's name only
         return back(res, flow.returnTo, 'not-kmutt');
       }
-      res.cookie(SESSION, seal(SESSION, { tid, oid }, SESSION_MS), { ...cookie('/'), maxAge: SESSION_MS });
+      res.cookie(SESSION, seal(SESSION, { tid, oid }, SESSION_MS), {
+        ...cookie('/'),
+        maxAge: SESSION_MS,
+      });
       // preferred_username is usually the address too, when email is missing.
-      const email = [claims.email, claims.preferred_username]
-        .find((v) => typeof v === 'string' && v.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(v));
+      const email = [claims.email, claims.preferred_username].find(
+        (v) => typeof v === 'string' && v.length <= 254 && /^[^\s@]+@[^\s@]+$/.test(v),
+      );
       if (email) {
-        res.cookie(EMAIL, seal(EMAIL, { email }, SESSION_MS), { ...cookie('/api/me'), maxAge: SESSION_MS });
+        res.cookie(EMAIL, seal(EMAIL, { email }, SESSION_MS), {
+          ...cookie('/api/me'),
+          maxAge: SESSION_MS,
+        });
       } else {
         res.clearCookie(EMAIL, cookie('/api/me')); // not the last person's
       }

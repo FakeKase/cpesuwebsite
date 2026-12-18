@@ -8,13 +8,13 @@ Compiled for issue #4 (Requirements `CR-2`, `CR-3`). The structured dataset live
 
 ### Curriculum Booklets Used
 
-| Document | Program | Curriculum Year | Source / Link | Notes |
-| --- | --- | --- | --- | --- |
-| `FOE10_วศ.บ.วิศวกรรมคอมพิวเตอร์_2564.pdf` | B.Eng. Computer Engineering (Regular) | 2564 | <https://www.cpe.kmutt.ac.th/curriculum/bachelor/regular-program/> | Compulsory and elective courses for regular program |
-| `FOE11_วศ.บ.วิศวกรรมคอมพิวเตอร์-หลักสูตรนานาชาติ_2564.pdf` | B.Eng. Computer Engineering (International) | 2564 | <https://www.cpe.kmutt.ac.th/curriculum/bachelor/international-program/> | Approved by KMUTT Council meeting #257 (6 Jan 2564) |
-| `FOE23_วท.บ.วิทยาศาสตร์ข้อมูลสุขภาพ_2566.pdf` | B.Sc. Health Data Science (joint with CRA) | 2566 | <https://www.cpe.kmutt.ac.th/curriculum/bachelor/health-data-science/> | Approved by KMUTT Council meeting #278 (5 Oct 2565) |
-| `Blueprint_วศ.บ.วิศวกรรมคอมพิวเตอร์-ปป.69.pdf` | B.Eng. Computer Engineering (Regular & International) | 2569 | Obtained directly from CPE department staff | Not yet published on the public department website. Shared booklet for both programs (differing only in language of instruction); Appendix ฉ (pp. 285–295) also lists the full 2564 vs. 2569 elective comparison |
-| `QueenMaryKMUTT_Prospectus_Booklet_EN.pdf` | Queen Mary–KMUTT Dual Degree (DAI) | 2570 (planned) | <https://qmul.kmutt.ac.th/programmes/beng-data-and-artificial-intelligence-engineering/> | Marketing prospectus (2027–2028); contains no official course codes or course list yet. Pending official curriculum booklet |
+| Document                                             | Program                                               | Curriculum Year | Source / Link                                                                            | Notes                                                                                                                                                                                                            |
+| ---------------------------------------------------- | ----------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `FOE10_วศ.บ.วิศวกรรมคอมพิวเตอร์_2564.pdf`               | B.Eng. Computer Engineering (Regular)                 | 2564            | <https://www.cpe.kmutt.ac.th/curriculum/bachelor/regular-program/>                       | Compulsory and elective courses for regular program                                                                                                                                                              |
+| `FOE11_วศ.บ.วิศวกรรมคอมพิวเตอร์-หลักสูตรนานาชาติ_2564.pdf` | B.Eng. Computer Engineering (International)           | 2564            | <https://www.cpe.kmutt.ac.th/curriculum/bachelor/international-program/>                 | Approved by KMUTT Council meeting #257 (6 Jan 2564)                                                                                                                                                              |
+| `FOE23_วท.บ.วิทยาศาสตร์ข้อมูลสุขภาพ_2566.pdf`             | B.Sc. Health Data Science (joint with CRA)            | 2566            | <https://www.cpe.kmutt.ac.th/curriculum/bachelor/health-data-science/>                   | Approved by KMUTT Council meeting #278 (5 Oct 2565)                                                                                                                                                              |
+| `Blueprint_วศ.บ.วิศวกรรมคอมพิวเตอร์-ปป.69.pdf`          | B.Eng. Computer Engineering (Regular & International) | 2569            | Obtained directly from CPE department staff                                              | Not yet published on the public department website. Shared booklet for both programs (differing only in language of instruction); Appendix ฉ (pp. 285–295) also lists the full 2564 vs. 2569 elective comparison |
+| `QueenMaryKMUTT_Prospectus_Booklet_EN.pdf`           | Queen Mary–KMUTT Dual Degree (DAI)                    | 2570 (planned)  | <https://qmul.kmutt.ac.th/programmes/beng-data-and-artificial-intelligence-engineering/> | Marketing prospectus (2027–2028); contains no official course codes or course list yet. Pending official curriculum booklet                                                                                      |
 
 ### Cohort Mapping (Academic Years 2569 and 2570)
 
@@ -42,24 +42,24 @@ Compiled for issue #4 (Requirements `CR-2`, `CR-3`). The structured dataset live
 
 Because course codes are reused across revisions, courses are uniquely identified by `(code, curriculumYear)`:
 
-| Code | 2564 | 2566 (HDS) | 2569 |
-| --- | --- | --- | --- |
-| `CPE101` | Engineering Exploration | — | Computer Programming for Engineers |
-| `CPE102` | — | Computer Programming Basics | Engineering Exploration |
-| `CPE232` | Data Models | — | Principles of Programming Languages |
-| `CPE313` | Signals and Linear Systems | — | Machine Learning |
-| `CPE314` | Computer Networks | — | Artificial Intelligence |
-| `CPE324` | Embedded Systems | — | Operating Systems |
-| `CPE334` | Software Engineering | Software Engineering | Software Architectures and Development |
-| `CPE342` | Machine Learning | Machine Learning | Computer Networks |
-| `CPE343` | Business Intelligence | Business Intelligence | System Virtualization and Platform Engineering |
-| `CPE353` | Search Engine and Internet Mining | Search Engine and Internet Mining | Text Analytics |
-| `CPE354` | Modeling and Simulation for Computational Science | — | Deep Learning |
-| `CPE355` | Quantum Programming and Computing | — | Data Security for Multimedia Communications |
-| `CPE356` | — | Data Sciences | Quantum Programming and Computing |
-| `CPE384` | Speech Processing | Speech Processing | Computer Animation |
-| `CPE401` | Computer Engineering Project I | — | Capstone Design Project I |
-| `CPE402` | Computer Engineering Project II | — | Capstone Design Project II |
+| Code     | 2564                                              | 2566 (HDS)                        | 2569                                           |
+| -------- | ------------------------------------------------- | --------------------------------- | ---------------------------------------------- |
+| `CPE101` | Engineering Exploration                           | —                                 | Computer Programming for Engineers             |
+| `CPE102` | —                                                 | Computer Programming Basics       | Engineering Exploration                        |
+| `CPE232` | Data Models                                       | —                                 | Principles of Programming Languages            |
+| `CPE313` | Signals and Linear Systems                        | —                                 | Machine Learning                               |
+| `CPE314` | Computer Networks                                 | —                                 | Artificial Intelligence                        |
+| `CPE324` | Embedded Systems                                  | —                                 | Operating Systems                              |
+| `CPE334` | Software Engineering                              | Software Engineering              | Software Architectures and Development         |
+| `CPE342` | Machine Learning                                  | Machine Learning                  | Computer Networks                              |
+| `CPE343` | Business Intelligence                             | Business Intelligence             | System Virtualization and Platform Engineering |
+| `CPE353` | Search Engine and Internet Mining                 | Search Engine and Internet Mining | Text Analytics                                 |
+| `CPE354` | Modeling and Simulation for Computational Science | —                                 | Deep Learning                                  |
+| `CPE355` | Quantum Programming and Computing                 | —                                 | Data Security for Multimedia Communications    |
+| `CPE356` | —                                                 | Data Sciences                     | Quantum Programming and Computing              |
+| `CPE384` | Speech Processing                                 | Speech Processing                 | Computer Animation                             |
+| `CPE401` | Computer Engineering Project I                    | —                                 | Capstone Design Project I                      |
+| `CPE402` | Computer Engineering Project II                   | —                                 | Capstone Design Project II                     |
 
 ## Importing into PostgreSQL
 
