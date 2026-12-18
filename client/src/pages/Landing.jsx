@@ -54,7 +54,7 @@ const doors = [
 
 export default function Landing() {
   return (
-    <div className="page">
+    <div className="page landing-page">
       <header className="top">
         <img className="logo" src={logo} alt="CPE Student Union" width="84" height="38" />
         <AuthButton />
