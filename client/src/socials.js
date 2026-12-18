@@ -5,7 +5,7 @@ import instagramLogo from './assets/icons/instagram.svg';
 export const SOCIALS = [
   {
     name: 'Facebook',
-    handle: 'student.cpe.kmutt',
+    handle: 'องค์กรนักศึกษาวิศวกรรมคอมพิวเตอร์ (KMUTT)',
     href: 'https://facebook.com/student.cpe.kmutt',
     logo: facebookLogo,
   },
