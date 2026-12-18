@@ -39,5 +39,12 @@ A feature whose settings are missing turns itself off, and the server still star
 
 - Text students see is Thai.
 - Docs, code comments and commit messages are plain, short English sentences, matching the existing docs. Comments say why, and cite the issue or requirement ID: `// One report hides a review until a moderator decides (MP-1)`.
-- Commit subjects are imperative and end with the issue number: `Build the course search results page with filters (#10)`.
 - When behaviour that `docs/tech-stack.md` or `docs/deploy.md` describes changes, update that doc in the same change.
+
+## Git
+
+These rules replace the branch naming in `CONTRIBUTING.md`.
+
+- Commit atomically: one logical change per commit, each leaving the tree working. A task that touches several concerns ends as several commits.
+- Commit messages are Conventional Commits, one line only: `<type>(<area>): <message>`. The area is `client` or `server`; leave it out when the change isn't confined to one of them. Examples: `feat(client): add the phone menu to the course review home`, `docs: explain the read-only switch`.
+- Branches are named `<type>/<branch-name>`, using the type of the work: `feat/course-search`.
