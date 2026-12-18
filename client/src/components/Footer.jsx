@@ -1,15 +1,15 @@
 import { Link } from 'react-router';
+import { SOCIALS } from '../socials.js';
 
 export default function Footer() {
   return (
     <footer className="footer">
       <div className="socials">
-        <a href="https://facebook.com/student.cpe.kmutt" target="_blank" rel="noopener noreferrer">
-          Facebook
-        </a>
-        <a href="https://instagram.com/cpe_studentunion" target="_blank" rel="noopener noreferrer">
-          Instagram
-        </a>
+        {SOCIALS.map((s) => (
+          <a key={s.href} href={s.href} target="_blank" rel="noopener noreferrer">
+            {s.name}
+          </a>
+        ))}
       </div>
       <div className="legal">
         <Link to="/privacy">นโยบายความเป็นส่วนตัว</Link>
