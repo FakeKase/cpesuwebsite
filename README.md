@@ -30,22 +30,15 @@ If posting or moderation isn't ready on 26 December, we launch read-only and ope
 
 ## Running it locally
 
-The stack is confirmed in [docs/tech-stack.md](docs/tech-stack.md): React + Vite (`client/`), Express (`server/`) and PostgreSQL, run together with Docker Compose.
+The stack is confirmed in [docs/tech-stack.md](docs/tech-stack.md): React + Vite (`client/`), Express (`server/`) and PostgreSQL, run together with Docker Compose. The repo is one set of npm workspaces (`client`, `server`, `shared`), with one `npm install` and one lockfile in the root. [Turborepo](https://turborepo.dev) runs each workspace's `dev`, `build` and `test` from the root.
 
 You need [Node.js](https://nodejs.org) 24 or newer. Docker is only needed for the database and the full setup.
 
-### Option 1: develop the code (two terminals)
+### Option 1: develop the code
 
 ```bash
-# Terminal 1: the API on http://localhost:3000
-cd server
 npm install
-npm run dev
-
-# Terminal 2: the website on http://localhost:5173
-cd client
-npm install
-npm run dev
+npm run dev     # the API on http://localhost:3000 and the website on http://localhost:5173
 ```
 
 Open http://localhost:5173 for the landing page. The client forwards `/api` calls to the server, so http://localhost:5173/api/health should return `"ok":true`.
@@ -57,7 +50,6 @@ cp .env.example .env       # in the repo root; change the password in both lines
 docker compose up -d db
 
 cd server
-npm install
 npm run generate           # build the database client
 npm run migrate            # create the tables
 npm run db:seed            # optional: made-up sample courses and reviews
@@ -100,7 +92,7 @@ Sign-in is off, and the login button hidden, until these settings are in `.env`.
 Then build the website and start the server, from the repo root:
 
 ```bash
-npm --prefix client run build
+npm run build
 node --env-file=.env server/src/index.js
 ```
 
@@ -110,7 +102,7 @@ Sign-in works on `localhost` or over HTTPS, not on a plain `http://` network add
 
 **Other accounts.** The registration is single tenant, so Microsoft stops a personal or other-university account on its own error page, and the person doesn't come back to the site. The site's "KMUTT accounts only" pop-up (M10b) appears only for a guest account in KMUTT's tenant.
 
-`npm --prefix server test` runs the sign-in against a stand-in for Microsoft.
+`npm test` runs the sign-in against a stand-in for Microsoft.
 
 ### Posting reviews
 
@@ -125,7 +117,7 @@ Copy the two lines it prints into `.env`. For the real site, the 2 key holders m
 To run the review tests, point them at an empty database. They delete every course and review in it:
 
 ```bash
-TEST_DATABASE_URL=postgres://... npm --prefix server test
+TEST_DATABASE_URL=postgres://... npm test
 ```
 
 ### Check that it works

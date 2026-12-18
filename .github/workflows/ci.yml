@@ -41,22 +41,20 @@ jobs:
       - name: Check the Padlet import files
         run: node server/prisma/import-padlet.js --dry-run
 
-      - name: Build the website
-        run: |
-          npm --prefix client ci
-          npm --prefix client run build
+      - name: Install
+        run: npm ci
 
-      - name: Install the server
-        run: npm --prefix server ci
+      - name: Build the website
+        run: npm run build
 
       - name: Test the server
         env:
           DATABASE_URL: postgres://test:test@localhost:5433/test
           TEST_DATABASE_URL: postgres://test:test@localhost:5433/test
         run: |
-          npm --prefix server run generate
-          npm --prefix server run migrate
-          npm --prefix server test
+          npm --workspace server run generate
+          npm --workspace server run migrate
+          npm test
 
       # The server-only extras (#20): check the settings and build the backup image.
       - name: Check the deploy services

@@ -12,6 +12,7 @@ dist/
 build/
 .next/
 coverage/
+.turbo/
 __pycache__/
 .venv/
 
