@@ -42,6 +42,20 @@ function extractLecturers(reviews) {
     .map(({ id, name }) => ({ id, name }));
 }
 
+// How close another course is to one with no reviews yet. The same course in
+// another curriculum (same name, even under a new code) comes first, then the
+// same category, then the same curriculum year. A shared code alone means
+// nothing: CPE342 is Computer Networks in one curriculum and Machine Learning
+// in another.
+export function similarity(other, course) {
+  const sameName = other.name.trim().toLowerCase() === course.name.trim().toLowerCase() ? 4 : 0;
+  return (
+    sameName +
+    (other.categoryId === course.categoryId ? 2 : 0) +
+    (other.curriculumYear === course.curriculumYear ? 1 : 0)
+  );
+}
+
 export function toSearchRow({ category, lecturers, reviews, ...course }) {
   const { reviewCount, averageRating } = summarizeRatings(reviews);
   const names = [
@@ -208,9 +222,7 @@ courses.get('/:id', async (req, res) => {
       similarCourses = candidates
         .map((c) => {
           const stats = summarizeRatings(c.reviews);
-          const score =
-            (c.categoryId === course.categoryId ? 2 : 0) +
-            (c.curriculumYear === course.curriculumYear ? 1 : 0);
+          const score = similarity(c, course);
           return {
             score,
             item: {

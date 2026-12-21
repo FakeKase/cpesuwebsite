@@ -137,3 +137,13 @@ test('the typed words are marked in codes and names', () => {
   assert.deepEqual(splitMatch('Machine Learning', 'xyz'), ['Machine Learning', '', '']);
   assert.deepEqual(splitMatch('Machine Learning', '  '), ['Machine Learning', '', '']);
 });
+
+test('similar courses: the same course in another curriculum comes first', async () => {
+  const { similarity } = await import('../src/courses.js');
+  const empty = { name: 'Machine Learning', categoryId: 2, curriculumYear: 2564 };
+  const sameCourse = { name: 'machine learning ', categoryId: 2, curriculumYear: 2566 };
+  const sameCategoryAndYear = { name: 'Data Mining', categoryId: 2, curriculumYear: 2564 };
+  const sameCodeOnly = { name: 'Computer Networks', categoryId: 1, curriculumYear: 2569 };
+  assert.ok(similarity(sameCourse, empty) > similarity(sameCategoryAndYear, empty));
+  assert.equal(similarity(sameCodeOnly, empty), 0);
+});

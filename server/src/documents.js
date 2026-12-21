@@ -49,5 +49,19 @@ documents.get('/:file', async (req, res) => {
     return res.status(404).json({ error: 'file missing' });
   }
   // Downloads under its Thai title, e.g. "คำร้องทั่วไป.pdf" or "คำร้องทั่วไป.docx".
-  res.download(path.join(folder, name), doc.title + path.extname(name));
+  // Browsers too old for filename* get the file's own name, e.g.
+  // "general-request.pdf", instead of "????????????.pdf".
+  res.setHeader('Content-Disposition', attachment(name, doc.title + path.extname(name)));
+  // sendFile needs an absolute path, and DOCUMENTS_DIR may be relative.
+  res.sendFile(path.resolve(folder, name));
 });
+
+// RFC 6266: an ASCII filename plus the real one in filename* (RFC 8187).
+export function attachment(asciiName, name) {
+  const fallback = asciiName.replace(/[^\x20-\x7e]|["\\]/g, '_');
+  const encoded = encodeURIComponent(name).replace(
+    /['()*]/g,
+    (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase(),
+  );
+  return `attachment; filename="${fallback}"; filename*=UTF-8''${encoded}`;
+}
