@@ -724,7 +724,7 @@ export default function Course() {
       />
       {signInOpen && (
         <SignInSheet
-          text="ใช้บัญชี KMUTT ของคุณเพื่อรายงานรีวิว"
+          text="กรุณาเข้าสู่ระบบด้วยบัญชี KMUTT ก่อนรายงานรีวิว"
           returnTo={location.pathname + location.search}
           onClose={() => setSignInOpen(false)}
         />
