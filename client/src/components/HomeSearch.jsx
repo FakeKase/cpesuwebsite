@@ -40,7 +40,8 @@ export default function HomeSearch() {
       navigate('/reviews/all');
       return;
     }
-    saveSearch(browserStorage(), text);
+    // Only searches that find a course are worth offering again.
+    if (courses && filterCourses(courses, { q: text }).length) saveSearch(browserStorage(), text);
     navigate(`/reviews/all?q=${encodeURIComponent(text)}`);
   }
 

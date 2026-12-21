@@ -28,6 +28,9 @@ export default function Placeholder({
       <main className="placeholder">
         <h1>{title}</h1>
         <p>{text}</p>
+        <Link className="course-cta" to="/">
+          กลับหน้าแรก
+        </Link>
       </main>
       {footer && <Footer />}
     </div>

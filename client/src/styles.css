@@ -640,10 +640,16 @@ button.login {
   color: var(--blue);
 }
 /* Phones: logo, heading and footer sit in the middle. The logo stays centred
-   when the sign-in button shows up on its right. */
+   when the sign-in button shows up on its right, with the gap and the narrower
+   button keeping the two apart (G1). Below about 350px the button's column
+   can't shrink under the button, so the logo moves left instead of under it. */
 .landing-page .top {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
+  column-gap: 12px;
+}
+.landing-page .top .login {
+  padding-inline: 14px;
 }
 .landing-page .top .logo {
   grid-column: 2;
@@ -750,6 +756,12 @@ button.login {
 .placeholder p {
   color: var(--muted);
 }
+.placeholder .course-cta {
+  display: inline-flex;
+  width: auto;
+  margin-top: 24px;
+  padding: 0 32px;
+}
 .placeholder {
   flex: 1;
 }
@@ -768,12 +780,6 @@ button.login {
   max-width: 688px;
   margin: 0 auto;
   padding: 16px 24px 64px;
-}
-.info .back {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
 }
 .info h1 {
   margin: 0;
@@ -828,11 +834,14 @@ button.login {
   gap: 12px;
   padding: 16px 0 4px;
 }
+/* The arrow looks 22px wide, but the tap area is 44px (G5). The negative
+   margin keeps it where a 22px button would sit. */
 .back {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 44px;
+  height: 44px;
+  margin: -11px;
   flex: none;
 }
 .docs h1 {
@@ -863,6 +872,7 @@ button.login {
   flex: none;
 }
 .search input {
+  align-self: stretch; /* the whole box takes a tap, not only the text line */
   flex: 1;
   min-width: 0;
   border: 0;
@@ -1251,6 +1261,8 @@ button.login {
   overflow-wrap: anywhere;
 }
 .text-link {
+  padding-block: 11px; /* a taller tap area that doesn't move anything (G5) */
+  margin-block: -11px;
   font-size: 15px;
   font-weight: 500;
   line-height: 23px;
@@ -1281,8 +1293,9 @@ button.login {
   flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
+  width: 44px; /* tap area; looks like 22px, see .back */
+  height: 44px;
+  margin: -11px;
   padding: 0;
   border: 0;
   background: none;
@@ -1290,7 +1303,7 @@ button.login {
 }
 .course-mobile-back:focus-visible {
   outline: 2px solid var(--blue);
-  outline-offset: 3px;
+  outline-offset: -8px;
   border-radius: 4px;
 }
 .course-search {
@@ -1427,16 +1440,18 @@ button.login {
   gap: 4px 8px;
   min-width: 0;
 }
+/* The button is 44px to tap (G5) but takes the room of the old 32px one:
+   the extra 6px on each side goes into the margins. */
 .review-more-wrap {
   position: relative;
   flex: none;
-  margin: -4px -6px 0 0;
+  margin: -10px -12px -6px 0;
 }
 .review-more {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: 0;
   border-radius: 8px;
@@ -1456,8 +1471,8 @@ button.login {
 }
 .review-menu {
   position: absolute;
-  top: 36px;
-  right: 0;
+  top: 42px;
+  right: 6px;
   z-index: 6;
   min-width: 168px;
   padding: 6px;
@@ -1687,7 +1702,9 @@ button.login {
 }
 .read-more {
   display: inline;
-  padding: 0;
+  /* A taller tap area (G5). It's inline, so the padding doesn't change the
+     line height. */
+  padding: 9px 0;
   border: 0;
   background: none;
   font: inherit;
@@ -1697,7 +1714,7 @@ button.login {
 }
 .read-more:focus-visible {
   outline: 2px solid var(--blue);
-  outline-offset: 2px;
+  outline-offset: -7px; /* hugs the text, not the 9px tap padding */
   border-radius: 4px;
 }
 
@@ -1870,6 +1887,9 @@ button.login {
   }
   .landing-page .top {
     display: flex;
+  }
+  .landing-page .top .login {
+    padding-inline: 20px;
   }
 
   .doors {
@@ -2330,8 +2350,9 @@ button.login {
 .menu-button {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px; /* tap area; takes the room of a 32px button */
+  height: 44px;
+  margin: -6px;
   padding: 0;
   border: 0;
   background: none;
@@ -2513,7 +2534,8 @@ button.login {
   line-height: inherit;
 }
 .home-all {
-  margin-top: 24px;
+  padding-block: 10px; /* a taller tap area; the margins keep it in place */
+  margin: 14px 0 -10px;
   color: var(--blue);
   font-size: 15px;
   font-weight: 500;

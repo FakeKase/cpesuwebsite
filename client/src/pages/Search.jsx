@@ -170,7 +170,9 @@ export default function Search() {
             role="search"
             onSubmit={(e) => {
               e.preventDefault();
-              saveSearch(browserStorage(), input.current.value);
+              // Only searches that find a course are worth offering again.
+              const words = input.current.value;
+              if (filterCourses(all, { q: words }).length) saveSearch(browserStorage(), words);
               input.current.blur();
             }}
           >
