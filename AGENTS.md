@@ -19,7 +19,7 @@ Keeping reviewers anonymous is the constraint every change answers to (CR-8, MP-
 
 ## Optional features
 
-A feature whose settings are missing turns itself off, and the server still starts. Sign-in, posting and visitor counting log `... is off. Check: <settings>` at startup; the contact form tells the student it isn't ready. New features follow the same pattern, and their settings go in `.env.example`.
+A feature whose settings are missing turns itself off, and the server still starts. Sign-in, posting, visitor counting and the contact form log `... is off. Check: <settings>` at startup; the contact form also tells the student it isn't ready. New features follow the same pattern, and their settings go in `.env.example`.
 
 `READ_ONLY=1` must stop every write a student can make (#23). Pass `readOnly` into new routes that write, as `server/src/index.js` does for auth and reviews.
 

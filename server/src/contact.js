@@ -66,10 +66,13 @@ setInterval(() => {
   }
 }, LIMIT.windowMs).unref();
 
+// The settings the form can't send without. The server logs them at startup.
+export const contactProblems = () => ['SMTP_HOST', 'CONTACT_TO'].filter((n) => !process.env[n]);
+
 let transport;
 function mailer() {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, CONTACT_TO } = process.env;
-  if (!SMTP_HOST || !CONTACT_TO) return null;
+  if (contactProblems().length) return null;
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
   transport ??= nodemailer.createTransport({
     host: SMTP_HOST,
     port: Number(SMTP_PORT) || 587,
