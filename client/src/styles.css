@@ -632,7 +632,7 @@ button.login {
   font-weight: 700;
 }
 /* Short phones: less air above the heading, so the footer fits (G1). */
-@media (max-width: 1023px) and (max-height: 760px) {
+@media (max-width: 1023px) and (max-height: 820px) {
   .landing {
     padding-block: 40px 24px;
   }
