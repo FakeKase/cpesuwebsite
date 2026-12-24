@@ -2199,11 +2199,9 @@ button.login {
 }
 .filters {
   display: flex;
+  flex-wrap: wrap; /* every filter stays on screen on a phone (B5) */
   gap: 8px;
-  overflow-x: auto;
-  margin: 0 calc(-1 * var(--side));
-  padding: 10px var(--side);
-  scrollbar-width: none;
+  padding: 10px 0;
 }
 .filter {
   position: relative;
@@ -2292,7 +2290,6 @@ button.login {
     display: none;
   }
   .filters {
-    margin: 0;
     padding: 12px 0;
   }
 }
