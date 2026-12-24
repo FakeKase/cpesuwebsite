@@ -720,7 +720,7 @@ button.login {
 .footer {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
   padding: 0 var(--side) 28px;
   font-size: 14px;
   line-height: 21px;
@@ -731,15 +731,15 @@ button.login {
   display: flex;
   flex-wrap: wrap;
   column-gap: 20px;
-  row-gap: 12px;
+  row-gap: 24px; /* keeps the 44px tap areas apart */
 }
 .socials {
   color: var(--blue);
 }
 /* A taller tap area that doesn't move anything. */
 .footer a {
-  padding: 6px 0;
-  margin: -6px 0;
+  padding: 12px 0;
+  margin: -12px 0;
 }
 .footer p {
   font-size: 13px;
@@ -895,7 +895,7 @@ button.login {
   gap: 8px;
 }
 .chip {
-  height: 36px;
+  height: 44px; /* G5 */
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
@@ -2223,7 +2223,7 @@ button.login {
   font:
     500 14px/22px 'Prompt',
     sans-serif;
-  padding: 7px 28px 7px 12px;
+  padding: 11px 28px 11px 12px; /* 44px tall (G5) */
   cursor: pointer;
 }
 .filter select:disabled {
