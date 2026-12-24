@@ -156,7 +156,7 @@ no courses. Both are safe to run again.
 Check:
 
 - `https://cpesu.com/api/health` returns `"db":"ok"`.
-- `docker compose logs app` says "Sign-in is on.", "Reviews are on." and the
+- `docker compose logs app` says "Contact form is on.", "Sign-in is on.", "Reviews are on." and the
   number of moderators.
 - `docker compose ps` shows `backup` as healthy, and `docker compose logs backup`
   says `backup: done`.

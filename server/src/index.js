@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { documents } from './documents.js';
-import { contact } from './contact.js';
+import { contact, contactProblems } from './contact.js';
 import { courses } from './courses.js';
 import { authOptions, createAuth, problems } from './auth.js';
 import { createIdentity } from './identity.js';
@@ -51,6 +51,10 @@ app.use('/api/courses', courses);
 // the server refuses them. Moderators can still sign in at /admin.
 const readOnly = /^(1|true|yes|on)$/i.test(process.env.READ_ONLY ?? '');
 if (readOnly) console.log('Read-only: posting, editing and reporting are off.');
+const unsent = contactProblems();
+console.log(
+  unsent.length ? `Contact form is off. Check: ${unsent.join(', ')}` : 'Contact form is on.',
+);
 const signIn = authOptions();
 const missing = problems(signIn);
 console.log(missing.length ? `Sign-in is off. Check: ${missing.join(', ')}` : 'Sign-in is on.');
