@@ -631,6 +631,12 @@ button.login {
   line-height: 1.41;
   font-weight: 700;
 }
+/* Short phones: less air above the heading, so the footer fits (G1). */
+@media (max-width: 1023px) and (max-height: 820px) {
+  .landing {
+    padding-block: 40px 24px;
+  }
+}
 /* One span per line, so Thai words never break in the middle. */
 .landing h1 span {
   display: block;
@@ -720,7 +726,7 @@ button.login {
 .footer {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 24px;
   padding: 0 var(--side) 28px;
   font-size: 14px;
   line-height: 21px;
@@ -731,15 +737,15 @@ button.login {
   display: flex;
   flex-wrap: wrap;
   column-gap: 20px;
-  row-gap: 12px;
+  row-gap: 24px; /* keeps the 44px tap areas apart */
 }
 .socials {
   color: var(--blue);
 }
 /* A taller tap area that doesn't move anything. */
 .footer a {
-  padding: 6px 0;
-  margin: -6px 0;
+  padding: 12px 0;
+  margin: -12px 0;
 }
 .footer p {
   font-size: 13px;
@@ -895,7 +901,7 @@ button.login {
   gap: 8px;
 }
 .chip {
-  height: 36px;
+  height: 44px; /* G5 */
   padding: 0 14px;
   border: 0;
   border-radius: 10px;
@@ -2199,11 +2205,9 @@ button.login {
 }
 .filters {
   display: flex;
+  flex-wrap: wrap; /* every filter stays on screen on a phone (B5) */
   gap: 8px;
-  overflow-x: auto;
-  margin: 0 calc(-1 * var(--side));
-  padding: 10px var(--side);
-  scrollbar-width: none;
+  padding: 10px 0;
 }
 .filter {
   position: relative;
@@ -2223,7 +2227,7 @@ button.login {
   font:
     500 14px/22px 'Prompt',
     sans-serif;
-  padding: 7px 28px 7px 12px;
+  padding: 11px 28px 11px 12px; /* 44px tall (G5) */
   cursor: pointer;
 }
 .filter select:disabled {
@@ -2292,7 +2296,6 @@ button.login {
     display: none;
   }
   .filters {
-    margin: 0;
     padding: 12px 0;
   }
 }

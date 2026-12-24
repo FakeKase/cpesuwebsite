@@ -26,7 +26,7 @@ const FIELD_TEXT = {
   emailEmpty: 'กรุณาใส่อีเมลของคุณ',
   emailBad: 'รูปแบบอีเมลไม่ถูกต้อง เช่น name.sur@mail.kmutt.ac.th',
   emailNotKmutt: 'อีเมลนี้ไม่ใช่อีเมล KMUTT แต่ยังส่งได้ตามปกติ',
-  topicEmpty: 'กรุณาเลือกหัวข้อ',
+  topicEmpty: 'กรุณาเลือกเรื่อง',
   messageEmpty: 'กรุณาพิมพ์ข้อความ',
   messageLong: 'ข้อความยาวเกินไป กรุณาย่อให้ไม่เกิน 5,000 ตัวอักษร',
 };

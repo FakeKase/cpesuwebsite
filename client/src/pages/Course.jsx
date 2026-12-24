@@ -663,7 +663,8 @@ export default function Course() {
                                   {item.averageRating !== null
                                     ? `${item.averageRating.toFixed(1)} · `
                                     : ''}
-                                  {item.reviewCount} รีวิว · {item.category}
+                                  {item.reviewCount} รีวิว · {item.category} · หลักสูตร{' '}
+                                  {item.curriculumYear}
                                 </span>
                               </span>
                             </span>
