@@ -55,15 +55,15 @@ Version 1 scope, as of 16 December 2026. All items below were confirmed by the p
 
 ## Homepage, Shop and whole site
 
-| ID   | Requirement                                                                                                                                                    | Status    |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
-| WS-1 | The landing page at cpesu.com links to Course Review, Documents and Contact us, with Facebook and Instagram in the footer. Shop is in the menu on inner pages. | Confirmed |
-| WS-2 | Shop links to the existing store at shop.cpesu.com.                                                                                                            | Confirmed |
-| WS-3 | The site counts unique visitors, so the success measure can be checked. It uses a self-hosted tool without cookies.                                            | Confirmed |
-| WS-4 | The site works well on phones.                                                                                                                                 | Confirmed |
-| WS-5 | It runs on the server the union already has access to, not on anyone's personal account.                                                                       | Confirmed |
-| WS-6 | The next committee can run it from a written handover guide.                                                                                                   | Confirmed |
-| WS-7 | The database is backed up nightly, encrypted, and copied off the server.                                                                                       | Confirmed |
+| ID   | Requirement                                                                                                                                                                                       | Status    |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| WS-1 | The landing page at cpesu.com links to Course Review, Documents, Contact us and ช่องทางติดตาม, a page with Facebook and Instagram. Both are also in the footer. Shop is in the menu on inner pages. | Confirmed |
+| WS-2 | Shop links to the existing store at shop.cpesu.com.                                                                                                                                               | Confirmed |
+| WS-3 | The site counts unique visitors, so the success measure can be checked. It uses a self-hosted tool without cookies.                                                                               | Confirmed |
+| WS-4 | The site works well on phones.                                                                                                                                                                    | Confirmed |
+| WS-5 | It runs on the server the union already has access to, not on anyone's personal account.                                                                                                          | Confirmed |
+| WS-6 | The next committee can run it from a written handover guide.                                                                                                                                      | Confirmed |
+| WS-7 | The database is backed up nightly, encrypted, and copied off the server.                                                                                                                          | Confirmed |
 
 ## Read-only fallback
 
