@@ -2825,6 +2825,10 @@ button.login {
   ):hover {
     color: var(--blue);
   }
+  /* Stays magenta, since the rule above would turn it blue (#53). */
+  .socials a[href*='instagram.com']:hover {
+    color: #9a2a69;
+  }
   .own-actions .delete:hover {
     color: var(--ink);
   } /* never the colour of a link */
