@@ -348,7 +348,7 @@ export default function Contact() {
                 </ul>
               )}
               <p id="c-files-hint" className="hint">
-                PDF, JPG หรือ PNG · สูงสุด 3 ไฟล์ รวมไม่เกิน 10 MB
+                PDF, JPG หรือ PNG สูงสุด 3 ไฟล์ รวมไม่เกิน 10 MB
               </p>
             </div>
 
