@@ -233,7 +233,7 @@ export default function Contact() {
           </>
         ) : (
           <form className="contact-form" onSubmit={send} noValidate>
-            <p className="lead">ส่งข้อความถึงองค์กรนักศึกษา CPE แล้วเราจะตอบกลับทางอีเมล</p>
+            <p className="lead">ส่งข้อความถึงองค์กรนักศึกษาวิศวกรรมคอมพิวเตอร์ เราจะตอบกลับหาคุณผ่านทางอีเมล</p>
 
             <div className="field">
               <label htmlFor="c-email">อีเมลของคุณ</label>
