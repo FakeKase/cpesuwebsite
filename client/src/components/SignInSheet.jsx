@@ -86,9 +86,7 @@ export default function SignInSheet({ problem, returnTo, text, onClose }) {
             ยังไม่ได้? ติดต่อเรา
           </Link>
         ) : (
-          <p className="signin-hint">
-            เฉพาะบัญชี KMUTT (@kmutt.ac.th) หากหน้า Microsoft แสดงข้อผิดพลาด ให้ย้อนกลับแล้วเลือกบัญชีมหาวิทยาลัย
-          </p>
+          <p className="signin-hint">เฉพาะบัญชี KMUTT (@kmutt.ac.th)</p>
         )}
       </div>
     </dialog>,
