@@ -87,8 +87,7 @@ export default function SignInSheet({ problem, returnTo, text, onClose }) {
           </Link>
         ) : (
           <p className="signin-hint">
-            เฉพาะบัญชี KMUTT (@mail.kmutt.ac.th) หากหน้า Microsoft แสดงข้อผิดพลาด
-            ให้ย้อนกลับแล้วเลือกบัญชีมหาวิทยาลัย
+            เฉพาะบัญชี KMUTT (@kmutt.ac.th) หากหน้า Microsoft แสดงข้อผิดพลาด ให้ย้อนกลับแล้วเลือกบัญชีมหาวิทยาลัย
           </p>
         )}
       </div>
