@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import searchIcon from '../assets/icons/search.svg';
 import { browserStorage } from '../browser-storage.js';
@@ -7,6 +7,38 @@ import { curriculumTag, filterCourses, splitMatch } from '../../../shared/course
 import { saveSearch } from '../../../shared/recent-searches.js';
 
 const SHOWN = 4; // the phone keyboard covers half the screen
+const EXAMPLES = ['CPE101', 'Deep Learning', 'CPE241', 'Data Mining', 'Computer Architectures'];
+
+// Types each example into the placeholder, erases it, then moves to the next.
+// Only runs while the box is empty, and stays still when motion is reduced.
+function useTypewriter(words, running) {
+  const [text, setText] = useState(words[0]);
+  // Where the typing is, kept across pauses so it picks up where it stopped.
+  const at = useRef({ word: 0, len: words[0].length, erasing: true });
+  useEffect(() => {
+    if (!running || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const pos = at.current;
+    let timer;
+    function tick() {
+      const full = words[pos.word];
+      pos.len += pos.erasing ? -1 : 1;
+      setText(full.slice(0, pos.len));
+      let wait = pos.erasing ? 40 : 90;
+      if (!pos.erasing && pos.len === full.length) {
+        pos.erasing = true;
+        wait = 1500;
+      } else if (pos.erasing && pos.len === 0) {
+        pos.erasing = false;
+        pos.word = (pos.word + 1) % words.length;
+        wait = 400;
+      }
+      timer = setTimeout(tick, wait);
+    }
+    timer = setTimeout(tick, 1500);
+    return () => clearTimeout(timer);
+  }, [words, running]);
+  return text;
+}
 
 function Marked({ text, words, isCode }) {
   const [before, match, after] = splitMatch(text, words, isCode);
@@ -27,6 +59,7 @@ export default function HomeSearch() {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const placeholder = useTypewriter(EXAMPLES, !q);
 
   const found = courses && q.trim() ? filterCourses(courses, { q }) : null;
   const rows = found ? found.slice(0, SHOWN) : [];
@@ -97,7 +130,7 @@ export default function HomeSearch() {
           aria-controls="home-options"
           aria-autocomplete="list"
           aria-activedescendant={shown && active >= 0 ? `home-option-${active}` : undefined}
-          placeholder="รหัสหรือชื่อวิชา"
+          placeholder={placeholder}
           aria-label="ค้นหาวิชา"
           onChange={(e) => {
             setQ(e.target.value);
