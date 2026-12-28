@@ -1,6 +1,5 @@
 import { Link } from 'react-router';
 import logo from '../assets/logo.png';
-import AuthButton from '../components/AuthButton.jsx';
 import Footer from '../components/Footer.jsx';
 
 const icon = (paths) => (
@@ -68,7 +67,6 @@ export default function Landing() {
     <div className="page landing-page">
       <header className="top">
         <img className="logo" src={logo} alt="CPE Student Union" width="84" height="38" />
-        <AuthButton />
       </header>
 
       <main className="landing">
