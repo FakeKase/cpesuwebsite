@@ -24,7 +24,7 @@ const EXTS = ['pdf', 'jpg', 'jpeg', 'png'];
 // doesn't stop the message from being sent.
 const FIELD_TEXT = {
   emailEmpty: 'กรุณาใส่อีเมลของคุณ',
-  emailBad: 'รูปแบบอีเมลไม่ถูกต้อง เช่น name.sur@mail.kmutt.ac.th',
+  emailBad: 'รูปแบบอีเมลไม่ถูกต้อง เช่น name@kmutt.ac.th หรือ name@mail.kmutt.ac.th',
   emailNotKmutt: 'อีเมลนี้ไม่ใช่อีเมล KMUTT แต่ยังส่งได้ตามปกติ',
   topicEmpty: 'กรุณาเลือกเรื่อง',
   messageEmpty: 'กรุณาพิมพ์ข้อความ',
@@ -244,7 +244,7 @@ export default function Contact() {
                 type="email"
                 required
                 autoComplete="email"
-                placeholder="name@mail.kmutt.ac.th"
+                placeholder="name@kmutt.ac.th หรือ name@mail.kmutt.ac.th"
                 {...describe('email', 'c-email-hint')}
                 value={email}
                 onChange={onChange('email')}
