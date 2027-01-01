@@ -47,8 +47,8 @@ phone menu (M20b) and the desktop navigation. Change nothing else on those.
   or its `code` when it has no module.
 - Courses with the same `module` are parts of one course. Show one block named
   after the module code, and list the parts in its details.
-- The list is not confirmed (`compulsoryChecked: false`, doubts in `unsure`).
-  It must be editable in the JSON alone.
+- The list is not confirmed (`compulsoryChecked: false`). Doubtful courses are
+  left out. It must be editable in the JSON alone.
 - `room: null` shows as ยังไม่ระบุ. `ONLINE` shows as ออนไลน์.
 - Several sections of one course for the same students at the same time make one
   block. The details list each section and room.

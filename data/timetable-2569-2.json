@@ -13,17 +13,10 @@
      "compulsory": [
       "CPE103",
       "CPE121",
-      "CPE131",
-      "GEC222",
-      "LNG210",
       "MTH102",
       "PHY103"
      ],
-     "unsure": [
-      "CPE131",
-      "GEC222",
-      "LNG210"
-     ],
+     "unsure": [],
      "courses": [
       {
        "code": "CPE10301",
@@ -1249,17 +1242,10 @@
      "compulsory": [
       "CPE103",
       "CPE121",
-      "CPE131",
-      "GEC222",
-      "LNG210",
       "MTH102",
       "PHY103"
      ],
-     "unsure": [
-      "CPE131",
-      "GEC222",
-      "LNG210"
-     ],
+     "unsure": [],
      "courses": [
       {
        "code": "CPE10301",
@@ -2234,9 +2220,7 @@
      "compulsory": [
       "CPE402"
      ],
-     "unsure": [
-      "CPE404"
-     ],
+     "unsure": [],
      "courses": [
       {
        "code": "CPE351",
@@ -2724,10 +2708,7 @@
       "GEN111",
       "PSHD2104"
      ],
-     "unsure": [
-      "STA302",
-      "PSHD2105"
-     ],
+     "unsure": [],
      "courses": [
       {
        "code": "CPE241",
@@ -3232,16 +3213,12 @@
     {
      "year": 3,
      "compulsory": [
-      "CPE232",
       "CPE301",
       "CPE313",
       "CPE314",
       "CPE324"
      ],
-     "unsure": [
-      "CPE232",
-      "GEN351"
-     ],
+     "unsure": [],
      "courses": [
       {
        "code": "CPE232",
