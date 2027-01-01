@@ -60,7 +60,8 @@ phone menu (M20b) and the desktop navigation. Change nothing else on those.
   when the courses shown have only A.
 - Codes are not unique: CPE393 and CPE494 each cover several courses. Identify a
   course by code and name.
-- CHM103 and MIC101 (International year 2) are a choice of one. Show both.
+- CHM103 and MIC101 (International year 2) are a choice of one, so neither is in
+  `compulsory`. Do not show them.
 - Ratchaburi has years 3 and 4 only.
 
 ## Build notes

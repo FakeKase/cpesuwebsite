@@ -1780,14 +1780,9 @@
       "CPE232",
       "CPE241",
       "GEN111",
-      "STA302",
-      "CHM103",
-      "MIC101"
+      "STA302"
      ],
-     "unsure": [
-      "CHM103",
-      "MIC101"
-     ],
+     "unsure": [],
      "courses": [
       {
        "code": "CHM103",
