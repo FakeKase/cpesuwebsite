@@ -1930,6 +1930,7 @@
      "year": 3,
      "compulsory": [
       "CPE314",
+      "CPE343",
       "GEN351"
      ],
      "unsure": [],
@@ -2706,7 +2707,8 @@
       "CPE241",
       "CPE356",
       "GEN111",
-      "PSHD2104"
+      "PSHD2104",
+      "PSHD2105"
      ],
      "unsure": [],
      "courses": [
