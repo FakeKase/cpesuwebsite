@@ -33,6 +33,23 @@ const byTime = (a, b) =>
   a.start.localeCompare(b.start) ||
   (a.cohort ?? '').localeCompare(b.cohort ?? '');
 
+const sameRooms = (a, b) => a.length === b.length && a.every((room) => b.includes(room));
+
+const sameTime = (a, b) => a.day === b.day && a.start === b.start && a.end === b.end;
+
+// One course at one time in one place is one class, whichever groups attend.
+function mergeGroups(blocks) {
+  const merged = [];
+  for (const block of blocks) {
+    const twin = merged.find(
+      (b) => b.key === block.key && sameTime(b, block) && sameRooms(b.rooms, block.rooms),
+    );
+    if (!twin) merged.push(block);
+    else if (twin.cohort !== block.cohort) twin.cohort = null;
+  }
+  return merged;
+}
+
 // Classes that meet at the same time sit side by side. Only class groups A and B
 // do that in the compulsory lists.
 function placeInLanes(blocks) {
@@ -96,10 +113,11 @@ export function buildTimetable(year) {
     }
   }
 
-  const list = [...blocks.values()].sort(byTime);
-  placeInLanes(list);
+  const all = [...blocks.values()].sort(byTime);
   // Group tags only mean something when there is a group B.
-  const tagged = list.some((b) => b.cohort === 'B');
+  const tagged = all.some((b) => b.cohort === 'B');
+  const list = mergeGroups(all);
+  placeInLanes(list);
 
   return {
     courses,
@@ -109,7 +127,7 @@ export function buildTimetable(year) {
   };
 }
 
-// The rows of the details card: one per time, with its group, sections and rooms.
+// The rows of the details card: one per time and place, with its groups and sections.
 export function meetingRows(course, cohort) {
   const rows = new Map();
   const meetings = course.meetings.filter((m) => !cohort || !m.cohort || m.cohort === cohort);
@@ -125,7 +143,7 @@ export function meetingRows(course, cohort) {
         start: m.start,
         end: m.end,
         cohort: m.cohort,
-        section: manySections ? m.section : null,
+        sections: manySections ? [m.section] : [],
         rooms: [],
       });
     }
@@ -133,5 +151,18 @@ export function meetingRows(course, cohort) {
     if (!row.rooms.includes(m.room)) row.rooms.push(m.room);
   }
 
-  return [...rows.values()].sort((a, b) => byTime(a, b) || (a.section ?? 0) - (b.section ?? 0));
+  // Sections or groups that share a time and rooms share a row.
+  const joined = [];
+  for (const row of [...rows.values()].sort(
+    (a, b) => byTime(a, b) || a.sections[0] - b.sections[0],
+  )) {
+    const twin = joined.find((r) => sameTime(r, row) && sameRooms(r.rooms, row.rooms));
+    if (!twin) {
+      joined.push(row);
+      continue;
+    }
+    twin.sections = unique([...twin.sections, ...row.sections]);
+    if (twin.cohort !== row.cohort) twin.cohort = null;
+  }
+  return joined;
 }

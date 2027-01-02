@@ -22,9 +22,10 @@ neither is listed.
   details list the parts.
 - Colours follow the order of the `compulsory` list and repeat after five.
 - `cohort` on a meeting is the class group, A or B. Groups that meet at the same
-  time share a column, half each. Tags show only when the year has a group B.
+  time in the same room are one block with no tag. In different rooms they share
+  the column, half each. Tags show only when the year has a group B.
 - Several sections of one course at the same time make one block. The details
-  list each section and room.
+  list each section and room, joining sections that share a room.
 - `room: null` shows as ยังไม่ระบุ, and `ONLINE` as ออนไลน์.
 - Codes are reused (CPE393, CPE494), so a course is identified by code and name.
 - A year with no data shows that the timetable is not announced yet.

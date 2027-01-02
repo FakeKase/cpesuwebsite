@@ -182,11 +182,11 @@ function Details({ course, cohort, tagged, onClose }) {
           {rows.map((row) => (
             <span key={row.id}>
               {dayName(row.day)} {row.start}–{row.end}
-              {((tagged && row.cohort) || row.section || !oneRoom) && (
+              {((tagged && row.cohort) || row.sections.length > 0 || !oneRoom) && (
                 <small>
                   {[
                     tagged && row.cohort && `กลุ่ม ${row.cohort}`,
-                    row.section && `เซค ${row.section}`,
+                    row.sections.length > 0 && `เซค ${row.sections.join(', ')}`,
                     !oneRoom && row.rooms.map(roomName).join(', '),
                   ]
                     .filter(Boolean)
