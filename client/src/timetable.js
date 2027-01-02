@@ -12,6 +12,26 @@ export const DAYS = [
 
 export const COLOURS = ['blue', 'orange', 'yellow', 'success', 'sky'];
 
+// A class takes one of the five colours, or the student's own as "#rrggbb".
+const isColour = (value) =>
+  typeof value === 'string' && (COLOURS.includes(value) || /^#[0-9a-f]{6}$/i.test(value));
+
+// What the browser kept, by course. Anything else in it is dropped.
+export function readColours(saved) {
+  try {
+    const picked = Object.entries(JSON.parse(saved) ?? {});
+    return Object.fromEntries(picked.filter(([, colour]) => isColour(colour)));
+  } catch {
+    return {};
+  }
+}
+
+// The class name and style that colour a block, a list card or a dot.
+export const paint = (colour) =>
+  colour.startsWith('#')
+    ? { className: 'tt-custom', style: { '--solid': colour } }
+    : { className: `tt-${colour}` };
+
 // The grid's first and last hour.
 export const FIRST_HOUR = 8;
 export const LAST_HOUR = 19;
@@ -76,7 +96,7 @@ function placeInLanes(blocks) {
   }
 }
 
-export function buildTimetable(year) {
+export function buildTimetable(year, colours = {}) {
   const courses = new Map();
   const blocks = new Map();
 
@@ -94,7 +114,7 @@ export function buildTimetable(year) {
         label: entry,
         // A module has no name of its own in the data, only its parts do.
         name: course.module ? null : course.name,
-        colour: COLOURS[index % COLOURS.length],
+        colour: colours[key] ?? COLOURS[index % COLOURS.length],
         parts: [],
         meetings: [],
       });

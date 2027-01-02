@@ -3322,6 +3322,10 @@ button.login {
   --tint: rgb(142 216 248 / 0.2);
   --solid: #8ed8f8;
 }
+/* The student's own colour, set as --solid on the element. */
+.tt-custom {
+  --tint: color-mix(in srgb, var(--solid) 20%, transparent);
+}
 
 /* Every position comes from the day, the hours and the lane set on each child. */
 .tt-grid {
@@ -3590,6 +3594,65 @@ button.login {
   border-radius: 50%;
   /* The same tint as the block in the grid. */
   background: color-mix(in srgb, var(--solid) 20%, #fff);
+}
+.tt-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.tt-swatch .tt-dot {
+  margin: 0;
+}
+.tt-swatch-open {
+  align-self: flex-start;
+}
+.tt-swatch-open[aria-expanded='true'],
+.tt-swatches [aria-pressed='true'],
+.tt-own.chosen {
+  border-color: currentColor;
+}
+.tt-swatches {
+  display: flex;
+  justify-content: space-between;
+  /* Six 44px targets fit a 320px phone. */
+  padding: 8px 4px;
+  border-radius: 16px;
+  background: #f3f3f3;
+}
+.tt-swatches .tt-dot {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: var(--solid);
+}
+/* A rainbow ring around the student's own colour, white until one is picked. */
+.tt-swatches .tt-own .tt-dot {
+  border: 5px solid transparent;
+  background:
+    linear-gradient(var(--solid, #fff), var(--solid, #fff)) padding-box,
+    conic-gradient(#f15624, #fcb43e, #187a43, #8ed8f8, #526ab3, #a259c4, #f15624) border-box;
+}
+/* The picker itself is invisible over the ring, so it can be clicked and focused. */
+.tt-own input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.tt-swatch:focus-visible,
+.tt-own:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 .tt-notice {
   padding: 0 8px;
