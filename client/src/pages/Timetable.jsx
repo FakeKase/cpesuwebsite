@@ -12,17 +12,29 @@ import Footer from '../components/Footer.jsx';
 import SiteNav from '../components/SiteNav.jsx';
 import { closeDialog } from '../motion.js';
 import {
+  COLOURS,
   DAYS,
   FIRST_HOUR,
   LAST_HOUR,
   buildTimetable,
   hours,
   meetingRows,
+  paint,
+  readColours,
   roomName,
 } from '../timetable.js';
 
 const YEARS = [1, 2, 3, 4];
 const STORAGE_KEY = 'timetable-choice';
+const COLOUR_KEY = 'timetable-colours';
+// Thai name and picker value of each of the five colours (M17b).
+const SWATCHES = {
+  blue: ['น้ำเงิน', '#526ab3'],
+  orange: ['ส้ม', '#f15624'],
+  yellow: ['เหลือง', '#fcb43e'],
+  success: ['เขียว', '#187a43'],
+  sky: ['ฟ้า', '#8ed8f8'],
+};
 const HOURS = Array.from({ length: LAST_HOUR - FIRST_HOUR }, (_, i) => FIRST_HOUR + i);
 
 function readChoice() {
@@ -37,9 +49,17 @@ function readChoice() {
   }
 }
 
-function saveChoice(choice) {
+function savedColours() {
   try {
-    browserStorage()?.setItem(STORAGE_KEY, JSON.stringify(choice));
+    return readColours(browserStorage()?.getItem(COLOUR_KEY));
+  } catch {
+    return {};
+  }
+}
+
+function save(key, value) {
+  try {
+    browserStorage()?.setItem(key, JSON.stringify(value));
   } catch {
     // Storage is full or blocked. The page still works, it just forgets.
   }
@@ -105,14 +125,16 @@ function Block({ block, course, days, tagged, desktop, pair, faded, handlers }) 
   const late = end > LAST_HOUR;
   const tag = tagged ? block.cohort : null;
   const name = course.name && <span className="tt-name">{course.name}</span>;
+  const colour = paint(course.colour);
 
   return (
     <button
       type="button"
-      className={`tt-block tt-${course.colour}${late ? ' late' : ''}${faded ? ' faded' : ''}${
+      className={`tt-block ${colour.className}${late ? ' late' : ''}${faded ? ' faded' : ''}${
         block.lanes > 1 ? ' half' : ''
       }${end - start <= 1 ? ' short' : ''}`}
       style={{
+        ...colour.style,
         '--day': days.findIndex((d) => d.id === block.day),
         '--from': start - FIRST_HOUR,
         '--length': Math.min(end, LAST_HOUR) - start,
@@ -144,7 +166,49 @@ function Block({ block, course, days, tagged, desktop, pair, faded, handlers }) 
   );
 }
 
-function Details({ course, cohort, tagged, onClose }) {
+// Five colours and the device's own picker (M17b).
+function Swatches({ colour, onPick }) {
+  const own = colour.startsWith('#');
+  const row = useRef(null);
+
+  // A long sheet can open the row below the fold.
+  useEffect(() => {
+    if (row.current.closest('.tt-sheet')) row.current.scrollIntoView({ block: 'nearest' });
+  }, []);
+
+  return (
+    <div ref={row} className="tt-swatches" role="group" aria-label="เลือกสี">
+      {COLOURS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={`tt-swatch tt-${id}`}
+          aria-label={SWATCHES[id][0]}
+          aria-pressed={colour === id}
+          // The row opens under the pointer, so the second half of a double click is not a pick.
+          onClick={(e) => e.detail < 2 && onPick(id)}
+        >
+          <span className="tt-dot" />
+        </button>
+      ))}
+      <label className={`tt-swatch tt-own${own ? ' chosen' : ''}`}>
+        <span className="tt-dot" style={own ? { '--solid': colour } : undefined} />
+        <input
+          type="color"
+          aria-label="กำหนดสีเอง"
+          value={own ? colour : SWATCHES[colour][1]}
+          // Safari does not focus it on click, and the card stays open while it has focus.
+          onClick={(e) => e.currentTarget.focus()}
+          onChange={(e) => onPick(e.target.value)}
+        />
+      </label>
+    </div>
+  );
+}
+
+function Details({ course, cohort, tagged, onColour, onClose }) {
+  const [picking, setPicking] = useState(false);
+  const colour = paint(course.colour);
   const rows = meetingRows(course, cohort);
   const allRooms = [...new Set(rows.flatMap((r) => r.rooms))];
   const oneRoom = allRooms.length === 1;
@@ -199,15 +263,24 @@ function Details({ course, cohort, tagged, onClose }) {
         </dd>
         <dt className="tt-colour-label">สี</dt>
         <dd>
-          <span className={`tt-dot tt-${course.colour}`} />
+          <button
+            type="button"
+            className="tt-swatch tt-swatch-open"
+            aria-label="เลือกสี"
+            aria-expanded={picking}
+            onClick={() => setPicking(!picking)}
+          >
+            <span className={`tt-dot ${colour.className}`} style={colour.style} />
+          </button>
         </dd>
       </dl>
+      {picking && <Swatches colour={course.colour} onPick={(c) => onColour(course.key, c)} />}
     </>
   );
 }
 
 // Phones: a sheet from the bottom over a dimmed page (M17).
-function Sheet({ course, cohort, tagged, onClose }) {
+function Sheet({ course, cohort, tagged, onColour, onClose }) {
   const dialog = useRef(null);
 
   useEffect(() => {
@@ -231,6 +304,7 @@ function Sheet({ course, cohort, tagged, onClose }) {
           course={course}
           cohort={cohort}
           tagged={tagged}
+          onColour={onColour}
           onClose={() => closeDialog(dialog.current)}
         />
       </div>
@@ -242,8 +316,10 @@ function Sheet({ course, cohort, tagged, onClose }) {
 const CARD_WIDTH = 480;
 
 // Desktop: a card just above the class, or below it when there is no room (D17).
-function Card({ course, cohort, tagged, anchor, keyboard, onClose, ...hover }) {
+function Card({ course, cohort, tagged, anchor, keyboard, onColour, onClose, ...hover }) {
   const card = useRef(null);
+  const side = useRef(null);
+  const focused = useRef(false);
   const [place, setPlace] = useState({ visibility: 'hidden' });
 
   useLayoutEffect(() => {
@@ -254,28 +330,45 @@ function Card({ course, cohort, tagged, anchor, keyboard, onClose, ...hover }) {
       const lowest = window.innerHeight - height - 16;
       const above = at.top - height - 4;
       const below = at.bottom + 4;
-      // With room on neither side it covers the class, but stays on screen.
-      const top = above >= 16 ? above : Math.max(16, Math.min(below, lowest));
+      // The side is picked once: a card that grows must not jump away from the pointer.
+      side.current ??= above >= 16 ? 'above' : 'below';
+      // With too little room it covers the class, but stays on screen.
+      const top =
+        side.current === 'above' ? Math.max(16, above) : Math.max(16, Math.min(below, lowest));
       const left = Math.min(at.left, document.documentElement.clientWidth - CARD_WIDTH - 16);
       setPlace({ left: Math.max(16, left) + window.scrollX, top: top + window.scrollY });
     };
+    const resized = () => {
+      side.current = null;
+      position();
+    };
     position();
-    window.addEventListener('resize', position);
-    return () => window.removeEventListener('resize', position);
-  }, [anchor, course]);
+    // Opening the swatches makes the card taller.
+    const watch = new ResizeObserver(position);
+    watch.observe(card.current);
+    window.addEventListener('resize', resized);
+    return () => {
+      watch.disconnect();
+      window.removeEventListener('resize', resized);
+    };
+  }, [anchor]);
 
   // The card sits at the end of the page, so Tab has to be handed back to the class.
   function tabOut(e) {
     if (e.key !== 'Tab') return;
-    const onCard = e.target === card.current;
-    if (e.shiftKey) e.preventDefault();
-    else if (onCard) return;
+    const controls = [...card.current.querySelectorAll('button, input')];
+    if (e.shiftKey) {
+      if (e.target !== card.current && e.target !== controls[0]) return;
+      e.preventDefault();
+    } else if (e.target !== controls.at(-1)) return;
     onClose(); // Focuses the class; a forward Tab then moves on from there.
   }
 
   // Opened from the keyboard: move into the card, once it has its place.
   useEffect(() => {
-    if (keyboard && place.left !== undefined) card.current.focus({ preventScroll: true });
+    if (!keyboard || focused.current || place.left === undefined) return;
+    focused.current = true;
+    card.current.focus({ preventScroll: true });
   }, [keyboard, place]);
 
   return createPortal(
@@ -289,13 +382,22 @@ function Card({ course, cohort, tagged, anchor, keyboard, onClose, ...hover }) {
       onKeyDown={tabOut}
       {...hover}
     >
-      <Details course={course} cohort={cohort} tagged={tagged} onClose={onClose} />
+      <Details
+        course={course}
+        cohort={cohort}
+        tagged={tagged}
+        onColour={onColour}
+        onClose={onClose}
+      />
     </div>,
     document.body,
   );
 }
 
-function Timeline({ timetable, desktop }) {
+// The device's colour picker opens outside the page, so the pointer seems to leave.
+const pickerOpen = () => document.activeElement?.type === 'color';
+
+function Timeline({ timetable, desktop, onColour }) {
   const { courses, blocks, days, tagged } = timetable;
   const [open, setOpen] = useState(null); // { block, anchor, keyboard }
   const closing = useRef(0);
@@ -304,7 +406,9 @@ function Timeline({ timetable, desktop }) {
   // A moment's grace, to cross the gap between a class and its card.
   const leave = () => {
     stay();
-    closing.current = setTimeout(() => setOpen(null), 150);
+    closing.current = setTimeout(() => {
+      if (!pickerOpen()) setOpen(null);
+    }, 150);
   };
   const show = (block, anchor, keyboard = false) => {
     stay();
@@ -340,7 +444,7 @@ function Timeline({ timetable, desktop }) {
     onClick: (e) => show(block, e.currentTarget, e.detail === 0),
     // Movement, not entering: closing a card must not open the class under it.
     onPointerMove: (e) => {
-      if (!mouse(e)) return;
+      if (!mouse(e) || pickerOpen()) return;
       if (open?.block.id === block.id) stay();
       else show(block, e.currentTarget);
     },
@@ -415,6 +519,7 @@ function Timeline({ timetable, desktop }) {
           course={course}
           cohort={open.block.cohort}
           tagged={tagged}
+          onColour={onColour}
           onClose={() => setOpen(null)}
         />
       )}
@@ -426,6 +531,7 @@ function Timeline({ timetable, desktop }) {
           tagged={tagged}
           anchor={open.anchor}
           keyboard={open.keyboard}
+          onColour={onColour}
           onClose={dismiss}
           onPointerEnter={stay}
           onPointerLeave={(e) => mouse(e) && leave()}
@@ -464,8 +570,13 @@ function WeekList({ timetable }) {
                     .filter((b) => b.day === day.id)
                     .map((block) => {
                       const course = courses.get(block.key);
+                      const colour = paint(course.colour);
                       return (
-                        <article key={block.id} className={`tt-item tt-${course.colour}`}>
+                        <article
+                          key={block.id}
+                          className={`tt-item ${colour.className}`}
+                          style={colour.style}
+                        >
                           <div className="tt-item-time">
                             <strong>{block.start}</strong>
                             <span>{block.end}</span>
@@ -490,13 +601,14 @@ function WeekList({ timetable }) {
   );
 }
 
-// The class timetable (Sprint 4: M16, D16). View only.
+// The class timetable (Sprint 4: M16, D16).
 export default function Timetable() {
   const desktop = useDesktop();
   const [choice, setChoice] = useState(readChoice);
   const programme = data.programmes.find((p) => p.id === choice.programme);
   const year = programme?.years.find((y) => y.year === choice.year);
-  const timetable = useMemo(() => (year ? buildTimetable(year) : null), [year]);
+  const [colours, setColours] = useState(savedColours);
+  const timetable = useMemo(() => (year ? buildTimetable(year, colours) : null), [year, colours]);
 
   useEffect(() => {
     document.title = 'ดูตารางเรียน · CPE Student Union';
@@ -508,7 +620,13 @@ export default function Timetable() {
   function choose(change) {
     const next = { ...choice, ...change };
     setChoice(next);
-    saveChoice(next);
+    save(STORAGE_KEY, next);
+  }
+
+  function pick(course, colour) {
+    const next = { ...colours, [course]: colour };
+    setColours(next);
+    save(COLOUR_KEY, next);
   }
 
   let content;
@@ -529,7 +647,7 @@ export default function Timetable() {
         {!data.compulsoryChecked && (
           <p className="tt-notice">รายชื่อวิชายังไม่ยืนยัน โปรดตรวจสอบกับภาควิชา</p>
         )}
-        <Timeline key={key} timetable={timetable} desktop={desktop} />
+        <Timeline key={key} timetable={timetable} desktop={desktop} onColour={pick} />
         {!desktop && <WeekList key={`list-${key}`} timetable={timetable} />}
       </>
     );
