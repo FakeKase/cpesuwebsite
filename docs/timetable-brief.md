@@ -6,14 +6,14 @@ Build the ดูตารางเรียน page. Read `AGENTS.md` first; its
 
 Figma file `pCh5kIs0qlV3riC7T2F4DC`, section `428:1813`. Use these frames:
 
-| Frame | Shows |
-|---|---|
-| M16 / D16 | Timetable, phone and desktop |
-| M16b / D16b | Nothing picked yet |
-| M16c / D16c | No timetable for this choice |
-| M16e / D16e | No Saturday class |
-| M16h | Phone list view, open (slides down, about 0.3s ease-out) |
-| M17 / D17 | Class details |
+| Frame       | Shows                                                    |
+| ----------- | -------------------------------------------------------- |
+| M16 / D16   | Timetable, phone and desktop                             |
+| M16b / D16b | Nothing picked yet                                       |
+| M16c / D16c | No timetable for this choice                             |
+| M16e / D16e | No Saturday class                                        |
+| M16h        | Phone list view, open (slides down, about 0.3s ease-out) |
+| M17 / D17   | Class details                                            |
 
 If you cannot open Figma, stop and say so. Do not guess the design.
 
