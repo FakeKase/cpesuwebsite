@@ -185,7 +185,8 @@ function Swatches({ colour, onPick }) {
           className={`tt-swatch tt-${id}`}
           aria-label={SWATCHES[id][0]}
           aria-pressed={colour === id}
-          onClick={() => onPick(id)}
+          // The row opens under the pointer, so the second half of a double click is not a pick.
+          onClick={(e) => e.detail < 2 && onPick(id)}
         >
           <span className="tt-dot" />
         </button>
@@ -350,7 +351,7 @@ function Card({ course, cohort, tagged, anchor, keyboard, onColour, onClose, ...
       watch.disconnect();
       window.removeEventListener('resize', resized);
     };
-  }, [anchor, course]);
+  }, [anchor]);
 
   // The card sits at the end of the page, so Tab has to be handed back to the class.
   function tabOut(e) {
