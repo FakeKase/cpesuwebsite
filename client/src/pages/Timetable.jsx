@@ -247,19 +247,31 @@ function Card({ course, cohort, tagged, anchor, keyboard, onClose, ...hover }) {
   const [place, setPlace] = useState({ visibility: 'hidden' });
 
   useLayoutEffect(() => {
-    const at = anchor.getBoundingClientRect();
-    const { offsetHeight } = card.current;
-    const below = at.top < offsetHeight && window.innerHeight - at.bottom >= offsetHeight;
-    const left = Math.min(at.left, document.documentElement.clientWidth - CARD_WIDTH - 16);
-    setPlace({
-      left: Math.max(16, left) + window.scrollX,
-      top:
-        window.scrollY +
-        (below || at.top + window.scrollY < offsetHeight
-          ? at.bottom + 4
-          : at.top - offsetHeight - 4),
-    });
+    const position = () => {
+      const at = anchor.getBoundingClientRect();
+      // offsetHeight ignores the rise-in transform.
+      const height = card.current.offsetHeight;
+      const lowest = window.innerHeight - height - 16;
+      const above = at.top - height - 4;
+      const below = at.bottom + 4;
+      // With room on neither side it covers the class, but stays on screen.
+      const top = above >= 16 ? above : Math.max(16, Math.min(below, lowest));
+      const left = Math.min(at.left, document.documentElement.clientWidth - CARD_WIDTH - 16);
+      setPlace({ left: Math.max(16, left) + window.scrollX, top: top + window.scrollY });
+    };
+    position();
+    window.addEventListener('resize', position);
+    return () => window.removeEventListener('resize', position);
   }, [anchor, course]);
+
+  // The card sits at the end of the page, so Tab has to be handed back to the class.
+  function tabOut(e) {
+    if (e.key !== 'Tab') return;
+    const onCard = e.target === card.current;
+    if (e.shiftKey) e.preventDefault();
+    else if (onCard) return;
+    onClose(); // Focuses the class; a forward Tab then moves on from there.
+  }
 
   // Opened from the keyboard: move into the card, once it has its place.
   useEffect(() => {
@@ -274,6 +286,7 @@ function Card({ course, cohort, tagged, anchor, keyboard, onClose, ...hover }) {
       role="dialog"
       aria-labelledby="tt-details-title"
       style={place}
+      onKeyDown={tabOut}
       {...hover}
     >
       <Details course={course} cohort={cohort} tagged={tagged} onClose={onClose} />
