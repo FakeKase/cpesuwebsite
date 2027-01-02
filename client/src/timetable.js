@@ -103,7 +103,8 @@ export function buildTimetable(year) {
     if (course.module) group.parts.push({ code: course.code, name: course.name });
 
     for (const { day, start, end, cohort, section, room } of course.meetings) {
-      group.meetings.push({ day, start, end, cohort, section, room });
+      const part = course.module ? course.code : null;
+      group.meetings.push({ day, start, end, cohort, section, room, part });
       const id = [key, day, start, end, cohort].join('|');
       if (!blocks.has(id)) {
         blocks.set(id, { id, key, day, start, end, cohort, rooms: [] });
@@ -127,42 +128,52 @@ export function buildTimetable(year) {
   };
 }
 
-// The rows of the details card: one per time and place, with its groups and sections.
-export function meetingRows(course, cohort) {
-  const rows = new Map();
-  const meetings = course.meetings.filter((m) => !cohort || !m.cohort || m.cohort === cohort);
-  const manySections = unique(meetings.map((m) => m.section)).length > 1;
-
-  for (const m of meetings) {
-    // Several sections at one time in different rooms each get their own row.
-    const id = [m.day, m.start, m.end, m.cohort, manySections ? m.section : ''].join('|');
-    if (!rows.has(id)) {
-      rows.set(id, {
-        id,
-        day: m.day,
-        start: m.start,
-        end: m.end,
-        cohort: m.cohort,
-        sections: manySections ? [m.section] : [],
-        rooms: [],
-      });
-    }
-    const row = rows.get(id);
-    if (!row.rooms.includes(m.room)) row.rooms.push(m.room);
-  }
-
-  // Sections or groups that share a time and rooms share a row.
+// Folds each row into an earlier one that `same` accepts.
+function join(rows, same) {
   const joined = [];
-  for (const row of [...rows.values()].sort(
-    (a, b) => byTime(a, b) || a.sections[0] - b.sections[0],
-  )) {
-    const twin = joined.find((r) => sameTime(r, row) && sameRooms(r.rooms, row.rooms));
+  for (const row of rows) {
+    const twin = joined.find((r) => same(r, row));
     if (!twin) {
       joined.push(row);
       continue;
     }
     twin.sections = unique([...twin.sections, ...row.sections]);
+    twin.parts = unique([...twin.parts, ...row.parts]);
     if (twin.cohort !== row.cohort) twin.cohort = null;
   }
   return joined;
+}
+
+// The rows of the details card: one per time and place, with its groups and sections.
+export function meetingRows(course, cohort) {
+  // Counted before the group filter: groups A and B can be one section each.
+  const manySections = unique(course.meetings.map((m) => m.section)).length > 1;
+  const slot = (r) => [r.day, r.start, r.end, r.cohort, r.sections].join('|');
+
+  const rows = new Map();
+  for (const m of course.meetings) {
+    if (cohort && m.cohort && m.cohort !== cohort) continue;
+    const sections = manySections ? [m.section] : [];
+    const id = [m.day, m.start, m.end, m.cohort, sections, m.part].join('|');
+    if (!rows.has(id)) {
+      const { day, start, end } = m;
+      const parts = m.part ? [m.part] : [];
+      rows.set(id, { id, day, start, end, cohort: m.cohort, sections, parts, rooms: [] });
+    }
+    const row = rows.get(id);
+    if (!row.rooms.includes(m.room)) row.rooms.push(m.room);
+  }
+
+  const sorted = [...rows.values()].sort((a, b) => byTime(a, b) || a.sections[0] - b.sections[0]);
+  // Parts of a module that share a room are one row.
+  const places = join(sorted, (a, b) => slot(a) === slot(b) && sameRooms(a.rooms, b.rooms));
+  // Parts are only named when they split the same class across rooms.
+  for (const row of places) {
+    if (places.filter((r) => slot(r) === slot(row)).length === 1) row.parts = [];
+  }
+  // Sections or groups that share a time and rooms share a row.
+  return join(
+    places,
+    (a, b) => sameTime(a, b) && sameRooms(a.rooms, b.rooms) && `${a.parts}` === `${b.parts}`,
+  );
 }

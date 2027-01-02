@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "lint": "oxlint"
+    "lint": "oxlint",
+    "test": "node --test"
   },
   "dependencies": {
     "@fontsource/prompt": "5.3.1",

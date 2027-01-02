@@ -187,6 +187,7 @@ function Details({ course, cohort, tagged, onClose }) {
                   {[
                     tagged && row.cohort && `กลุ่ม ${row.cohort}`,
                     row.sections.length > 0 && `เซค ${row.sections.join(', ')}`,
+                    row.parts.join(', '),
                     !oneRoom && row.rooms.map(roomName).join(', '),
                   ]
                     .filter(Boolean)
