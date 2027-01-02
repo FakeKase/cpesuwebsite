@@ -3358,7 +3358,7 @@ button.login {
   color: var(--muted);
 }
 .tt-hour::before,
-.tt-hour:last-of-type::after {
+.tt-hour.last::after {
   content: '';
   position: absolute;
   right: 0;
@@ -3369,7 +3369,7 @@ button.login {
 .tt-hour::before {
   top: 0;
 }
-.tt-hour:last-of-type::after {
+.tt-hour.last::after {
   bottom: 0;
 }
 
@@ -3666,7 +3666,7 @@ button.login {
     font-size: 12px;
   }
   .tt-hour::before,
-  .tt-hour:last-of-type::after {
+  .tt-hour.last::after {
     background: #e4e4e7;
   }
   .tt-block {
@@ -3687,9 +3687,6 @@ button.login {
   }
   .tt-block strong {
     font-size: 15px;
-  }
-  .tt-until {
-    font-size: 12px;
   }
 }
 

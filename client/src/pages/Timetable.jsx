@@ -70,7 +70,8 @@ function Code({ text }) {
   );
 }
 
-const rooms = (list) => (list.length === 1 ? roomName(list[0]) : 'หลายห้อง');
+// A block has room for two values. More than that are listed in the details.
+const rooms = (list) => (list.length <= 2 ? list.map(roomName).join(', ') : 'หลายห้อง');
 
 const dayName = (id) => DAYS.find((d) => d.id === id).name;
 
@@ -103,6 +104,7 @@ function Block({ block, course, days, tagged, desktop, pair, faded, handlers }) 
   const end = hours(block.end);
   const late = end > LAST_HOUR;
   const tag = tagged ? block.cohort : null;
+  const name = course.name && <span className="tt-name">{course.name}</span>;
 
   return (
     <button
@@ -129,13 +131,15 @@ function Block({ block, course, days, tagged, desktop, pair, faded, handlers }) 
         </strong>
       )}
       {!desktop && tag && <span className={`tt-tag${pair ? ' under-pair' : ''}`}>{tag}</span>}
-      {desktop && course.name && <span className="tt-name">{course.name}</span>}
+      {/* A class that is cut off shows its time first, so the end stays in view (D16f). */}
+      {desktop && !late && name}
       {desktop && (
         <span className="tt-meta">
           {rooms(block.rooms)} · {block.start}–{block.end}
         </span>
       )}
-      {late && <span className="tt-until">ถึง {block.end}</span>}
+      {desktop && late && name}
+      {!desktop && late && <span className="tt-until">ถึง {block.end}</span>}
     </button>
   );
 }
@@ -320,7 +324,12 @@ function Timeline({ timetable, desktop }) {
   const mouse = (e) => desktop && e.pointerType === 'mouse';
   const handlers = (block) => ({
     onClick: (e) => show(block, e.currentTarget, e.detail === 0),
-    onPointerEnter: (e) => mouse(e) && show(block, e.currentTarget),
+    // Movement, not entering: closing a card must not open the class under it.
+    onPointerMove: (e) => {
+      if (!mouse(e)) return;
+      if (open?.block.id === block.id) stay();
+      else show(block, e.currentTarget);
+    },
     onPointerLeave: (e) => mouse(e) && leave(),
   });
 
@@ -348,7 +357,11 @@ function Timeline({ timetable, desktop }) {
           </span>
         ))}
         {HOURS.map((hour, i) => (
-          <span key={hour} className="tt-hour" style={{ '--from': i }}>
+          <span
+            key={hour}
+            className={`tt-hour${hour === LAST_HOUR - 1 ? ' last' : ''}`}
+            style={{ '--from': i }}
+          >
             {desktop ? `${String(hour).padStart(2, '0')}:00` : hour}
           </span>
         ))}
