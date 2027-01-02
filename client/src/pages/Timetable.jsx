@@ -526,6 +526,9 @@ export default function Timetable() {
     const key = `${choice.programme}-${choice.year}`;
     content = (
       <>
+        {!data.compulsoryChecked && (
+          <p className="tt-notice">รายชื่อวิชายังไม่ยืนยัน โปรดตรวจสอบกับภาควิชา</p>
+        )}
         <Timeline key={key} timetable={timetable} desktop={desktop} />
         {!desktop && <WeekList key={`list-${key}`} timetable={timetable} />}
       </>

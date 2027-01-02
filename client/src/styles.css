@@ -3591,6 +3591,11 @@ button.login {
   /* The same tint as the block in the grid. */
   background: color-mix(in srgb, var(--solid) 20%, #fff);
 }
+.tt-notice {
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
 .tt-card {
   position: absolute;
   z-index: 10;

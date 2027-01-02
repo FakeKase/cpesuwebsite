@@ -13,6 +13,9 @@ The lists are not confirmed yet (`compulsoryChecked: false`). Doubtful courses
 are left out. CHM103 and MIC101 (International year 2) are a choice of one, so
 neither is listed.
 
+While `compulsoryChecked` is `false`, the page says the list is not confirmed.
+Set it to `true` once the lists are checked.
+
 ## Rules
 
 - The grid runs from 08:00 to 19:00. A class that runs past 19:00 is cut with a
