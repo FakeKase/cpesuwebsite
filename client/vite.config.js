@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: { '/api': 'http://localhost:3000' },
-    // The page imports rules from ../shared, which is outside client/.
-    fs: { allow: ['.', '../shared'] },
+    // The pages import from ../shared and one file in ../data, both outside client/.
+    fs: { allow: ['.', '../shared', '../data/timetable-2569-2.json'] },
   },
 });

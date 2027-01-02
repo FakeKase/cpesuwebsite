@@ -36,7 +36,7 @@ Run these from the root. Turborepo runs each workspace's script.
 
 - `npm run format` and `npm run lint` (oxfmt and oxlint). The pre-commit hook runs both on staged files, and CI checks the whole repo.
 - `npm test` runs the server tests with `node:test`. The review tests skip unless `TEST_DATABASE_URL` is set, and they delete every course and review in that database: point it at a throwaway, migrated database, never the one in `.env`.
-- The client has no tests; `npm run build` is its check.
+- `npm test` also runs the client's `node:test` files (timetable helpers only). `npm run build` checks the rest of the client.
 - After editing `documents/documents.json`, run `node server/scripts/check-documents.js`. After editing Padlet import data, run `node server/prisma/import-padlet.js --dry-run`. CI runs both.
 
 ## Writing

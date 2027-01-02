@@ -1,0 +1,3816 @@
+{
+ "term": "2/2569",
+ "source": "ClassScheduleByStudentYearReport.pdf, printed 24/12/2569",
+ "compulsoryChecked": false,
+ "programmes": [
+  {
+   "id": "regular",
+   "code": "25540098",
+   "name": "CPE Regular",
+   "years": [
+    {
+     "year": 1,
+     "compulsory": [
+      "CPE103",
+      "CPE121",
+      "CPE131",
+      "GEC222",
+      "LNG210",
+      "MTH102",
+      "PHY103"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE10301",
+       "name": "Linear Data Structures",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1115"
+        }
+       ],
+       "module": "CPE103"
+      },
+      {
+       "code": "CPE10302",
+       "name": "Non-Linear Data Structures",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1115"
+        }
+       ],
+       "module": "CPE103"
+      },
+      {
+       "code": "CPE10303",
+       "name": "Algorithm Strategies",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1115"
+        }
+       ],
+       "module": "CPE103"
+      },
+      {
+       "code": "CPE121",
+       "name": "Basic Circuits and Electronics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "13:30",
+         "end": "15:30",
+         "room": "CPE1115"
+        },
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "15:30",
+         "end": "17:30",
+         "room": "CPE1118"
+        },
+        {
+         "cohort": "B",
+         "section": 2,
+         "day": "fri",
+         "start": "13:30",
+         "end": "15:30",
+         "room": "CPE1115"
+        },
+        {
+         "cohort": "B",
+         "section": 2,
+         "day": "fri",
+         "start": "15:30",
+         "end": "17:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE131",
+       "name": "User Experience and User Interface",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "13:30",
+         "end": "17:30",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "GEC22201",
+       "name": "Interactive Diversity Understanding",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 5,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": null,
+         "section": 6,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ],
+       "module": "GEC222"
+      },
+      {
+       "code": "GEC22202",
+       "name": "Interrelationship Between Humans and Nature",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 5,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "ONLINE"
+        },
+        {
+         "cohort": null,
+         "section": 6,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "ONLINE"
+        }
+       ],
+       "module": "GEC222"
+      },
+      {
+       "code": "LNG21001",
+       "name": "Academic Listening",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 7,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1402"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21002",
+       "name": "Academic Presentation",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 7,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1402"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21003",
+       "name": "Academic Reading & Writing",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 7,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1402"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21004",
+       "name": "Academic Report",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 8,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1405"
+        },
+        {
+         "cohort": null,
+         "section": 9,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1406"
+        },
+        {
+         "cohort": null,
+         "section": 10,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1407"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21005",
+       "name": "Discussion",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 8,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1405"
+        },
+        {
+         "cohort": null,
+         "section": 9,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1406"
+        },
+        {
+         "cohort": null,
+         "section": 10,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1407"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21006",
+       "name": "Persuasive Talks",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 8,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1405"
+        },
+        {
+         "cohort": null,
+         "section": 9,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1406"
+        },
+        {
+         "cohort": null,
+         "section": 10,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1407"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "MTH10201",
+       "name": "Mathematical Induction, Sequences and Series",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "SC2109"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "MTH10202",
+       "name": "Vectors, Lines and Planes in a 3D-Space and Vector Functions",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "SC2109"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "MTH10203",
+       "name": "Multiple Integrals",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "SC2109"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "PHY10301",
+       "name": "Force and Motion",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2501"
+        },
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "fri",
+         "start": "11:30",
+         "end": "12:30",
+         "room": "CB2501"
+        }
+       ],
+       "module": "PHY103"
+      },
+      {
+       "code": "PHY10302",
+       "name": "Oscillations and Waves",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2501"
+        },
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "fri",
+         "start": "11:30",
+         "end": "12:30",
+         "room": "CB2501"
+        }
+       ],
+       "module": "PHY103"
+      },
+      {
+       "code": "PHY10303",
+       "name": "Thermal Physics",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2501"
+        },
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "fri",
+         "start": "11:30",
+         "end": "12:30",
+         "room": "CB2501"
+        }
+       ],
+       "module": "PHY103"
+      }
+     ]
+    },
+    {
+     "year": 2,
+     "compulsory": [
+      "CPE223",
+      "CPE232",
+      "CPE241",
+      "GEN111",
+      "STA302"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE223",
+       "name": "Computer Architectures",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE232",
+       "name": "Data Models",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "17:30",
+         "room": "CB2506"
+        }
+       ]
+      },
+      {
+       "code": "CPE241",
+       "name": "Database Systems",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "17:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "GEN111",
+       "name": "Man and Ethics of Living",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 91,
+         "day": "tue",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "ONLINE"
+        }
+       ]
+      },
+      {
+       "code": "STA302",
+       "name": "Statistics for Engineers",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "08:30",
+         "end": "11:30",
+         "room": "SCL216"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "compulsory": [
+      "CPE301",
+      "CPE313",
+      "CPE314",
+      "CPE324",
+      "GEN351"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE301",
+       "name": "Professional Issues in Computer Engineering",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "16:30",
+         "end": "17:30",
+         "room": "ONLINE"
+        }
+       ]
+      },
+      {
+       "code": "CPE313",
+       "name": "Signals and Linear Systems",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "fri",
+         "start": "08:30",
+         "end": "12:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE314",
+       "name": "Computer Networks",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "08:30",
+         "end": "10:30",
+         "room": "CB2607"
+        },
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "08:30",
+         "end": "10:30",
+         "room": "CPE1120"
+        },
+        {
+         "cohort": "B",
+         "section": 2,
+         "day": "tue",
+         "start": "08:30",
+         "end": "10:30",
+         "room": "CB2607"
+        },
+        {
+         "cohort": "B",
+         "section": 2,
+         "day": "wed",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CPE1120"
+        }
+       ]
+      },
+      {
+       "code": "CPE324",
+       "name": "Embedded Systems",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1118"
+        },
+        {
+         "cohort": "B",
+         "section": 2,
+         "day": "thu",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE351",
+       "name": "Optimization Design and Evolutionary Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2501"
+        }
+       ]
+      },
+      {
+       "code": "CPE355",
+       "name": "Quantum Programming and Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE363",
+       "name": "Human-Computer Interaction",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE366",
+       "name": "Practical Robot Design",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE372",
+       "name": "High Performance Computing and Cloud Technologies",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1113"
+        }
+       ]
+      },
+      {
+       "code": "CPE381",
+       "name": "Computer Graphics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE382",
+       "name": "Image Processing and Computer Vision",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2408"
+        }
+       ]
+      },
+      {
+       "code": "CPE383",
+       "name": "Digital Image Processing for Copyright Protection",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Fundamentals of Cybersecurity",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Humanities Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Hardware Systems and Applications in Robotics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1118"
+        }
+       ]
+      },
+      {
+       "code": "CPE457",
+       "name": "Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Generative Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: System Virtualization and Platform Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2507"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: ERP Systems with AI Enhancements",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "17:00",
+         "end": "20:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Problem-Based Learning and Career Development",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: AI Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "GEN351",
+       "name": "Modern Management and Leadership",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 5,
+         "day": "wed",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": null,
+         "section": 6,
+         "day": "wed",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": null,
+         "section": 7,
+         "day": "wed",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": null,
+         "section": 8,
+         "day": "wed",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "compulsory": [
+      "CPE402"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE351",
+       "name": "Optimization Design and Evolutionary Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2501"
+        }
+       ]
+      },
+      {
+       "code": "CPE355",
+       "name": "Quantum Programming and Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE361",
+       "name": "Java Programming",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE363",
+       "name": "Human-Computer Interaction",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE366",
+       "name": "Practical Robot Design",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE372",
+       "name": "High Performance Computing and Cloud Technologies",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1113"
+        }
+       ]
+      },
+      {
+       "code": "CPE381",
+       "name": "Computer Graphics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE382",
+       "name": "Image Processing and Computer Vision",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2408"
+        }
+       ]
+      },
+      {
+       "code": "CPE383",
+       "name": "Digital Image Processing for Copyright Protection",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Fundamentals of Cybersecurity",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Humanities Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Hardware Systems and Applications in Robotics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1118"
+        }
+       ]
+      },
+      {
+       "code": "CPE402",
+       "name": "Computer Engineering Project II",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "mon",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE457",
+       "name": "Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE475",
+       "name": "Internet of Things",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "fri",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Generative Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "wed",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: System Virtualization and Platform Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2507"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: ERP Systems with AI Enhancements",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "17:00",
+         "end": "20:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Problem-Based Learning and Career Development",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: AI Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "inter",
+   "code": "25540099",
+   "name": "CPE International",
+   "years": [
+    {
+     "year": 1,
+     "compulsory": [
+      "CPE103",
+      "CPE121",
+      "CPE131",
+      "GEC222",
+      "LNG210",
+      "MTH102",
+      "PHY103"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE10301",
+       "name": "Linear Data Structures",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "tue",
+         "start": "09:00",
+         "end": "11:00",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "fri",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CPE1115"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "tue",
+         "start": "09:00",
+         "end": "11:00",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "fri",
+         "start": "10:30",
+         "end": "12:30",
+         "room": null
+        }
+       ],
+       "module": "CPE103"
+      },
+      {
+       "code": "CPE10302",
+       "name": "Non-Linear Data Structures",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "tue",
+         "start": "09:00",
+         "end": "11:00",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "fri",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CPE1115"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "tue",
+         "start": "09:00",
+         "end": "11:00",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "fri",
+         "start": "10:30",
+         "end": "12:30",
+         "room": null
+        }
+       ],
+       "module": "CPE103"
+      },
+      {
+       "code": "CPE10303",
+       "name": "Algorithm Strategies",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "tue",
+         "start": "09:00",
+         "end": "11:00",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "fri",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CPE1115"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "tue",
+         "start": "09:00",
+         "end": "11:00",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "fri",
+         "start": "10:30",
+         "end": "12:30",
+         "room": null
+        }
+       ],
+       "module": "CPE103"
+      },
+      {
+       "code": "CPE121",
+       "name": "Basic Circuits and Electronics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "wed",
+         "start": "13:30",
+         "end": "15:30",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "wed",
+         "start": "15:30",
+         "end": "17:30",
+         "room": "CPE1118"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "wed",
+         "start": "13:30",
+         "end": "15:30",
+         "room": "CPE1121"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "wed",
+         "start": "15:30",
+         "end": "17:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE131",
+       "name": "User Experience and User Interface",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "wed",
+         "start": "08:30",
+         "end": "12:30",
+         "room": null
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "thu",
+         "start": "13:30",
+         "end": "17:30",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "GEC22201",
+       "name": "Interactive Diversity Understanding",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": null,
+         "section": 32,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": null,
+         "section": 33,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ],
+       "module": "GEC222"
+      },
+      {
+       "code": "GEC22202",
+       "name": "Interrelationship Between Humans and Nature",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "ONLINE"
+        },
+        {
+         "cohort": null,
+         "section": 32,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "ONLINE"
+        },
+        {
+         "cohort": null,
+         "section": 33,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "ONLINE"
+        }
+       ],
+       "module": "GEC222"
+      },
+      {
+       "code": "LNG21001",
+       "name": "Academic Listening",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 41,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1207"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21002",
+       "name": "Academic Presentation",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 41,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1207"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21003",
+       "name": "Academic Reading & Writing",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 41,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1207"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21004",
+       "name": "Academic Report",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 41,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1302"
+        },
+        {
+         "cohort": null,
+         "section": 42,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1305"
+        },
+        {
+         "cohort": null,
+         "section": 43,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1307"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21005",
+       "name": "Discussion",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 41,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1302"
+        },
+        {
+         "cohort": null,
+         "section": 42,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1305"
+        },
+        {
+         "cohort": null,
+         "section": 43,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1307"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "LNG21006",
+       "name": "Persuasive Talks",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 41,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1302"
+        },
+        {
+         "cohort": null,
+         "section": 42,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1305"
+        },
+        {
+         "cohort": null,
+         "section": 43,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB1307"
+        }
+       ],
+       "module": "LNG210"
+      },
+      {
+       "code": "MTH10201",
+       "name": "Mathematical Induction, Sequences and Series",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "SC2109"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "MTH10202",
+       "name": "Vectors, Lines and Planes in a 3D-Space and Vector Functions",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "SC2109"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "MTH10203",
+       "name": "Multiple Integrals",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "SC2109"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "PHY10301",
+       "name": "Force and Motion",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "mon",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2506"
+        },
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "11:30",
+         "end": "12:30",
+         "room": "CB2506"
+        }
+       ],
+       "module": "PHY103"
+      },
+      {
+       "code": "PHY10302",
+       "name": "Oscillations and Waves",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "mon",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2506"
+        },
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "11:30",
+         "end": "12:30",
+         "room": "CB2506"
+        }
+       ],
+       "module": "PHY103"
+      },
+      {
+       "code": "PHY10303",
+       "name": "Thermal Physics",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "mon",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2506"
+        },
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "11:30",
+         "end": "12:30",
+         "room": "CB2506"
+        }
+       ],
+       "module": "PHY103"
+      }
+     ]
+    },
+    {
+     "year": 2,
+     "compulsory": [
+      "CPE223",
+      "CPE232",
+      "CPE241",
+      "GEN111",
+      "STA302"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CHM103",
+       "name": "Fundamental Chemistry",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "wed",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "SC2109"
+        },
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "fri",
+         "start": "11:30",
+         "end": "12:30",
+         "room": "SC2109"
+        }
+       ]
+      },
+      {
+       "code": "CPE223",
+       "name": "Computer Architectures",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE232",
+       "name": "Data Models",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "17:30",
+         "room": "CB2601"
+        }
+       ]
+      },
+      {
+       "code": "CPE241",
+       "name": "Database Systems",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CB2601"
+        }
+       ]
+      },
+      {
+       "code": "GEN111",
+       "name": "Man and Ethics of Living",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 96,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "ONLINE"
+        }
+       ]
+      },
+      {
+       "code": "MIC10101",
+       "name": "Cellular Biology",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2605"
+        }
+       ],
+       "module": "MIC101"
+      },
+      {
+       "code": "MIC10102",
+       "name": "Genetics & Evolution",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2605"
+        }
+       ],
+       "module": "MIC101"
+      },
+      {
+       "code": "MIC10103",
+       "name": "Organismal Biology",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "fri",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2605"
+        }
+       ],
+       "module": "MIC101"
+      },
+      {
+       "code": "STA302",
+       "name": "Statistics for Engineers",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "wed",
+         "start": "08:30",
+         "end": "10:30",
+         "room": "CB2605"
+        },
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "fri",
+         "start": "08:30",
+         "end": "10:30",
+         "room": "CB2605"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "compulsory": [
+      "CPE314",
+      "CPE343",
+      "GEN351"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE314",
+       "name": "Computer Networks",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "tue",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2607"
+        },
+        {
+         "cohort": "A",
+         "section": 31,
+         "day": "wed",
+         "start": "13:30",
+         "end": "15:30",
+         "room": "CPE1120"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "tue",
+         "start": "10:30",
+         "end": "12:30",
+         "room": "CB2607"
+        },
+        {
+         "cohort": "B",
+         "section": 32,
+         "day": "wed",
+         "start": "15:30",
+         "end": "17:30",
+         "room": "CPE1120"
+        }
+       ]
+      },
+      {
+       "code": "CPE343",
+       "name": "Business Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "fri",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB2607"
+        }
+       ]
+      },
+      {
+       "code": "CPE351",
+       "name": "Optimization Design and Evolutionary Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2501"
+        }
+       ]
+      },
+      {
+       "code": "CPE363",
+       "name": "Human-Computer Interaction",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE366",
+       "name": "Practical Robot Design",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE372",
+       "name": "High Performance Computing and Cloud Technologies",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1113"
+        }
+       ]
+      },
+      {
+       "code": "CPE381",
+       "name": "Computer Graphics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE382",
+       "name": "Image Processing and Computer Vision",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2408"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Fundamentals of Cybersecurity",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Humanities Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Hardware Systems and Applications in Robotics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1118"
+        }
+       ]
+      },
+      {
+       "code": "CPE457",
+       "name": "Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Generative Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "wed",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: System Virtualization and Platform Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2507"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: ERP Systems with AI Enhancements",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "17:00",
+         "end": "20:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: AI Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "GEN351",
+       "name": "Modern Management and Leadership",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "ONLINE"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "compulsory": [
+      "CPE402"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE351",
+       "name": "Optimization Design and Evolutionary Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2501"
+        }
+       ]
+      },
+      {
+       "code": "CPE361",
+       "name": "Java Programming",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "wed",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE363",
+       "name": "Human-Computer Interaction",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE366",
+       "name": "Practical Robot Design",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE372",
+       "name": "High Performance Computing and Cloud Technologies",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1113"
+        }
+       ]
+      },
+      {
+       "code": "CPE381",
+       "name": "Computer Graphics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE382",
+       "name": "Image Processing and Computer Vision",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2408"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Fundamentals of Cybersecurity",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Humanities Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Hardware Systems and Applications in Robotics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1118"
+        }
+       ]
+      },
+      {
+       "code": "CPE402",
+       "name": "Computer Engineering Project II",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "mon",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE404",
+       "name": "Work-Integrated Learning II",
+       "credits": 9,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 1,
+         "day": "mon",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE457",
+       "name": "Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE475",
+       "name": "Internet of Things",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "fri",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Generative Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "wed",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: System Virtualization and Platform Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2507"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: ERP Systems with AI Enhancements",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "17:00",
+         "end": "20:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Problem-Based Learning and Career Development",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: AI Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": null,
+         "section": 31,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hds",
+   "code": "25610005",
+   "name": "HDS",
+   "years": [
+    {
+     "year": 1,
+     "compulsory": [
+      "CPE112",
+      "GEN101",
+      "GEN121",
+      "LNG220",
+      "MTH102",
+      "PSHD1104"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE112",
+       "name": "Programming with Data Structures",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "17:30",
+         "room": "CPE1113"
+        }
+       ]
+      },
+      {
+       "code": "GEN101",
+       "name": "Physical Education",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 4,
+         "day": "thu",
+         "start": "08:30",
+         "end": "10:30",
+         "room": "GYM"
+        }
+       ]
+      },
+      {
+       "code": "GEN121",
+       "name": "Learning and Problem Solving Skills",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 91,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "ONLINE"
+        }
+       ]
+      },
+      {
+       "code": "LNG220",
+       "name": "Academic English",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 7,
+         "day": "tue",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1209"
+        },
+        {
+         "cohort": "A",
+         "section": 8,
+         "day": "tue",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1303"
+        },
+        {
+         "cohort": "A",
+         "section": 9,
+         "day": "tue",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1304"
+        },
+        {
+         "cohort": "A",
+         "section": 10,
+         "day": "tue",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1403"
+        },
+        {
+         "cohort": "A",
+         "section": 11,
+         "day": "tue",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1404"
+        }
+       ]
+      },
+      {
+       "code": "LNG223",
+       "name": "English for Workplace Communication",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CB1205"
+        }
+       ]
+      },
+      {
+       "code": "MTH10201",
+       "name": "Mathematical Induction, Sequences and Series",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 7,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2607"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "MTH10202",
+       "name": "Vectors, Lines and Planes in a 3D-Space and Vector Functions",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 7,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2607"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "MTH10203",
+       "name": "Multiple Integrals",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 7,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2607"
+        }
+       ],
+       "module": "MTH102"
+      },
+      {
+       "code": "PSHD1104",
+       "name": "Structures and Functions of the Human Body",
+       "credits": 2,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "10:00",
+         "end": "12:00",
+         "room": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 2,
+     "compulsory": [
+      "CPE241",
+      "CPE356",
+      "GEN111",
+      "PSHD2104",
+      "PSHD2105"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE241",
+       "name": "Database Systems",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "17:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE356",
+       "name": "Data Sciences",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "08:30",
+         "end": "12:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "GEN111",
+       "name": "Man and Ethics of Living",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 93,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "ONLINE"
+        }
+       ]
+      },
+      {
+       "code": "PSHD2104",
+       "name": "Principles of Clinical Diagnostics and Therapeutics",
+       "credits": 2,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "10:00",
+         "end": "15:00",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "PSHD2105",
+       "name": "Introduction to Bioinformatics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "10:00",
+         "end": "12:00",
+         "room": null
+        },
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "13:00",
+         "end": "15:00",
+         "room": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 3,
+     "compulsory": [
+      "CPE342",
+      "CPE343",
+      "CPE357",
+      "GEN351",
+      "PSHD3103",
+      "PSHD3104",
+      "PSHD3105"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE342",
+       "name": "Machine Learning",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "17:30",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE343",
+       "name": "Business Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE357",
+       "name": "Design of Experiment",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "GEN351",
+       "name": "Modern Management and Leadership",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 14,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": "A",
+         "section": 15,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": "A",
+         "section": 16,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        },
+        {
+         "cohort": "A",
+         "section": 17,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "PSHD3103",
+       "name": "Health Care Management",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "11:00",
+         "end": "12:00",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "PSHD3104",
+       "name": "Seminar in Health Data Science",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "13:00",
+         "end": "16:00",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "PSHD3105",
+       "name": "Health Data Science Professional Practices",
+       "credits": 2,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "sat",
+         "start": "13:00",
+         "end": "15:00",
+         "room": null
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "compulsory": [
+      "CPE408"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE351",
+       "name": "Optimization Design and Evolutionary Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2501"
+        }
+       ]
+      },
+      {
+       "code": "CPE382",
+       "name": "Image Processing and Computer Vision",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2408"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Fundamentals of Cybersecurity",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Humanities Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Computer Graphics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE394",
+       "name": "Special Topic IV: Generative Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE395",
+       "name": "Special Topic V: Problem-Based Learning and Career Development",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE396",
+       "name": "Special Topic VI: AI Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE397",
+       "name": "Special Topic VII: Human-Computer Interaction",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE408",
+       "name": "Health Data Science Project II",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "mon",
+         "start": "13:30",
+         "end": "17:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE457",
+       "name": "Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE475",
+       "name": "Internet of Things",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: System Virtualization and Platform Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2507"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: ERP Systems with AI Enhancements",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "17:00",
+         "end": "20:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "PSHD3106",
+       "name": "Introduction to Precision Medicine",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "09:00",
+         "end": "12:00",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "PSHD3110",
+       "name": "Materials Science and Biomaterials",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "13:00",
+         "end": "16:00",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "PSHD3111",
+       "name": "Medical Image Processing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "13:00",
+         "end": "16:00",
+         "room": null
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ratchaburi",
+   "code": "25620017",
+   "name": "CPE Ratchaburi",
+   "years": [
+    {
+     "year": 3,
+     "compulsory": [
+      "CPE301",
+      "CPE313",
+      "CPE314",
+      "CPE324"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE232",
+       "name": "Data Models",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "17:30",
+         "room": "CB2506"
+        }
+       ]
+      },
+      {
+       "code": "CPE301",
+       "name": "Professional Issues in Computer Engineering",
+       "credits": 1,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "16:30",
+         "end": "17:30",
+         "room": "ONLINE"
+        }
+       ]
+      },
+      {
+       "code": "CPE313",
+       "name": "Signals and Linear Systems",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "08:30",
+         "end": "12:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE314",
+       "name": "Computer Networks",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 3,
+         "day": "tue",
+         "start": "08:30",
+         "end": "10:30",
+         "room": "CB2607"
+        },
+        {
+         "cohort": "A",
+         "section": 3,
+         "day": "wed",
+         "start": "08:30",
+         "end": "10:30",
+         "room": null
+        },
+        {
+         "cohort": "A",
+         "section": 3,
+         "day": "wed",
+         "start": "10:30",
+         "end": "12:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE324",
+       "name": "Embedded Systems",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 3,
+         "day": "thu",
+         "start": "08:30",
+         "end": "12:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE363",
+       "name": "Human-Computer Interaction",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE366",
+       "name": "Practical Robot Design",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE372",
+       "name": "High Performance Computing and Cloud Technologies",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1113"
+        }
+       ]
+      },
+      {
+       "code": "CPE381",
+       "name": "Computer Graphics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE383",
+       "name": "Digital Image Processing for Copyright Protection",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Fundamentals of Cybersecurity",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE457",
+       "name": "Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Generative Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: System Virtualization and Platform Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2507"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: ERP Systems with AI Enhancements",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "17:00",
+         "end": "20:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Problem-Based Learning and Career Development",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: AI Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "year": 4,
+     "compulsory": [
+      "CPE402"
+     ],
+     "unsure": [],
+     "courses": [
+      {
+       "code": "CPE351",
+       "name": "Optimization Design and Evolutionary Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2501"
+        }
+       ]
+      },
+      {
+       "code": "CPE355",
+       "name": "Quantum Programming and Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE361",
+       "name": "Java Programming",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "wed",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE363",
+       "name": "Human-Computer Interaction",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "B",
+         "section": 1,
+         "day": "thu",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE366",
+       "name": "Practical Robot Design",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE372",
+       "name": "High Performance Computing and Cloud Technologies",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1113"
+        }
+       ]
+      },
+      {
+       "code": "CPE381",
+       "name": "Computer Graphics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE382",
+       "name": "Image Processing and Computer Vision",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2408"
+        }
+       ]
+      },
+      {
+       "code": "CPE383",
+       "name": "Digital Image Processing for Copyright Protection",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1114"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Fundamentals of Cybersecurity",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Humanities Computing",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE393",
+       "name": "Special Topic III: Hardware Systems and Applications in Robotics",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1118"
+        }
+       ]
+      },
+      {
+       "code": "CPE402",
+       "name": "Computer Engineering Project II",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 2,
+         "day": "mon",
+         "start": "13:30",
+         "end": "16:30",
+         "room": null
+        }
+       ]
+      },
+      {
+       "code": "CPE457",
+       "name": "Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE475",
+       "name": "Internet of Things",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "fri",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Generative Artificial Intelligence",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "B",
+         "section": 1,
+         "day": "wed",
+         "start": "18:00",
+         "end": "21:00",
+         "room": "CPE1115"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: System Virtualization and Platform Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "thu",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CB2507"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: ERP Systems with AI Enhancements",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "B",
+         "section": 1,
+         "day": "tue",
+         "start": "17:00",
+         "end": "20:00",
+         "room": "CPE1121"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: Problem-Based Learning and Career Development",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "A",
+         "section": 1,
+         "day": "mon",
+         "start": "09:30",
+         "end": "12:30",
+         "room": "CPE1119"
+        }
+       ]
+      },
+      {
+       "code": "CPE494",
+       "name": "Special Topic IV: AI Engineering",
+       "credits": 3,
+       "meetings": [
+        {
+         "cohort": "B",
+         "section": 1,
+         "day": "tue",
+         "start": "13:30",
+         "end": "16:30",
+         "room": "CPE1114"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
