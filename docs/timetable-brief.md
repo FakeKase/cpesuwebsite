@@ -22,8 +22,8 @@ Set it to `true` once the lists are checked.
   fade and still shows when it ends.
 - Saturday appears only when there is a Saturday class.
 - Courses with the same `module` are one block named after the module code. The
-  details list the parts, and name them on a room when parts use different
-  rooms.
+  details list the parts. A row that does not cover every part names the ones
+  it covers.
 - Colours follow the order of the `compulsory` list and repeat after five.
 - `cohort` on a meeting is the class group, A or B. Groups that meet at the same
   time in the same room are one block with no tag. In different rooms they share

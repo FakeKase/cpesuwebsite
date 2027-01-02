@@ -167,9 +167,9 @@ export function meetingRows(course, cohort) {
   const sorted = [...rows.values()].sort((a, b) => byTime(a, b) || a.sections[0] - b.sections[0]);
   // Parts of a module that share a room are one row.
   const places = join(sorted, (a, b) => slot(a) === slot(b) && sameRooms(a.rooms, b.rooms));
-  // Parts are only named when they split the same class across rooms.
+  // A row that covers the whole module needs no part codes.
   for (const row of places) {
-    if (places.filter((r) => slot(r) === slot(row)).length === 1) row.parts = [];
+    if (row.parts.length === course.parts.length) row.parts = [];
   }
   // Sections or groups that share a time and rooms share a row.
   return join(

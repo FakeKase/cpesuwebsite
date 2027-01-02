@@ -38,3 +38,17 @@ test('module parts are named only when their rooms differ', () => {
     [[2], [], ['R3']],
   ]);
 });
+
+test('a section that takes only some module parts keeps their codes', () => {
+  const part = (code, section) => ({
+    code,
+    name: code,
+    module: 'MOD',
+    meetings: [meeting(null, section, 'R1')],
+  });
+  const courses = [part('P1', 7), part('P2', 7), part('P3', 8), part('P4', 8)];
+  assert.deepEqual(rowsOf(courses, ['MOD'], null), [
+    [[7], ['P1', 'P2'], ['R1']],
+    [[8], ['P3', 'P4'], ['R1']],
+  ]);
+});
