@@ -50,6 +50,7 @@ export default function SideMenu() {
             </button>
             <nav aria-label="เมนูหลัก">
               <Link to="/reviews">รีวิววิชา</Link>
+              <Link to="/timetable">ดูตารางเรียน</Link>
               <Link to="/documents">เอกสาร</Link>
               <Link to="/contact">ติดต่อเรา</Link>
               <a href="https://shop.cpesu.com" target="_blank" rel="noopener noreferrer">

@@ -8,6 +8,7 @@ import AuthButton from './AuthButton.jsx';
 // back bar instead. `current` is the path of the page that is open.
 const LINKS = [
   { to: '/reviews', label: 'รีวิววิชา' },
+  { to: '/timetable', label: 'ดูตารางเรียน' },
   { to: '/documents', label: 'เอกสาร' },
 ];
 
