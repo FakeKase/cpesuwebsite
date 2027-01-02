@@ -3701,3 +3701,27 @@ button.login {
 .tt-block.faded {
   opacity: 0.35;
 }
+
+/* Hover, as elsewhere on the site (#43): the class lifts and its card eases in. */
+@media (hover: hover) and (min-width: 1024px) {
+  .tt-block:hover {
+    box-shadow:
+      0 8px 18px rgb(65 64 66 / 0.18),
+      0 2px 4px rgb(65 64 66 / 0.08);
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (min-width: 1024px) {
+  .tt-block {
+    transition:
+      opacity 150ms ease-out,
+      transform 150ms ease-in-out,
+      box-shadow 150ms ease-in-out;
+  }
+  .tt-block:hover {
+    transform: translateY(-2px);
+  }
+  .tt-card {
+    --rise: 6px;
+    animation: rise-in 160ms ease-out;
+  }
+}

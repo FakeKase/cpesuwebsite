@@ -406,6 +406,7 @@ function Timeline({ timetable, desktop }) {
       )}
       {open && desktop && (
         <Card
+          key={open.block.id}
           course={course}
           cohort={open.block.cohort}
           tagged={tagged}
