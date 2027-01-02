@@ -9,6 +9,8 @@ COPY .husky/install.mjs .husky/
 RUN npm ci --workspace client
 # Rules shared by the page and the server, such as the contact form's checks.
 COPY shared shared
+# The class timetable, built into the page.
+COPY data/timetable-2569-2.json data/
 COPY client client
 RUN npm --workspace client run build
 

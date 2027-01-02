@@ -13,6 +13,7 @@ import Privacy from './pages/Privacy.jsx';
 import Search from './pages/Search.jsx';
 import ReviewsHome from './pages/ReviewsHome.jsx';
 import Admin from './pages/Admin.jsx';
+import Timetable from './pages/Timetable.jsx';
 
 export default function App() {
   const { pathname } = useLocation();
@@ -32,6 +33,7 @@ export default function App() {
       <Route path="/courses/:id" element={<Course />} />
       <Route path="/courses/:id/review" element={<WriteReview />} />
       <Route path="/documents" element={<Documents />} />
+      <Route path="/timetable" element={<Timetable />} />
       <Route path="/reviews/write" element={<WriteReview />} />
       <Route path="/my-reviews" element={<MyReviews />} />{' '}
       {/* basic list; #22 builds the full page */}
