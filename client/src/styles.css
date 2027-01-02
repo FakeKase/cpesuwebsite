@@ -3586,8 +3586,10 @@ button.login {
   width: 28px;
   height: 28px;
   margin: 8px;
+  border: 1px solid var(--solid);
   border-radius: 50%;
-  background: var(--solid);
+  /* The same tint as the block in the grid. */
+  background: color-mix(in srgb, var(--solid) 20%, #fff);
 }
 .tt-card {
   position: absolute;
