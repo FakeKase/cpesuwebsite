@@ -186,7 +186,7 @@ function Details({ course, cohort, tagged, onClose }) {
                 <small>
                   {[
                     tagged && row.cohort && `กลุ่ม ${row.cohort}`,
-                    row.section && `ตอน ${row.section}`,
+                    row.section && `เซค ${row.section}`,
                     !oneRoom && row.rooms.map(roomName).join(', '),
                   ]
                     .filter(Boolean)
